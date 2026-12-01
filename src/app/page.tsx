@@ -99,9 +99,13 @@ export default async function HomePage() {
           alt="Autocar AfriVoyage sur une route africaine au coucher du soleil"
           fetchPriority="high"
           decoding="async"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[50%_75%] opacity-80"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[560px] w-full object-cover object-[50%_40%] sm:h-[640px]"
+          style={{
+            WebkitMaskImage: "linear-gradient(to bottom, #000 62%, transparent)",
+            maskImage: "linear-gradient(to bottom, #000 62%, transparent)",
+          }}
         />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-moss/90 via-moss/55 to-moss/10" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-moss/50 via-moss/25 to-transparent" />
 
         <div className="relative mx-auto max-w-[1240px] px-4 pb-16 pt-10 sm:px-6 lg:pb-24 lg:pt-14">
           <div className="mb-8 overflow-hidden rounded-2xl border border-sand/15 bg-ink/35 py-2 backdrop-blur">
