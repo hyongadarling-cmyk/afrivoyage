@@ -1,0 +1,61 @@
+import type { Metadata } from "next";
+import { AgencyConsole, type ConsoleData } from "@/components/AgencyConsole";
+import { desc, eq } from "drizzle-orm";
+import { db } from "@/db";
+import { events } from "@/db/schema";
+import { currentUser } from "@/lib/auth";
+import { agencyConsole, listCities } from "@/lib/data";
+import { AGENCY_PLANS, agencySubscriptions } from "@/lib/partners";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Console agence — AfriVoyage",
+  description:
+    "Tableau de bord agence : tickets vendus, recettes, taux de remplissage, gestion des bus et des sièges, validation QR à l'embarquement, alertes de conduite.",
+};
+
+export default async function AgencyPage() {
+  const user = await currentUser();
+  const isAgency = user?.role === "agency" && Boolean(user.agencyId);
+  const agencyId = isAgency ? (user.agencyId as number) : 1;
+  const [data, cities, subs, agencyEvents] = await Promise.all([
+    agencyConsole(agencyId),
+    listCities(),
+    agencySubscriptions(agencyId),
+    db.select().from(events).where(eq(events.agencyId, agencyId)).orderBy(desc(events.startsAt)),
+  ]);
+  const serialized = {
+    ...(JSON.parse(JSON.stringify(data)) as ConsoleData),
+    subscriptions: JSON.parse(JSON.stringify(subs)),
+    events: JSON.parse(JSON.stringify(agencyEvents)),
+  } as ConsoleData;
+
+  return (
+    <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6 lg:py-12">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-orange">Espace agence partenaire</p>
+          <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+            Console d'exploitation
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">
+            Plus de carnets papier : places gérées numériquement en temps réel, anti-surréservation automatique,
+            statistiques de demande par corridor, validation des billets QR et suivi des alertes de conduite.
+          </p>
+        </div>
+        <p className="rounded-2xl border border-ink/12 bg-paper px-4 py-3 text-xs font-semibold text-ink-soft">
+          Connecté en tant que{" "}
+          <span className="font-bold text-ink">{user?.role === "agency" ? user.name : "visiteur (démo)"}</span>
+        </p>
+      </div>
+
+      <AgencyConsole
+        data={serialized}
+        cities={cities.map((city) => ({ id: city.id, name: city.name }))}
+        demo={!isAgency}
+        plans={AGENCY_PLANS}
+      />
+    </div>
+  );
+}

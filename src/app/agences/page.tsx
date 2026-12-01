@@ -1,0 +1,113 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Stars } from "@/components/Shared";
+import { agencyCoverage, agencyRanking } from "@/lib/data";
+import { AGENCY_PLANS } from "@/lib/partners";
+import { fcfa } from "@/lib/utils";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Agences de voyage & abonnements — AfriVoyage",
+  description:
+    "Classement mensuel des agences de transport : ponctualité, sécurité et satisfaction. Abonnements Essentiel, Pro et Réseau pour les agences.",
+};
+
+export default async function AgencesPage() {
+  const [agencies, coverage] = await Promise.all([agencyRanking(), agencyCoverage()]);
+
+  return (
+    <div>
+      <section className="border-b border-ink/10 bg-moss text-sand">
+        <div className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6 lg:py-20">
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-gold">Classement du mois</p>
+          <h1 className="mt-4 max-w-3xl font-display text-4xl font-extrabold leading-[1.04] tracking-tight text-paper sm:text-5xl">
+            Les agences qui voyagent à l&apos;heure et en sécurité
+          </h1>
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-sand/70">
+            Classement basé sur la ponctualité, la sécurité et la satisfaction réelle des passagers.
+          </p>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-[1240px] px-4 py-12 sm:px-6">
+        <div className="grid gap-5 md:grid-cols-2">
+          {agencies.map((agency) => {
+            const branches = coverage.get(agency.id) ?? [];
+            const cities = Array.from(new Set(branches.map((b) => b.city)));
+            return (
+              <article key={agency.id} id={agency.slug} className="scroll-mt-24 rounded-2xl border border-ink/10 bg-paper p-5 shadow-sm">
+                <div className="flex items-center gap-3">
+                  <span
+                    className="flex h-12 w-12 items-center justify-center rounded-xl font-display text-sm font-extrabold text-white"
+                    style={{ backgroundColor: agency.color }}
+                  >
+                    {agency.initials}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h2 className="truncate font-display text-lg font-extrabold text-ink">{agency.name}</h2>
+                    <Stars value={agency.rating} count={agency.reviewCount} />
+                  </div>
+                  {agency.monthlyRank ? (
+                    <span className="rounded-full bg-orange/10 px-3 py-1 text-xs font-extrabold text-orange">
+                      #{agency.monthlyRank}
+                    </span>
+                  ) : null}
+                </div>
+                {agency.tagline ? <p className="mt-3 text-sm text-ink/70">{agency.tagline}</p> : null}
+                <dl className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
+                  <div className="rounded-xl bg-sand/60 p-2">
+                    <dt className="text-ink/60">Ponctualité</dt>
+                    <dd className="mt-1 font-extrabold text-forest">{agency.punctuality}%</dd>
+                  </div>
+                  <div className="rounded-xl bg-sand/60 p-2">
+                    <dt className="text-ink/60">Sécurité</dt>
+                    <dd className="mt-1 font-extrabold text-forest">{agency.safety}%</dd>
+                  </div>
+                  <div className="rounded-xl bg-sand/60 p-2">
+                    <dt className="text-ink/60">Satisfaction</dt>
+                    <dd className="mt-1 font-extrabold text-forest">{agency.satisfaction}%</dd>
+                  </div>
+                </dl>
+                {cities.length ? (
+                  <p className="mt-4 text-xs text-ink/60">
+                    {agency.certified ? "Agence certifiée · " : ""}Gares : {cities.join(", ")}
+                  </p>
+                ) : null}
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <section id="abonnements" className="scroll-mt-24 border-t border-ink/10 bg-sand/40">
+        <div className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6">
+          <h2 className="font-display text-3xl font-extrabold text-ink">Abonnements pour les agences</h2>
+          <p className="mt-2 max-w-2xl text-sm text-ink/70">Publiez vos trajets, validez les billets par QR et gagnez en visibilité.</p>
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
+            {AGENCY_PLANS.map((plan) => (
+              <div
+                key={plan.key}
+                className={`rounded-2xl border p-6 ${plan.highlight ? "border-orange bg-paper shadow-lg" : "border-ink/10 bg-paper"}`}
+              >
+                <h3 className="font-display text-xl font-extrabold text-ink">{plan.name}</h3>
+                <p className="mt-2 text-2xl font-extrabold text-forest">
+                  {plan.priceFcfa === 0 ? "Gratuit" : fcfa(plan.priceFcfa)}
+                  <span className="ml-1 text-xs font-bold text-ink/50">{plan.priceFcfa === 0 ? "" : plan.period}</span>
+                </p>
+                <ul className="mt-4 space-y-2 text-sm text-ink/75">
+                  {plan.perks.map((perk) => (
+                    <li key={perk}>• {perk}</li>
+                  ))}
+                </ul>
+                <Link href="/agence" className="mt-5 inline-flex rounded-full bg-forest px-4 py-2 text-xs font-extrabold text-white">
+                  Gérer mon agence
+                </Link>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
