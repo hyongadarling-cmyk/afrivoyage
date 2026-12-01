@@ -28,7 +28,7 @@ export default async function RestaurantsPage() {
   return (
     <div>
       <section className="relative overflow-hidden border-b border-ink/10 bg-moss text-sand">
-        <img src={PARTNER_IMAGES.foodTilapia} alt="Poisson braisé sur un grill, restaurant partenaire d'un arrêt nutrition" className="absolute inset-0 h-full w-full object-cover opacity-30" style={{ animation: "var(--animate-kenburns)" }} />
+        <img loading="lazy" decoding="async" src={PARTNER_IMAGES.foodTilapia} alt="Poisson braisé sur un grill, restaurant partenaire d'un arrêt nutrition" className="absolute inset-0 h-full w-full object-cover opacity-30" style={{ animation: "var(--animate-kenburns)" }} />
         <div className="absolute inset-0 bg-gradient-to-r from-moss via-moss/85 to-transparent" />
         <div className="relative mx-auto max-w-[1240px] px-4 py-16 sm:px-6 lg:py-20">
           <p className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.22em] text-gold">

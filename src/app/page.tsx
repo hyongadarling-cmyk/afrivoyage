@@ -95,12 +95,13 @@ export default async function HomePage() {
         />
         <div className="grid-paper pointer-events-none absolute inset-0 opacity-[0.16]" />
         <img
-          src={MEDIA.heroBus}
-          alt="Autocar interurbain sur une route africaine au lever du jour"
-          className="pointer-events-none absolute inset-y-0 right-0 h-full w-full object-cover opacity-25 mix-blend-luminosity lg:w-[58%]"
-          style={{ animation: "var(--animate-kenburns)" }}
+          src="/hero-bg.webp"
+          alt="Autocar AfriVoyage sur une route africaine au coucher du soleil"
+          fetchPriority="high"
+          decoding="async"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[50%_75%] opacity-80"
         />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-moss via-moss/85 to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-moss/90 via-moss/55 to-moss/10" />
 
         <div className="relative mx-auto max-w-[1240px] px-4 pb-16 pt-10 sm:px-6 lg:pb-24 lg:pt-14">
           <div className="mb-8 overflow-hidden rounded-2xl border border-sand/15 bg-ink/35 py-2 backdrop-blur">
@@ -623,7 +624,7 @@ export default async function HomePage() {
           <Reveal>
             <div className="relative">
               <div className="overflow-hidden rounded-[32px] border border-ink/10 shadow-[0_50px_90px_-60px_rgba(20,32,26,.9)]">
-                <img
+                <img loading="lazy" decoding="async"
                   src={MEDIA.mobilePay}
                   alt="Voyageuse payant son billet avec son téléphone"
                   className="h-[420px] w-full object-cover transition duration-[1.4s] hover:scale-105 sm:h-[520px]"
@@ -1291,7 +1292,7 @@ export default async function HomePage() {
       {/*  CTA FINAL                                                        */}
       {/* ---------------------------------------------------------------- */}
       <section className="relative overflow-hidden bg-moss py-20 text-sand">
-        <img
+        <img loading="lazy" decoding="async"
           src={MEDIA.ruralBus}
           alt="Bus sur une route de campagne"
           className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20"
