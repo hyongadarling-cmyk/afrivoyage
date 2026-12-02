@@ -212,7 +212,7 @@ export function BusSideView({
 
       {/* girouette */}
       <rect x="392" y="34" width="196" height="24" rx="7" fill="#14201a" />
-      <text x="490" y="51" textAnchor="middle" fontFamily="Sora, sans-serif" fontSize="13" fontWeight="700" fill="#FFD9A8">
+      <text x="490" y="51" textAnchor="middle" fontFamily="Nunito, sans-serif" fontSize="13" fontWeight="700" fill="#FFD9A8">
         {sign}
       </text>
 
@@ -238,7 +238,7 @@ export function BusSideView({
 
       {/* soutes */}
       <rect x="196" y="150" width="120" height="26" rx="6" fill="#e7e0d3" stroke="#14201a" strokeWidth="2" />
-      <text x="256" y="168" textAnchor="middle" fontFamily="Manrope, sans-serif" fontSize="11" fontWeight="800" fill="#3c4b43">
+      <text x="256" y="168" textAnchor="middle" fontFamily="Nunito, sans-serif" fontSize="11" fontWeight="800" fill="#3c4b43">
         SOUTES 30 kg
       </text>
 
@@ -386,7 +386,7 @@ export function BusPlan3D({
             {/* poste de conduite */}
             <g>
               <rect x={startX - 4} y={72} width={seatW} height={seatH} rx="10" fill="#14201a" opacity=".82" />
-              <text x={startX + seatW / 2 - 4} y={99} textAnchor="middle" fontFamily="Manrope" fontSize="11" fontWeight="800" fill="#F7F3EC">
+              <text x={startX + seatW / 2 - 4} y={99} textAnchor="middle" fontFamily="Nunito" fontSize="11" fontWeight="800" fill="#F7F3EC">
                 CHAUFFEUR
               </text>
               <circle cx={startX + rowWidth - 6} cy={94} r="17" fill="none" stroke="#14201a" strokeWidth="4" />
@@ -397,7 +397,7 @@ export function BusPlan3D({
             <g>
               <rect x={bodyW - 56} y={70} width={22} height={bodyH - 150} rx="8" fill="#e7e0d3" stroke="#14201a" strokeWidth="2.2" />
               <path d={`M${bodyW - 45} 76 V${bodyH - 86}`} stroke="#14201a" strokeWidth="2" strokeDasharray="6 6" />
-              <text x={bodyW - 45} y={bodyH - 92} textAnchor="middle" fontFamily="Manrope" fontSize="9" fontWeight="800" fill="#3c4b43">
+              <text x={bodyW - 45} y={bodyH - 92} textAnchor="middle" fontFamily="Nunito" fontSize="9" fontWeight="800" fill="#3c4b43">
                 PORTE
               </text>
             </g>
@@ -434,7 +434,7 @@ export function BusPlan3D({
                     x={x + seatW / 2}
                     y={y + 33}
                     textAnchor="middle"
-                    fontFamily="Sora, sans-serif"
+                    fontFamily="Nunito, sans-serif"
                     fontSize="12"
                     fontWeight="800"
                     fill={isSelected || !free ? "#fffdf9" : "#14201a"}
@@ -448,7 +448,7 @@ export function BusPlan3D({
             {/* soutes arrière */}
             <g>
               <rect x={startX} y={bodyH - 62} width={rowWidth} height={30} rx="9" fill="#e7e0d3" stroke="#14201a" strokeWidth="2.2" />
-              <text x={startX + rowWidth / 2} y={bodyH - 42} textAnchor="middle" fontFamily="Manrope" fontSize="11" fontWeight="800" fill="#3c4b43">
+              <text x={startX + rowWidth / 2} y={bodyH - 42} textAnchor="middle" fontFamily="Nunito" fontSize="11" fontWeight="800" fill="#3c4b43">
                 SOUTES À BAGAGES
               </text>
               <text x={bodyW / 2} y={bodyH + 4} textAnchor="middle" fontFamily="monospace" fontSize="12" fontWeight="700" fill="#3c4b43">
