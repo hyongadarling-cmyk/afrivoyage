@@ -11,6 +11,7 @@ export type SessionUserLite = {
   id: number;
   name: string;
   role: string;
+  email: string;
   agencyId: number | null;
   frequentMember: boolean;
   loyaltyPoints: number;
@@ -139,6 +140,17 @@ export function UserMenu({ user }: { user: SessionUserLite }) {
 
 export function MobileNav({ user }: { user: SessionUserLite }) {
   const [open, setOpen] = useState(false);
+  const router = useRouter();
+  async function logout() {
+    await fetch("/api/auth", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "logout" }),
+    });
+    setOpen(false);
+    router.push("/");
+    router.refresh();
+  }
   return (
     <div className="lg:hidden">
       <button
@@ -203,15 +215,27 @@ export function MobileNav({ user }: { user: SessionUserLite }) {
           </nav>
           <div className="mt-3 border-t border-ink/8 pt-3">
             {user ? (
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold">{user.name}</span>
-                <Link
-                  href="/profil"
-                  onClick={() => setOpen(false)}
-                  className={cn("rounded-full bg-forest px-4 py-2 text-xs font-bold text-paper")}
+              <div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="min-w-0 text-sm font-semibold">
+                    <span className="block truncate">{user.name}</span>
+                    <span className="block truncate text-xs font-normal text-ink-soft">{user.email}</span>
+                  </span>
+                  <Link
+                    href="/profil"
+                    onClick={() => setOpen(false)}
+                    className={cn("shrink-0 rounded-full bg-forest px-4 py-2 text-xs font-bold text-paper")}
+                  >
+                    Mon profil
+                  </Link>
+                </div>
+                <button
+                  type="button"
+                  onClick={logout}
+                  className="mt-3 w-full rounded-full border border-danger/40 px-4 py-2.5 text-sm font-extrabold text-danger"
                 >
-                  Mon profil
-                </Link>
+                  Se déconnecter
+                </button>
               </div>
             ) : (
               <Link

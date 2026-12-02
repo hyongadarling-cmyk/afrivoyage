@@ -10,6 +10,7 @@ export async function SiteHeader() {
         id: user.id,
         name: user.name,
         role: user.role,
+        email: user.email,
         agencyId: user.agencyId,
         frequentMember: user.frequentMember,
         loyaltyPoints: user.loyaltyPoints,

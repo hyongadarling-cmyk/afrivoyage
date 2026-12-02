@@ -267,6 +267,26 @@ export function ProfileForm({ profile, agencies }: { profile: ProfileData; agenc
           </div>
         </section>
       </div>
+
+      <section className="rounded-[26px] border border-danger/25 bg-paper p-5 sm:p-6">
+        <h2 className="font-display text-lg font-extrabold">Session</h2>
+        <p className="mt-1 text-sm text-ink-soft">Changez de compte ou protégez votre téléphone en vous déconnectant.</p>
+        <button
+          type="button"
+          onClick={async () => {
+            await fetch("/api/auth", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ action: "logout" }),
+            });
+            router.push("/connexion");
+            router.refresh();
+          }}
+          className="mt-4 h-11 w-full rounded-xl border border-danger/40 px-5 font-display text-sm font-extrabold text-danger sm:w-auto"
+        >
+          Se déconnecter
+        </button>
+      </section>
     </div>
   );
 }
