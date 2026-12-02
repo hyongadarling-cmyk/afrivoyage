@@ -17,7 +17,11 @@ export default async function AdminPage() {
       <div className="mx-auto max-w-md px-4 py-20 text-center">
         <h1 className="font-display text-2xl font-extrabold text-ink">Espace administrateur</h1>
         <p className="mt-3 text-sm text-ink-soft">Cette page est réservée à l&apos;administrateur d&apos;AfriVoyage.</p>
-        <Link href="/connexion?next=/admin" className="mt-6 inline-flex rounded-full bg-orange px-6 py-3 text-sm font-extrabold text-white">Se connecter</Link>
+        {user ? (
+          <p className="mt-4 rounded-2xl bg-danger/10 p-3 text-sm font-bold text-danger">Le compte {user.email} n&apos;est pas administrateur.</p>
+        ) : (
+          <Link href="/connexion?next=/admin" className="mt-6 inline-flex rounded-full bg-orange px-6 py-3 text-sm font-extrabold text-white">Se connecter</Link>
+        )}
       </div>
     );
   }

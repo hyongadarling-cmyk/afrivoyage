@@ -18,7 +18,7 @@ export default async function ConnexionPage({
   const sp = await searchParams;
   const user = await currentUser();
   const next = Array.isArray(sp.next) ? sp.next[0] : sp.next;
-  if (user) redirect(user.role === "agency" ? "/agence" : next ?? "/mes-voyages");
+  if (user) redirect(user.role === "agency" ? "/agence" : user.role === "admin" ? "/admin" : next ?? "/mes-voyages");
   const mode = Array.isArray(sp.mode) ? sp.mode[0] : sp.mode;
 
   return (

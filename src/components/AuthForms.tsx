@@ -66,7 +66,7 @@ export function AuthForms({ mode = "login", next = "/mes-voyages" }: { mode?: st
       return;
     }
     setNotice(data.message);
-    router.push(data.user?.role === "agency" ? "/agence" : next || "/mes-voyages");
+    router.push(data.user?.role === "agency" ? "/agence" : data.user?.role === "admin" ? "/admin" : next || "/mes-voyages");
     router.refresh();
   }
 
@@ -122,7 +122,7 @@ export function AuthForms({ mode = "login", next = "/mes-voyages" }: { mode?: st
       setError(data.error ?? "Impossible de continuer.");
       return;
     }
-    const target = data.user?.role === "agency" ? "/agence" : next || "/mes-voyages";
+    const target = data.user?.role === "agency" ? "/agence" : data.user?.role === "admin" ? "/admin" : next || "/mes-voyages";
     router.push(target);
     router.refresh();
   }

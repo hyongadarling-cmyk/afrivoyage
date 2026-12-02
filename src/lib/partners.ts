@@ -62,14 +62,14 @@ export const PARTNER_PLANS: Plan[] = [
     name: "Partenaire",
     priceFcfa: 40000,
     period: "/mois",
-    commissionPct: 10,
+    commissionPct: 5,
     highlight: true,
     perks: [
       "Fiche détaillée avec photos, visible par tous les voyageurs",
       "Réservation et commandes payées dans l'app",
       "Restaurants : menu en ligne et commandes transmises avant l'arrivée du bus",
       "Publicité géolocalisée à l'arrivée en ville et événements publiés",
-      "10 % de commission plateforme sur les ventes",
+      "5 % de commission plateforme sur les ventes",
     ],
   },
 ];

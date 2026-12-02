@@ -95,7 +95,7 @@ export function UserMenu({ user }: { user: SessionUserLite }) {
           <div className="border-b border-ink/8 bg-clay/40 px-4 py-3">
             <p className="font-display text-sm font-bold">{user.name}</p>
             <p className="text-xs text-ink-soft">
-              {user.role === "agency" ? "Espace agence" : "Voyageur"} · {user.loyaltyPoints} points AfriRewards
+              {user.role === "agency" ? "Espace agence" : user.role === "admin" ? "Administrateur" : "Voyageur"} · {user.loyaltyPoints} points AfriRewards
             </p>
           </div>
           <nav className="flex flex-col p-2 text-sm font-semibold">
@@ -108,6 +108,11 @@ export function UserMenu({ user }: { user: SessionUserLite }) {
             <Link href="/assistant" className="rounded-xl px-3 py-2 transition hover:bg-sand" onClick={() => setOpen(false)}>
               AfriVoyage IA
             </Link>
+            {user.role === "admin" && (
+              <Link href="/admin" className="rounded-xl px-3 py-2 font-bold text-orange transition hover:bg-sand" onClick={() => setOpen(false)}>
+                Administration
+              </Link>
+            )}
             {user.role === "agency" && (
               <Link href="/agence" className="rounded-xl px-3 py-2 text-forest transition hover:bg-sand" onClick={() => setOpen(false)}>
                 Console agence
@@ -177,6 +182,15 @@ export function MobileNav({ user }: { user: SessionUserLite }) {
             >
               Mes voyages
             </Link>
+            {user?.role === "admin" && (
+              <Link
+                href="/admin"
+                onClick={() => setOpen(false)}
+                className="rounded-xl px-3 py-2.5 text-sm font-bold text-orange transition hover:bg-sand"
+              >
+                Administration
+              </Link>
+            )}
             {user?.role === "agency" && (
               <Link
                 href="/agence"
