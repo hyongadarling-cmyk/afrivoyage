@@ -58,6 +58,7 @@ export async function POST(request: Request) {
             .toUpperCase(),
           color: "#116530",
           certified: false,
+          verificationStatus: "incomplet",
           cautionFcfa: 500000,
           rating: 0,
           reviewCount: 0,

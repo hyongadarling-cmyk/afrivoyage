@@ -30,19 +30,27 @@ const MONTHS = [
   "décembre",
 ];
 
-export function fmtTime(date: Date | string): string {
+/* Le Cameroun est en UTC+1 toute l'année (pas d'heure d'été) : on affiche toujours l'heure locale
+   du pays, que la page soit rendue par le serveur (UTC) ou par le téléphone. */
+export const WAT_OFFSET_MS = 3600000;
+function wat(date: Date | string): Date {
   const d = typeof date === "string" ? new Date(date) : date;
-  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  return new Date(d.getTime() + WAT_OFFSET_MS);
+}
+
+export function fmtTime(date: Date | string): string {
+  const d = wat(date);
+  return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
 }
 
 export function fmtDayShort(date: Date | string): string {
-  const d = typeof date === "string" ? new Date(date) : date;
-  return `${DAYS_SHORT[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 4)}.`;
+  const d = wat(date);
+  return `${DAYS_SHORT[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()].slice(0, 4)}.`;
 }
 
 export function fmtDayLong(date: Date | string): string {
-  const d = typeof date === "string" ? new Date(date) : date;
-  return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  const d = wat(date);
+  return `${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
 export function toInputDate(date: Date): string {

@@ -18,6 +18,7 @@ import {
   vehicles as vehiclesTable,
   waitlist,
 } from "@/db/schema";
+import { sendMessage, smsConfigured } from "@/lib/notify";
 import { fcfa, fmtDayLong, fmtTime, refCode } from "@/lib/utils";
 
 export const COMMISSION_RATE = 0.07;
@@ -52,6 +53,7 @@ export async function createBooking(input: {
   selfieRef?: string;
 }) {
   await ensureSeeded();
+  await releaseExpiredHolds();
   if (!input.seatLabels.length) throw new BookingError("Choisissez au moins un siège.");
   const trip = await loadTrip(input.tripId);
   if (trip.departAt.getTime() < Date.now()) throw new BookingError("Ce départ est déjà passé.");
@@ -185,9 +187,11 @@ export async function payBooking(input: { bookingId: number; method: string; pho
       {
         userId: user.id,
         title: `Paiement confirmé — ${booking.ref}`,
-        body: `${methodLabel} · ${fcfa(booking.totalFcfa)} · reçu SMS envoyé au ${input.phone ?? user.phone ?? "votre numéro"} même sans connexion internet.`,
+        body: smsConfigured()
+          ? `${methodLabel} · ${fcfa(booking.totalFcfa)} · reçu envoyé par message au ${input.phone ?? user.phone ?? "votre numéro"}.`
+          : `${methodLabel} · ${fcfa(booking.totalFcfa)} · votre billet QR est dans « Mes voyages ».`,
         kind: "paiement",
-        channel: "SMS + push",
+        channel: smsConfigured() ? "SMS + push" : "push",
       },
       {
         userId: user.id,
@@ -216,6 +220,8 @@ export async function payBooking(input: { bookingId: number; method: string; pho
       });
     }
   }
+
+  await sendMessage(input.phone ?? booking.passengerPhone ?? user?.phone, `AfriVoyage: paiement ${methodLabel} de ${fcfa(booking.totalFcfa)} confirme. Reservation ${booking.ref}. Billet: Mes voyages.`).catch(() => null);
 
   /* Liste d'attente : une place payée peut libérer une zone → on prévient le premier en attente */
   const waiting = await db
@@ -315,7 +321,7 @@ export async function cancelBooking(bookingId: number, userId: number | null) {
   return { refund, refundRate };
 }
 
-export async function validateTicket(code: string, agencyId: number) {
+export async function validateTicket(code: string, agencyId: number, at?: Date) {
   await ensureSeeded();
   const rows = await db
     .select({ ticket: tickets, trip: trips, booking: bookings })
@@ -329,10 +335,16 @@ export async function validateTicket(code: string, agencyId: number) {
   if (found.trip.agencyId !== agencyId) throw new BookingError("Ce billet appartient à une autre agence.", 403);
   if (found.ticket.status === "checked") throw new BookingError("Billet déjà validé à l'embarquement.", 409);
   if (found.ticket.status === "cancelled") throw new BookingError("Billet annulé — refuser l'embarquement.", 409);
-  if (found.booking.status !== "confirmed") throw new BookingError("Réservation non payée.", 409);
+  if (!["confirmed", "completed"].includes(found.booking.status)) throw new BookingError("Réservation non payée.", 409);
 
-  await db.update(tickets).set({ status: "checked", checkedInAt: new Date() }).where(eq(tickets.id, found.ticket.id));
-  await db.update(bookings).set({ status: "completed" }).where(eq(bookings.id, found.booking.id));
+  const when = at && at.getTime() <= Date.now() && at.getTime() > Date.now() - 2 * 86400000 ? at : new Date();
+  await db.update(tickets).set({ status: "checked", checkedInAt: when }).where(eq(tickets.id, found.ticket.id));
+  /* La réservation n'est terminée que lorsque tous ses billets (groupe) sont validés */
+  const [{ left }] = await db
+    .select({ left: sql<number>`count(*)::int` })
+    .from(tickets)
+    .where(and(eq(tickets.bookingId, found.booking.id), eq(tickets.status, "valid")));
+  if (left === 0) await db.update(bookings).set({ status: "completed" }).where(eq(bookings.id, found.booking.id));
 
   return {
     passengerName: found.ticket.passengerName,
@@ -342,6 +354,21 @@ export async function validateTicket(code: string, agencyId: number) {
     tripId: found.trip.id,
     departAt: found.trip.departAt,
   };
+}
+
+/* Un siège réservé mais jamais payé ne doit pas rester bloqué : libération après 20 minutes. */
+export async function releaseExpiredHolds() {
+  const expired = await db
+    .update(bookings)
+    .set({ status: "expired" })
+    .where(and(eq(bookings.status, "pending"), sql`${bookings.createdAt} < now() - interval '20 minutes'`))
+    .returning({ id: bookings.id });
+  if (expired.length) {
+    await db
+      .update(seats)
+      .set({ status: "free", bookingId: null })
+      .where(inArray(seats.bookingId, expired.map((b) => b.id)));
+  }
 }
 
 export async function joinWaitlist(tripId: number, userId: number, zone: string) {

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { PartnerLogo } from "@/components/Logos";
 import { Tilt3D } from "@/components/Scene3D";
 import {
@@ -37,6 +37,7 @@ export type PartnerRow = {
   plan: string;
   status: string;
   stopServed: string | null;
+  offers?: Array<{ name: string; priceFcfa: number }>;
 };
 
 export type EventRow = {
@@ -109,6 +110,12 @@ export function PartnerMarket({
   const [nights, setNights] = useState(2);
   const [method, setMethod] = useState("mtn");
   const [mealIndex, setMealIndex] = useState(0);
+  /* Ouverture directe depuis la fiche partenaire : /restaurants?reserve=slug */
+  useEffect(() => {
+    const slug = new URLSearchParams(window.location.search).get("reserve");
+    const found = slug ? partners.find((p) => p.slug === slug) : undefined;
+    if (found) setActive({ type: "partner", id: found.id });
+  }, [partners]);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
 
@@ -129,6 +136,11 @@ export function PartnerMarket({
   }, [events, city, sort]);
 
   const activePartner = active?.type === "partner" ? partners.find((p) => p.id === active.id) : null;
+  const menuOptions =
+    activePartner?.offers && activePartner.offers.length
+      ? activePartner.offers.map((o) => ({ label: o.name, delta: o.priceFcfa - activePartner.priceFromFcfa }))
+      : MENUS;
+  const menu = menuOptions[Math.min(mealIndex, menuOptions.length - 1)];
   const activeEvent = active?.type === "event" ? events.find((e) => e.id === active.id) : null;
 
   async function payOrder(payload: Record<string, unknown>) {
@@ -363,6 +375,9 @@ export function PartnerMarket({
                         {partner.kind === "hotel" ? "la nuit, dès" : "panier moyen"} · commission {partner.commissionPct}%
                       </p>
                     </div>
+                    <Link href={`/partenaires/${partner.slug}`} className="text-xs font-extrabold text-forest underline">
+                      Voir la fiche
+                    </Link>
                     <button
                       type="button"
                       onClick={() => {
@@ -419,7 +434,7 @@ export function PartnerMarket({
               {activePartner?.kind === "restaurant" && (
                 <>
                   <div className="grid gap-2">
-                    {MENUS.map((menu, index) => (
+                    {menuOptions.map((menu, index) => (
                       <button
                         key={menu.label}
                         type="button"
@@ -437,8 +452,8 @@ export function PartnerMarket({
                   <Stepper label="Couverts" value={quantity} onChange={setQuantity} min={1} max={12} />
                   <Total
                     label={`Total commande (${quantity} couvert${quantity > 1 ? "s" : ""})`}
-                    value={Math.max(1000, activePartner.priceFromFcfa + MENUS[mealIndex].delta) * quantity}
-                    commission={Math.round((Math.max(1000, activePartner.priceFromFcfa + MENUS[mealIndex].delta) * quantity * activePartner.commissionPct) / 100)}
+                    value={Math.max(1000, activePartner.priceFromFcfa + menu.delta) * quantity}
+                    commission={Math.round((Math.max(1000, activePartner.priceFromFcfa + menu.delta) * quantity * activePartner.commissionPct) / 100)}
                   />
                   {activePartner.stopServed && (
                     <p className="flex items-start gap-2 rounded-xl bg-orange/8 p-3 text-xs text-ink-soft">
@@ -489,8 +504,8 @@ export function PartnerMarket({
                   payOrder({
                     kind: "meal",
                     partnerId: activePartner.id,
-                    meal: MENUS[mealIndex].label,
-                    priceFcfa: Math.max(1000, activePartner.priceFromFcfa + MENUS[mealIndex].delta),
+                    meal: menu.label,
+                    priceFcfa: Math.max(1000, activePartner.priceFromFcfa + menu.delta),
                     quantity,
                   });
                 }

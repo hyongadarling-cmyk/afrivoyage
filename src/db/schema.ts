@@ -61,6 +61,12 @@ export const agencies = pgTable("agencies", {
   subscriptionPlan: varchar("subscription_plan", { length: 24 }).notNull().default("essentiel"),
   subscriptionStatus: varchar("subscription_status", { length: 20 }).notNull().default("aucun"),
   subscriptionRenewalAt: timestamp("subscription_renewal_at"),
+  verificationStatus: varchar("verification_status", { length: 16 }).notNull().default("verifie"),
+  licenseNumber: varchar("license_number", { length: 80 }),
+  busRegistrations: text("bus_registrations"),
+  documentsUrl: text("documents_url"),
+  verificationNote: varchar("verification_note", { length: 240 }),
+  verifiedAt: timestamp("verified_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -308,6 +314,8 @@ export const blacklist = pgTable("blacklist", {
 /*  Partenaires (hôtels, restaurants), événements & abonnements         */
 /* ------------------------------------------------------------------ */
 
+export type PartnerOffer = { name: string; priceFcfa: number; note?: string };
+
 export const partners = pgTable("partners", {
   id: serial("id").primaryKey(),
   kind: varchar("kind", { length: 16 }).notNull(),
@@ -336,6 +344,14 @@ export const partners = pgTable("partners", {
   geoLat: real("geo_lat"),
   geoLng: real("geo_lng"),
   stopServed: varchar("stop_served", { length: 140 }),
+  coverUrl: text("cover_url"),
+  logoUrl: text("logo_url"),
+  openingHours: varchar("opening_hours", { length: 120 }),
+  offers: jsonb("offers")
+    .$type<PartnerOffer[]>()
+    .notNull()
+    .$defaultFn(() => []),
+  verificationNote: varchar("verification_note", { length: 240 }),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -418,5 +434,19 @@ export const agencyMessages = pgTable("agency_messages", {
   city: varchar("city", { length: 90 }),
   channel: varchar("channel", { length: 40 }).notNull().default("reseau"),
   body: text("body").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+/* Ventes en espèces au guichet : le siège est bloqué dans l'app pour éviter la double vente */
+export const counterSales = pgTable("counter_sales", {
+  id: serial("id").primaryKey(),
+  tripId: integer("trip_id").notNull(),
+  agencyId: integer("agency_id").notNull(),
+  seatLabel: varchar("seat_label", { length: 8 }).notNull(),
+  passengerName: varchar("passenger_name", { length: 140 }).notNull(),
+  passengerPhone: varchar("passenger_phone", { length: 40 }),
+  priceFcfa: integer("price_fcfa").notNull(),
+  soldBy: integer("sold_by"),
+  status: varchar("status", { length: 12 }).notNull().default("sold"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });

@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, gte, inArray, lte, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { ensureSeeded } from "@/db/seed";
+import { releaseExpiredHolds } from "@/lib/booking";
 import {
   agencies,
   blacklist,
@@ -327,7 +328,7 @@ export type SearchInput = {
 
 export async function searchTrips(input: SearchInput): Promise<TripResult[]> {
   await ensureSeeded();
-  const conditions = [eq(trips.status, "scheduled")];
+  const conditions = [eq(trips.status, "scheduled"), eq(agencies.verificationStatus, "verifie")];
   const now = new Date();
   conditions.push(gte(trips.departAt, now));
 
@@ -424,6 +425,7 @@ export async function getTrip(id: number): Promise<TripResult | null> {
 
 export async function getTripSeats(tripId: number) {
   await ensureSeeded();
+  await releaseExpiredHolds();
   return db.select().from(seats).where(eq(seats.tripId, tripId)).orderBy(asc(seats.row), asc(seats.col));
 }
 

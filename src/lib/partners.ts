@@ -83,7 +83,7 @@ export function planFor(kind: "agency" | "partner", key: string): Plan {
 
 export async function listPartners(kind?: string, city?: string) {
   await ensureSeeded();
-  const conditions = [];
+  const conditions = [eq(partners.status, "actif")];
   if (kind) conditions.push(eq(partners.kind, kind));
   if (city && city !== "toutes") conditions.push(eq(partners.city, city));
   const rows = await db
@@ -384,4 +384,14 @@ export async function networkVolumes() {
     events: eventCount.value ?? 0,
     subscriptionRevenue: subRevenue.value ?? 0,
   };
+}
+
+export async function getPartnerBySlug(slug: string) {
+  const [row] = await db.select().from(partners).where(eq(partners.slug, slug)).limit(1);
+  return row ?? null;
+}
+
+export async function partnerOfOwner(userId: number) {
+  const [row] = await db.select().from(partners).where(eq(partners.ownerId, userId)).limit(1);
+  return row ?? null;
 }
