@@ -1,5 +1,5 @@
 /* AfriVoyage — service worker (cache shell + mode hors ligne) */
-const CACHE = "afrivoyage-v3";
+const CACHE = "afrivoyage-v4";
 const SHELL = ["/", "/recherche", "/connexion", "/manifest.webmanifest", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
@@ -35,6 +35,22 @@ self.addEventListener("fetch", (event) => {
           return response;
         })
         .catch(() => caches.match(request).then((cached) => cached || Response.json({ offline: true }, { status: 503 }))),
+    );
+    return;
+  }
+
+  /* Pages : réseau d'abord (le menu, la connexion et l'admin doivent toujours être à jour), cache seulement hors ligne */
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response && response.status === 200 && response.type === "basic") {
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => undefined);
+          }
+          return response;
+        })
+        .catch(() => caches.match(request).then((cached) => cached || caches.match("/") || Response.json({ offline: true }, { status: 503 }))),
     );
     return;
   }
