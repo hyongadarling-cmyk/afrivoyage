@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, gte, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { ensureSeeded } from "@/db/seed";
 import { agencies, events, notifications, orders, partners, subscriptions } from "@/db/schema";
@@ -86,8 +86,12 @@ export async function listPartners(kind?: string, city?: string) {
   const conditions = [eq(partners.status, "actif")];
   if (kind) conditions.push(eq(partners.kind, kind));
   if (city && city !== "toutes") conditions.push(eq(partners.city, city));
+  /* Les images en base64 (bannière, logo) ne partent pas dans la liste : seulement sur la fiche */
+  const { coverUrl: _cover, logoUrl: _logo, ...listColumns } = getTableColumns(partners);
+  void _cover;
+  void _logo;
   const rows = await db
-    .select()
+    .select(listColumns)
     .from(partners)
     .where(conditions.length ? and(...conditions) : undefined)
     .orderBy(desc(partners.rating), partners.name);

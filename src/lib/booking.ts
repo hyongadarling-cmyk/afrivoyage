@@ -131,7 +131,7 @@ export async function createBooking(input: {
   return created;
 }
 
-export async function payBooking(input: { bookingId: number; method: string; phone?: string }) {
+export async function payBooking(input: { bookingId: number; method: string; phone?: string; externalRef?: string }) {
   await ensureSeeded();
   const [booking] = await db.select().from(bookings).where(eq(bookings.id, input.bookingId)).limit(1);
   if (!booking) throw new BookingError("Réservation introuvable", 404);
@@ -143,19 +143,23 @@ export async function payBooking(input: { bookingId: number; method: string; pho
   const transactionRef = refCode("CP");
   const methodLabel = input.method === "mtn" ? "MTN MoMo" : input.method === "orange" ? "Orange Money" : "Carte bancaire";
 
-  const [payment] = await db
-    .insert(payments)
-    .values({
-      bookingId: booking.id,
-      method: input.method,
-      amount: booking.totalFcfa,
-      status: "success",
-      transactionRef,
-      provider: "CinetPay",
-      phone: input.phone ?? booking.passengerPhone ?? null,
-      smsReceipt: `AfriVoyage: paiement ${methodLabel} de ${fcfa(booking.totalFcfa)} confirme. Reservation ${booking.ref}. Bon voyage !`,
-    })
-    .returning();
+  const receipt = `AfriVoyage: paiement ${methodLabel} de ${fcfa(booking.totalFcfa)} confirme. Reservation ${booking.ref}. Bon voyage !`;
+  /* Paiement réel : la ligne "pending" créée au départ du paiement passe à "success" */
+  const [payment] = input.externalRef
+    ? await db.update(payments).set({ status: "success", smsReceipt: receipt }).where(and(eq(payments.transactionRef, input.externalRef), eq(payments.bookingId, booking.id))).returning()
+    : await db
+        .insert(payments)
+        .values({
+          bookingId: booking.id,
+          method: input.method,
+          amount: booking.totalFcfa,
+          status: "success",
+          transactionRef,
+          provider: "Démo",
+          phone: input.phone ?? booking.passengerPhone ?? null,
+          smsReceipt: receipt,
+        })
+        .returning();
 
   const seatLabels = booking.seatLabels.length ? booking.seatLabels : ["A1"];
   await db.insert(tickets).values(

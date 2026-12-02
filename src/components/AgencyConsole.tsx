@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
+import { AgencyTools, type AgencyVerif } from "@/components/AgencyTools";
 import {
   AlertIcon,
   BellIcon,
@@ -163,6 +164,7 @@ const TABS = [
   { key: "trust", label: "Liste noire & avis", icon: LockIcon },
   { key: "billing", label: "Abonnement & boost", icon: WalletIcon },
   { key: "events", label: "Événements", icon: BellIcon },
+  { key: "tools", label: "Séries, guichet, dossier", icon: SparkIcon },
   { key: "branches", label: "Guichets & zones", icon: PinIcon },
   { key: "network", label: "Réseau & chat", icon: ChatIcon },
   { key: "settings", label: "Mon agence", icon: SparkIcon },
@@ -362,6 +364,7 @@ export function AgencyConsole({
 
       {/* ------------------------------ DASHBOARD ---------------------- */}
       {tab === "network" && <NetworkHub branches={data.branches ?? []} agencyName={data.agency.name} />}
+      {tab === "tools" && <AgencyTools trips={data.trips} fleet={data.fleet} cities={cities} agency={data.agency as unknown as AgencyVerif} demo={demo} />}
       {tab === "settings" && <AgencySettings agency={data.agency} fleet={data.fleet} trips={data.trips} />}
 
       {tab === "dashboard" && (

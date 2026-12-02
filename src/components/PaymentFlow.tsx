@@ -82,6 +82,10 @@ export function PaymentFlow({ summary, bookingId }: { summary: PaymentSummary; b
     const data = await response.json();
     window.clearTimeout(timer1);
     window.clearTimeout(timer2);
+    if (response.ok && data.redirectUrl) {
+      window.location.href = data.redirectUrl;
+      return;
+    }
 
     if (!response.ok || data.ok === false) {
       setStage("error");

@@ -1,0 +1,69 @@
+import { eq } from "drizzle-orm";
+import { db } from "@/db";
+import { partners, type PartnerOffer } from "@/db/schema";
+import { currentUser } from "@/lib/auth";
+import { partnerOfOwner } from "@/lib/partners";
+
+export const dynamic = "force-dynamic";
+
+const MAX_IMAGE = 700_000; /* caractères d'une image compressée (≈ 500 Ko) */
+const okImage = (v: unknown): string | null | undefined => {
+  if (v === null || v === "") return null;
+  if (typeof v !== "string") return undefined;
+  if (/^https:\/\/\S+$/.test(v) && v.length < 600) return v;
+  if (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v) && v.length < MAX_IMAGE) return v;
+  return undefined;
+};
+
+export async function POST(request: Request) {
+  const user = await currentUser();
+  if (!user) return Response.json({ error: "Connexion requise." }, { status: 401 });
+  const partner = await partnerOfOwner(user.id);
+  if (!partner) return Response.json({ error: "Aucun établissement lié à ce compte." }, { status: 403 });
+  const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+  const patch: Partial<typeof partners.$inferInsert> = {};
+
+  const text = (key: string, max: number) => (typeof body[key] === "string" ? String(body[key]).trim().slice(0, max) : undefined);
+  const description = text("description", 1200);
+  const hours = text("openingHours", 120);
+  const stop = text("stopServed", 140);
+  const address = text("address", 200);
+  if (description !== undefined) patch.description = description || null;
+  if (hours !== undefined) patch.openingHours = hours || null;
+  if (stop !== undefined) patch.stopServed = stop || null;
+  if (address !== undefined) patch.address = address || null;
+
+  if (body.priceFromFcfa !== undefined) {
+    const price = Math.round(Number(body.priceFromFcfa));
+    if (!(price >= 0 && price <= 10_000_000)) return Response.json({ error: "Prix invalide." }, { status: 400 });
+    patch.priceFromFcfa = price;
+  }
+  if (body.capacity !== undefined) {
+    const capacity = Math.round(Number(body.capacity));
+    if (!(capacity >= 0 && capacity <= 5000)) return Response.json({ error: "Capacité invalide." }, { status: 400 });
+    patch.capacity = capacity;
+  }
+  for (const [key, column] of [["coverUrl", "coverUrl"], ["logoUrl", "logoUrl"]] as const) {
+    if (body[key] !== undefined) {
+      const value = okImage(body[key]);
+      if (value === undefined) return Response.json({ error: "Image invalide ou trop lourde (lien https ou photo compressée)." }, { status: 400 });
+      patch[column] = value;
+    }
+  }
+  if (Array.isArray(body.offers)) {
+    const offers: PartnerOffer[] = [];
+    for (const raw of body.offers.slice(0, 30)) {
+      const o = raw as Record<string, unknown>;
+      const name = String(o.name ?? "").trim().slice(0, 80);
+      const price = Math.round(Number(o.priceFcfa));
+      if (!name) continue;
+      if (!(price >= 0 && price <= 10_000_000)) return Response.json({ error: `Prix invalide pour « ${name} ».` }, { status: 400 });
+      const note = String(o.note ?? "").trim().slice(0, 120);
+      offers.push(note ? { name, priceFcfa: price, note } : { name, priceFcfa: price });
+    }
+    patch.offers = offers;
+  }
+  if (!Object.keys(patch).length) return Response.json({ error: "Rien à modifier." }, { status: 400 });
+  await db.update(partners).set(patch).where(eq(partners.id, partner.id));
+  return Response.json({ ok: true, message: "Modifications enregistrées." });
+}

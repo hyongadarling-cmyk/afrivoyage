@@ -16,12 +16,16 @@ const COLUMNS = [
       { href: "/profil", label: "Profil & AfriRewards" },
       { href: "/assistant", label: "AfriVoyage IA" },
       { href: "/installer", label: "Installer / télécharger l'app" },
+      { href: "/legal/conditions", label: "Conditions d'utilisation" },
+      { href: "/legal/confidentialite", label: "Confidentialité" },
+      { href: "/legal/remboursement", label: "Annulation & remboursement" },
     ],
   },
   {
     title: "Agences & partenaires",
     links: [
       { href: "/agence", label: "Console agence" },
+      { href: "/partenaire", label: "Espace hôtel / restaurant" },
       { href: "/agences#abonnements", label: "Abonnements & boost" },
       { href: "/connexion?mode=agency", label: "Inscrire mon agence" },
       { href: "/hotels#partenariat", label: "Devenir hôtel partenaire" },
