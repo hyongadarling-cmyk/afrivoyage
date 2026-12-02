@@ -14,8 +14,8 @@
   --color-danger: #d9432f;
   --color-sky: #1d6fa5;
 
-  --font-display: "Sora", "Poppins", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Nunito", "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Nunito", "Inter", ui-sans-serif, system-ui, sans-serif;
 
   --animate-marquee: marquee 38s linear infinite;
   --animate-kenburns: kenburns 22s ease-in-out infinite alternate;

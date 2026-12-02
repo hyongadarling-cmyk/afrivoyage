@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { desc, gte } from "drizzle-orm";
 import { db } from "@/db";
 import { reviews } from "@/db/schema";
@@ -45,6 +47,8 @@ import { cn, durationLabel, fcfa, fmtTime, relativeDay, scoreColor, toInputDate 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
+  const jar = await cookies();
+  if (!jar.get("av_session") && !jar.get("av_seen")) redirect("/bienvenue");
   const [cities, stats, corridors, ranking, board, partnerRows, eventRows, volumes] = await Promise.all([
     listCities(),
     platformStats(),

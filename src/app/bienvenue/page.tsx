@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BusIcon, CheckIcon, PhoneIcon, QrIcon, ShieldIcon, StarIcon, WalletIcon } from "@/components/Icons";
 import { CITY_IMAGES } from "@/lib/media";
+import { SeenMarker } from "@/components/SeenMarker";
 
 export const metadata: Metadata = {
   title: "Découvrir AfriVoyage — Réservez votre bus au Cameroun",
@@ -28,6 +29,7 @@ const seats = ["x", "", "", "x", "", "x", "", "", "x", "", "", "x"];
 export default function BienvenuePage() {
   return (
     <div className="overflow-x-hidden">
+      <SeenMarker />
       {/* HERO */}
       <section className="relative isolate bg-moss text-sand">
         <img
