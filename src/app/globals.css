@@ -157,3 +157,14 @@ body {
   }
   .reveal { opacity: 1 !important; transform: none !important; }
 }
+
+/* filet-mobile : l'application tient toujours dans l'écran du téléphone */
+html { -webkit-text-size-adjust: 100%; }
+html, body { max-width: 100%; overflow-x: clip; }
+h1, h2, h3, h4, p, li, td, th, label, a { overflow-wrap: anywhere; }
+img, svg, video, canvas, iframe { max-width: 100%; }
+input, select, textarea, button { max-width: 100%; }
+@media (max-width: 480px) {
+  h1 { font-size: clamp(1.65rem, 8.2vw, 2.4rem); line-height: 1.08; }
+  h2 { font-size: clamp(1.35rem, 6.4vw, 1.9rem); }
+}

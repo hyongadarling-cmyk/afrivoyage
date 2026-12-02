@@ -8,6 +8,7 @@ import {
   BellIcon,
   BusIcon,
   CameraIcon,
+  ChatIcon,
   CheckIcon,
   ChevronIcon,
   GaugeIcon,
@@ -22,6 +23,8 @@ import {
   WalletIcon,
 } from "@/components/Icons";
 import type { PlanOption } from "@/components/PartnerMarket";
+import { AgencySettings } from "@/components/AgencySettings";
+import { NetworkHub } from "@/components/NetworkHub";
 import { cn, durationLabel, fcfa, fmtDayShort, fmtTime, scoreColor, toInputDate } from "@/lib/utils";
 
 export type ConsoleData = {
@@ -161,6 +164,8 @@ const TABS = [
   { key: "billing", label: "Abonnement & boost", icon: WalletIcon },
   { key: "events", label: "Événements", icon: BellIcon },
   { key: "branches", label: "Guichets & zones", icon: PinIcon },
+  { key: "network", label: "Réseau & chat", icon: ChatIcon },
+  { key: "settings", label: "Mon agence", icon: SparkIcon },
 ] as const;
 
 type TabKey = (typeof TABS)[number]["key"];
@@ -356,6 +361,9 @@ export function AgencyConsole({
       )}
 
       {/* ------------------------------ DASHBOARD ---------------------- */}
+      {tab === "network" && <NetworkHub branches={data.branches ?? []} agencyName={data.agency.name} />}
+      {tab === "settings" && <AgencySettings agency={data.agency} fleet={data.fleet} trips={data.trips} />}
+
       {tab === "dashboard" && (
         <div className="space-y-6">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

@@ -837,10 +837,10 @@ async function runSeed() {
   const px = (id: number, w = 1100, h = 700) =>
     `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=${w}&h=${h}`;
   const agencyExtras = [
-    { cover: px(37102472), plan: "reseau", amount: 60000 },
-    { cover: px(29586609), plan: "pro", amount: 25000 },
-    { cover: px(18889487), plan: "reseau", amount: 60000 },
-    { cover: px(5305130), plan: "pro", amount: 25000 },
+    { cover: px(37102472), plan: "pro", amount: 50000 },
+    { cover: px(29586609), plan: "pro", amount: 50000 },
+    { cover: px(18889487), plan: "pro", amount: 50000 },
+    { cover: px(5305130), plan: "pro", amount: 50000 },
     { cover: px(5043918), plan: "essentiel", amount: 0 },
     { cover: px(34612274), plan: "essentiel", amount: 0 },
   ];
@@ -878,19 +878,19 @@ async function runSeed() {
 
   /* ------------------------- partenaires --------------------------- */
   const hotelSeed = [
-    { name: "Kribi Beach Lodge", city: "Kribi", price: 45000, rating: 4.7, reviews: 214, image: px(6821435), blurb: "Les pieds dans l'eau, à 6 minutes des chutes de la Lobé", amenities: ["wifi", "clim", "petitDejeuner", "parking", "plage", "navette"], plan: "geo", capacity: 42 },
+    { name: "Kribi Beach Lodge", city: "Kribi", price: 45000, rating: 4.7, reviews: 214, image: px(6821435), blurb: "Les pieds dans l'eau, à 6 minutes des chutes de la Lobé", amenities: ["wifi", "clim", "petitDejeuner", "parking", "plage", "navette"], plan: "partenaire", capacity: 42 },
     { name: "Aurore Suites Bonanjo", city: "Douala", price: 65000, rating: 4.8, reviews: 388, image: px(7974839), blurb: "Suites d'affaires au cœur de Bonanjo, navette gare incluse", amenities: ["wifi", "clim", "petitDejeuner", "salle", "navette"], plan: "premium", capacity: 60 },
-    { name: "Les Collines de Dschang", city: "Dschang", price: 32000, rating: 4.5, reviews: 96, image: px(297985), blurb: "Air frais de l'Ouest, jardin et cuisine bamoun", amenities: ["wifi", "clim", "restaurant", "parking"], plan: "vitrine", capacity: 28 },
-    { name: "Yaoundé Palace Mvan", city: "Yaoundé", price: 55000, rating: 4.4, reviews: 173, image: px(1714976), blurb: "À 400 m de la gare Mvan, idéal correspondances de nuit", amenities: ["wifi", "clim", "petitDejeuner", "salle"], plan: "route", capacity: 74 },
-    { name: "Buéa Mountain View", city: "Buéa", price: 28000, rating: 4.6, reviews: 88, image: px(2259226), blurb: "Vue sur le mont Cameroun, départ des randonnées", amenities: ["wifi", "restaurant", "parking", "guide"], plan: "vitrine", capacity: 22 },
+    { name: "Les Collines de Dschang", city: "Dschang", price: 32000, rating: 4.5, reviews: 96, image: px(297985), blurb: "Air frais de l'Ouest, jardin et cuisine bamoun", amenities: ["wifi", "clim", "restaurant", "parking"], plan: "partenaire", capacity: 28 },
+    { name: "Yaoundé Palace Mvan", city: "Yaoundé", price: 55000, rating: 4.4, reviews: 173, image: px(1714976), blurb: "À 400 m de la gare Mvan, idéal correspondances de nuit", amenities: ["wifi", "clim", "petitDejeuner", "salle"], plan: "partenaire", capacity: 74 },
+    { name: "Buéa Mountain View", city: "Buéa", price: 28000, rating: 4.6, reviews: 88, image: px(2259226), blurb: "Vue sur le mont Cameroun, départ des randonnées", amenities: ["wifi", "restaurant", "parking", "guide"], plan: "partenaire", capacity: 22 },
     { name: "Camp Bénoué Garoua", city: "Garoua", price: 22000, rating: 4.1, reviews: 41, image: px(258154), blurb: "Paillotes au bord de la Bénoué, étape du grand Nord", amenities: ["restaurant", "parking", "clim"], plan: "essentiel", capacity: 18 },
   ];
   const restoSeed = [
-    { name: "Chez Mama Nguena", city: "Bafoussam", stop: "Relais routier de Bangangté", price: 3500, rating: 4.8, reviews: 402, image: px(16627892), blurb: "Poulet DG, ndolé et jus de bissap servis en 12 minutes chrono", plan: "route", capacity: 90 },
-    { name: "Le Poisson Braisé d'Édéa", city: "Édéa", stop: "Relais routier d'Édéa", price: 3000, rating: 4.6, reviews: 288, image: px(8352777), blurb: "Tilapia grillé au charbon, bâton de manioc et piment frais", plan: "route", capacity: 120 },
-    { name: "Buka Food Court", city: "Douala", stop: null, price: 4500, rating: 4.5, reviews: 156, image: px(5041489), blurb: "Food court de la gare : eruwu, kokoro, fruits de mer", plan: "geo", capacity: 150 },
-    { name: "Ndolé Palace", city: "Yaoundé", stop: null, price: 4000, rating: 4.7, reviews: 231, image: px(20067063), blurb: "Cuisine béti revisitée, salle climatisée et terrasse", plan: "vitrine", capacity: 80 },
-    { name: "Grill de la Falaise", city: "Kribi", stop: "Escale technique de Kribi", price: 5000, rating: 4.4, reviews: 119, image: px(29852479), blurb: "Poissons de mer grillés face à l'Atlantique", plan: "route", capacity: 60 },
+    { name: "Chez Mama Nguena", city: "Bafoussam", stop: "Relais routier de Bangangté", price: 3500, rating: 4.8, reviews: 402, image: px(16627892), blurb: "Poulet DG, ndolé et jus de bissap servis en 12 minutes chrono", plan: "partenaire", capacity: 90 },
+    { name: "Le Poisson Braisé d'Édéa", city: "Édéa", stop: "Relais routier d'Édéa", price: 3000, rating: 4.6, reviews: 288, image: px(8352777), blurb: "Tilapia grillé au charbon, bâton de manioc et piment frais", plan: "partenaire", capacity: 120 },
+    { name: "Buka Food Court", city: "Douala", stop: null, price: 4500, rating: 4.5, reviews: 156, image: px(5041489), blurb: "Food court de la gare : eruwu, kokoro, fruits de mer", plan: "partenaire", capacity: 150 },
+    { name: "Ndolé Palace", city: "Yaoundé", stop: null, price: 4000, rating: 4.7, reviews: 231, image: px(20067063), blurb: "Cuisine béti revisitée, salle climatisée et terrasse", plan: "partenaire", capacity: 80 },
+    { name: "Grill de la Falaise", city: "Kribi", stop: "Escale technique de Kribi", price: 5000, rating: 4.4, reviews: 119, image: px(29852479), blurb: "Poissons de mer grillés face à l'Atlantique", plan: "partenaire", capacity: 60 },
     { name: "Tiko Express Buffet", city: "Tiko", stop: "Escale technique de Tiko", price: 2500, rating: 4.2, reviews: 74, image: px(5041489), blurb: "Buffet rapide pour arrêts de 20 minutes, service à la chaîne", plan: "essentiel", capacity: 100 },
   ];
 

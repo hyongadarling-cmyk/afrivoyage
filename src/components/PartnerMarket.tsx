@@ -112,7 +112,7 @@ export function PartnerMarket({
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
 
-  const [signup, setSignup] = useState({ name: "", city: cities[0] ?? "Douala", contactName: "", contactPhone: "", plan: plans[0]?.key ?? "vitrine", priceFromFcfa: kind === "hotel" ? "35000" : "3000", stopServed: "", method: "mtn" });
+  const [signup, setSignup] = useState({ name: "", city: cities[0] ?? "Douala", contactName: "", contactPhone: "", plan: plans[0]?.key ?? "partenaire", priceFromFcfa: kind === "hotel" ? "35000" : "3000", stopServed: "", method: "mtn" });
 
   const filteredPartners = useMemo(() => {
     const rows = partners.filter((partner) => city === "toutes" || partner.city === city);

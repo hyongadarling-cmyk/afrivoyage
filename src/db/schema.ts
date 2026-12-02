@@ -409,3 +409,14 @@ export const sosAlerts = pgTable("sos_alerts", {
   status: varchar("status", { length: 20 }).notNull().default("envoye"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
+
+export const agencyMessages = pgTable("agency_messages", {
+  id: serial("id").primaryKey(),
+  agencyId: integer("agency_id").notNull(),
+  userId: integer("user_id"),
+  authorName: varchar("author_name", { length: 140 }).notNull(),
+  city: varchar("city", { length: 90 }),
+  channel: varchar("channel", { length: 40 }).notNull().default("reseau"),
+  body: text("body").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});

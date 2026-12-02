@@ -35,7 +35,7 @@ export async function POST(request: Request) {
       address: body.address ? String(body.address) : undefined,
       contactName,
       contactPhone,
-      plan: String(body.plan ?? "vitrine"),
+      plan: String(body.plan ?? "partenaire"),
       priceFromFcfa: Number(body.priceFromFcfa ?? (kind === "hotel" ? 25000 : 3000)),
       method: String(body.method ?? "mtn"),
       userId: user?.id ?? null,
