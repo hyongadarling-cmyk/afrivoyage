@@ -19,7 +19,19 @@ export default async function AgencyPage({ searchParams }: { searchParams: Promi
   const { tab, section } = await searchParams;
   const user = await currentUser();
   const isAgency = user?.role === "agency" && Boolean(user.agencyId);
-  const agencyId = isAgency ? (user.agencyId as number) : 1;
+  if (!isAgency && user?.role !== "admin") {
+    /* Les chiffres d'une agence ne sont visibles que par elle (ou par l'administrateur) */
+    return (
+      <div className="mx-auto max-w-md px-4 py-20 text-center">
+        <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-orange">Espace agence partenaire</p>
+        <h1 className="mt-2 font-display text-2xl font-extrabold text-ink">Connectez-vous avec votre compte agence</h1>
+        <p className="mt-3 text-sm text-ink-soft">Vente au guichet, départs en série, embarquement et suivi des réservations.</p>
+        <a href="/connexion?next=/agence" className="mt-6 inline-flex rounded-full bg-orange px-6 py-3 text-sm font-extrabold text-white">Se connecter</a>
+        <p className="mt-3 text-xs text-ink-soft">Pas encore partenaire ? Créez un compte agence depuis la page de connexion.</p>
+      </div>
+    );
+  }
+  const agencyId = isAgency ? (user!.agencyId as number) : 1;
   const [data, cities, subs, agencyEvents] = await Promise.all([
     agencyConsole(agencyId),
     listCities(),

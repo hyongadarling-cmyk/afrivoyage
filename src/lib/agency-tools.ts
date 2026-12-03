@@ -288,3 +288,41 @@ export async function sendDepartureReminders() {
   }
   return sent;
 }
+
+/* Annulation d'un départ par l'agence : tous les voyageurs sont remboursés à 100 % et prévenus. */
+export async function cancelTripByAgency(agencyId: number, tripId: number, reason?: string) {
+  const [trip] = await db.select().from(trips).where(and(eq(trips.id, tripId), eq(trips.agencyId, agencyId))).limit(1);
+  if (!trip) throw new BookingError("Ce départ n'appartient pas à votre agence.", 403);
+  if (trip.status === "cancelled") throw new BookingError("Ce départ est déjà annulé.", 409);
+  if (trip.departAt.getTime() < Date.now() - 2 * 3600000) throw new BookingError("Ce départ est déjà parti.", 409);
+
+  const paid = await db
+    .select({ id: bookings.id, userId: bookings.userId, ref: bookings.ref, total: bookings.totalFcfa, phone: bookings.passengerPhone, userPhone: users.phone })
+    .from(bookings)
+    .innerJoin(users, eq(bookings.userId, users.id))
+    .where(and(eq(bookings.tripId, tripId), eq(bookings.status, "confirmed")));
+
+  await db.transaction(async (tx) => {
+    await tx.update(trips).set({ status: "cancelled" }).where(eq(trips.id, tripId));
+    if (paid.length) {
+      const ids = paid.map((b) => b.id);
+      await tx.update(bookings).set({ status: "cancelled" }).where(inArray(bookings.id, ids));
+      await tx.update(tickets).set({ status: "cancelled" }).where(inArray(tickets.bookingId, ids));
+      await tx.execute(sql`update payments set status = 'refunded' where status = 'success' and booking_id in (${sql.join(ids.map((i) => sql`${i}`), sql`, `)})`);
+    }
+    await tx.update(bookings).set({ status: "expired" }).where(and(eq(bookings.tripId, tripId), eq(bookings.status, "pending")));
+    await tx.update(counterSales).set({ status: "released" }).where(and(eq(counterSales.tripId, tripId), eq(counterSales.status, "sold")));
+  });
+
+  const why = reason?.trim() ? ` Motif : ${reason.trim().slice(0, 120)}.` : "";
+  for (const b of paid) {
+    await notifyUser({
+      userId: b.userId,
+      title: "Départ annulé par l'agence",
+      body: `Réservation ${b.ref} : remboursement intégral de ${b.total.toLocaleString("fr-FR")} FCFA.${why} Vous pouvez réserver un autre départ.`,
+      kind: "annulation-agence",
+      phone: b.phone ?? b.userPhone,
+    });
+  }
+  return { refunded: paid.length };
+}

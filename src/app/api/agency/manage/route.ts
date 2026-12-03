@@ -1,6 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { agencies, bookings, trips, vehicles } from "@/db/schema";
+import { cancelTripByAgency } from "@/lib/agency-tools";
 import { currentUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -73,13 +74,12 @@ export async function POST(request: Request) {
     const [trip] = await db.select().from(trips).where(and(eq(trips.id, id), eq(trips.agencyId, agencyId))).limit(1);
     if (!trip) return fail("Ce trajet n'appartient pas à votre agence.", 403);
     if (body.cancel === true) {
-      const [{ n }] = await db
-        .select({ n: sql<number>`count(*)::int` })
-        .from(bookings)
-        .where(and(eq(bookings.tripId, id), eq(bookings.status, "confirmed")));
-      if (n > 0) return fail("Des billets sont déjà vendus sur ce départ : contactez les voyageurs avant de l'annuler.");
-      await db.update(trips).set({ status: "cancelled" }).where(eq(trips.id, id));
-      return Response.json({ ok: true, message: "Départ annulé." });
+      try {
+        const { refunded } = await cancelTripByAgency(agencyId, id, typeof body.reason === "string" ? body.reason : undefined);
+        return Response.json({ ok: true, message: refunded ? `Départ annulé : ${refunded} voyageur(s) remboursé(s) et prévenu(s).` : "Départ annulé." });
+      } catch (error) {
+        return fail(error instanceof Error ? error.message : "Annulation impossible.", 409);
+      }
     }
     const price = num(body.priceFcfa, 500, 500000);
     if (price === null) return fail("Prix invalide (entre 500 et 500 000 FCFA).");

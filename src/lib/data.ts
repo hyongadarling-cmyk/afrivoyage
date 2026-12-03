@@ -328,7 +328,7 @@ export type SearchInput = {
 
 export async function searchTrips(input: SearchInput): Promise<TripResult[]> {
   await ensureSeeded();
-  const conditions = [eq(trips.status, "scheduled"), eq(agencies.verificationStatus, "verifie")];
+  const conditions = [eq(trips.status, "scheduled"), eq(agencies.verificationStatus, "verifie"), sql`${agencies.subscriptionStatus} <> 'suspendu'`];
   const now = new Date();
   conditions.push(gte(trips.departAt, now));
 

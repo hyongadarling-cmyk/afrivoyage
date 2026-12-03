@@ -56,7 +56,10 @@ export async function createBooking(input: {
   await releaseExpiredHolds();
   if (!input.seatLabels.length) throw new BookingError("Choisissez au moins un siège.");
   const trip = await loadTrip(input.tripId);
-  if (trip.departAt.getTime() < Date.now()) throw new BookingError("Ce départ est déjà passé.");
+  if (trip.status !== "scheduled") throw new BookingError("Ce départ n'est plus disponible.", 409);
+  /* Les ventes en ligne se ferment 30 minutes avant le départ : le contrôleur doit pouvoir fermer sa liste */
+  if (trip.departAt.getTime() < Date.now() + 30 * 60000) throw new BookingError("Les réservations en ligne sont closes pour ce départ (moins de 30 minutes avant l'heure).", 409);
+  if (input.seatLabels.length > 8) throw new BookingError("8 sièges maximum par réservation.");
 
   const [user] = await db.select().from(users).where(eq(users.id, input.userId)).limit(1);
   if (!user) throw new BookingError("Compte introuvable", 401);
@@ -79,7 +82,9 @@ export async function createBooking(input: {
     const rows = await tx
       .select()
       .from(seats)
-      .where(and(eq(seats.tripId, input.tripId), inArray(seats.label, input.seatLabels)));
+      .where(and(eq(seats.tripId, input.tripId), inArray(seats.label, input.seatLabels)))
+      /* Verrou : deux voyageurs qui cliquent en même temps sur le même siège ne peuvent pas tous deux réussir */
+      .for("update");
     if (rows.length !== input.seatLabels.length) throw new BookingError("Un siège sélectionné n'existe plus sur ce bus.", 409);
     const taken = rows.filter((r) => r.status !== "free");
     if (taken.length) {
@@ -89,13 +94,13 @@ export async function createBooking(input: {
       );
     }
     const seatsCount = rows.length;
-    const unit = input.groupBooking
+    const unit = input.groupBooking && seatsCount >= 3
       ? Math.round((trip.priceFcfa * (100 - trip.groupDiscountPct)) / 100 / 500) * 500
       : trip.priceFcfa;
     const frequentDiscount = user.frequentMember ? Math.round(unit * 0.1 * seatsCount) : 0;
     const insurance = input.withInsurance ? trip.insuranceFcfa * seatsCount : 0;
     const total = unit * seatsCount + insurance - frequentDiscount;
-    const commission = Math.round(trip.priceFcfa * seatsCount * COMMISSION_RATE);
+    const commission = Math.round(unit * seatsCount * COMMISSION_RATE);
 
     const [booking] = await tx
       .insert(bookings)
