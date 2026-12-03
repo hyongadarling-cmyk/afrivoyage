@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AgencyTools, type AgencyVerif } from "@/components/AgencyTools";
 import {
   AlertIcon,
@@ -195,6 +195,18 @@ export function AgencyConsole({
     hours: "05:00 – 21:00",
     counters: "2",
   });
+  const [hoods, setHoods] = useState<string[]>([]);
+  useEffect(() => {
+    if (demo) return;
+    let cancelled = false;
+    fetch(`/api/agency?tool=hoods&city=${encodeURIComponent(branchForm.city)}`)
+      .then((r) => r.json())
+      .then((d) => !cancelled && setHoods(d.hoods ?? []))
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [branchForm.city, demo]);
   const [eventForm, setEventForm] = useState({
     title: "",
     city: cities[0]?.name ?? "Douala",
@@ -373,7 +385,7 @@ export function AgencyConsole({
             <Kpi icon={<WalletIcon className="h-5 w-5" />} value={fcfa(data.stats.revenue)} label="Recettes nettes" hint="Après commission plateforme" />
             <Kpi icon={<UsersIcon className="h-5 w-5" />} value={String(data.stats.soldTickets)} label="Tickets vendus" hint={`${data.stats.confirmed} confirmés · ${data.stats.pending} en attente`} />
             <Kpi icon={<GaugeIcon className="h-5 w-5" />} value={`${data.stats.fillRate}%`} label="Taux de remplissage" hint={`${data.stats.soldTickets}/${data.stats.capacity} places sur 40 départs`} tone />
-            <Kpi icon={<TrophyIcon className="h-5 w-5" />} value={fcfa(data.stats.commission)} label="Commission AfriVoyage" hint="7 % du volume, reversée à la plateforme" />
+            <Kpi icon={<TrophyIcon className="h-5 w-5" />} value={fcfa(data.stats.commission)} label="Commission AfriVoyage" hint="5 % du volume, reversée à la plateforme" />
           </div>
 
           <div className="grid gap-4 lg:grid-cols-[1.4fr_.6fr]">
@@ -1331,10 +1343,12 @@ export function AgencyConsole({
                   <span className="mb-1.5 block text-[11px] font-extrabold uppercase tracking-[0.14em] text-ink-soft">
                     Zone / quartier
                   </span>
+                  <datalist id="av-hoods">{hoods.map((h) => <option key={h} value={h} />)}</datalist>
                   <input
                     value={branchForm.zone}
                     onChange={(event) => setBranchForm({ ...branchForm, zone: event.target.value })}
-                    placeholder="Bonamoussadi, Mvan, Nkwen…"
+                    list="av-hoods"
+                    placeholder="Choisir ou saisir un quartier"
                     className="h-11 w-full rounded-xl border border-ink/12 bg-sand/50 px-3 text-sm font-semibold outline-none focus:border-orange"
                   />
                 </label>

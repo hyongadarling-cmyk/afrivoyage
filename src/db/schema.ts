@@ -450,3 +450,14 @@ export const counterSales = pgTable("counter_sales", {
   status: varchar("status", { length: 12 }).notNull().default("sold"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
+
+/* Quartiers de chaque ville : les agences les choisissent (ou en ajoutent) pour placer leurs guichets.
+   lat/lng sont prévus pour la future connexion à Google Maps. */
+export const neighborhoods = pgTable("neighborhoods", {
+  id: serial("id").primaryKey(),
+  city: varchar("city", { length: 90 }).notNull(),
+  name: varchar("name", { length: 120 }).notNull(),
+  lat: real("lat"),
+  lng: real("lng"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});

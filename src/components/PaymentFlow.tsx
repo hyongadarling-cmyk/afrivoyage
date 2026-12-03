@@ -312,7 +312,7 @@ export function PaymentFlow({ summary, bookingId }: { summary: PaymentSummary; b
           <Line label="Passager" value={summary.passengerName} />
           {summary.insuranceFcfa > 0 && <Line label="Assurance voyage" value={fcfa(summary.insuranceFcfa)} />}
           {summary.roundTrip && <Line label="Aller-retour" value="activé" tone="gold" />}
-          <Line label="Commission plateforme (7 %)" value={fcfa(summary.commissionFcfa)} tone="muted" />
+          <Line label="Commission plateforme (5 %)" value={fcfa(summary.commissionFcfa)} tone="muted" />
         </dl>
 
         <div className="mt-6 flex items-end justify-between border-t border-sand/15 pt-5">

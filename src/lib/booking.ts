@@ -21,7 +21,7 @@ import {
 import { sendMessage, smsConfigured } from "@/lib/notify";
 import { fcfa, fmtDayLong, fmtTime, refCode } from "@/lib/utils";
 
-export const COMMISSION_RATE = 0.07;
+export const COMMISSION_RATE = 0.05;
 export const LOYALTY_POINTS_PER_TRIP = 64;
 
 export class BookingError extends Error {

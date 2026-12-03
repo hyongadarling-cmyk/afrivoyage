@@ -1,6 +1,6 @@
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { agencies, blacklist, branches, safetyEvents } from "@/db/schema";
+import { agencies, blacklist, branches, neighborhoods, safetyEvents } from "@/db/schema";
 import { currentUser } from "@/lib/auth";
 import { BookingError, createAgencyTrip, validateTicket } from "@/lib/booking";
 import { agencyConsole, policeManifest } from "@/lib/data";
@@ -36,6 +36,11 @@ export async function GET(request: Request) {
   }
   const tool = url.searchParams.get("tool");
   try {
+    if (tool === "hoods") {
+      const city = url.searchParams.get("city") ?? "";
+      const rows = await db.select({ name: neighborhoods.name }).from(neighborhoods).where(eq(neighborhoods.city, city)).orderBy(asc(neighborhoods.name));
+      return Response.json({ hoods: rows.map((r) => r.name) });
+    }
     if (tool === "boarding-trips") return Response.json({ trips: await boardingTrips(user.agencyId) });
     if (tool === "manifest") return Response.json(await boardingManifest(user.agencyId, Number(url.searchParams.get("tripId"))));
     if (tool === "free-seats") return Response.json({ seats: await freeSeatsOfTrip(user.agencyId, Number(url.searchParams.get("tripId"))) });
@@ -205,6 +210,10 @@ export async function POST(request: Request) {
       const city = String(body.city ?? "").trim();
       const zone = String(body.zone ?? "").trim();
       if (!city || !zone) return Response.json({ error: "Ville et zone (quartier) obligatoires." }, { status: 400 });
+      if (zone.length > 120) return Response.json({ error: "Nom de quartier trop long." }, { status: 400 });
+      /* Un quartier nouveau rejoint la liste de la ville pour les autres agences */
+      const known = await db.select({ name: neighborhoods.name }).from(neighborhoods).where(eq(neighborhoods.city, city));
+      if (!known.some((k) => k.name.toLowerCase() === zone.toLowerCase())) await db.insert(neighborhoods).values({ city, name: zone });
       const [agencyRow] = await db.select().from(agencies).where(eq(agencies.id, user.agencyId)).limit(1);
       const existing = await db
         .select({ id: branches.id })
