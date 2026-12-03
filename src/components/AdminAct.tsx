@@ -72,3 +72,31 @@ export function CityForm() {
     </form>
   );
 }
+
+export function PayoutForm({ agencyId, available }: { agencyId: number; available: number }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [amount, setAmount] = useState(String(available));
+  const [reference, setReference] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  if (!open) return <button type="button" onClick={() => setOpen(true)} className="h-9 rounded-full bg-orange px-4 text-xs font-extrabold text-white">Enregistrer un virement</button>;
+  return (
+    <form
+      className="flex w-full flex-wrap items-center justify-end gap-2"
+      onSubmit={async (event) => {
+        event.preventDefault();
+        const err = await send({ action: "payout-add", id: agencyId, amount: Number(amount), reference });
+        setError(err);
+        if (!err) {
+          setOpen(false);
+          router.refresh();
+        }
+      }}
+    >
+      <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} className="h-9 w-28 rounded-xl border border-ink/15 bg-paper px-2 text-xs" aria-label="Montant" />
+      <input value={reference} onChange={(e) => setReference(e.target.value)} placeholder="Réf. transaction" className="h-9 w-40 rounded-xl border border-ink/15 bg-paper px-2 text-xs" />
+      <button className="h-9 rounded-full bg-forest px-4 text-xs font-extrabold text-white">Valider</button>
+      {error && <p className="w-full text-right text-[11px] font-bold text-danger">{error}</p>}
+    </form>
+  );
+}

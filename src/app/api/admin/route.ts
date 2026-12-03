@@ -1,6 +1,8 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { agencies, cities, partners, subscriptions } from "@/db/schema";
+import { agencies, cities, partners, payouts, subscriptions } from "@/db/schema";
+import { notifyUser } from "@/lib/notify";
+import { agencyBalance } from "@/lib/settlement";
 import { currentUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +30,18 @@ export async function POST(request: Request) {
 
   if (!Number.isInteger(id) || id < 1) return fail("Identifiant invalide.");
 
+  if (action === "payout-add") {
+    const amount = Math.round(Number(body.amount));
+    const reference = String(body.reference ?? "").trim().slice(0, 80);
+    if (!(amount >= 500)) return fail("Montant invalide (minimum 500 FCFA).");
+    if (reference.length < 3) return fail("Indiquez la référence du virement (ex. numéro de transaction Mobile Money).");
+    const balance = await agencyBalance(id);
+    if (amount > balance.available) return fail(`Montant supérieur au solde disponible (${balance.available.toLocaleString("fr-FR")} FCFA).`);
+    await db.insert(payouts).values({ agencyId: id, amountFcfa: amount, reference, note, createdBy: user.id });
+    const [agency] = await db.select({ ownerId: agencies.ownerId, name: agencies.name }).from(agencies).where(eq(agencies.id, id)).limit(1);
+    if (agency?.ownerId) await notifyUser({ userId: agency.ownerId, title: "Virement AfriVoyage envoyé", body: `${amount.toLocaleString("fr-FR")} FCFA versés à ${agency.name} (réf. ${reference}).`, kind: "reversement" });
+    return Response.json({ ok: true });
+  }
   if (action === "agency-status") {
     const renewal = new Date(Date.now() + 30 * 86400000);
     await db

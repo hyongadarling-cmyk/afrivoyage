@@ -4,6 +4,7 @@ import { agencies, blacklist, branches, neighborhoods, safetyEvents } from "@/db
 import { currentUser } from "@/lib/auth";
 import { BookingError, createAgencyTrip, validateTicket } from "@/lib/booking";
 import { agencyConsole, policeManifest } from "@/lib/data";
+import { agencyBalance, agencyPayouts } from "@/lib/settlement";
 import {
   boardingManifest,
   boardingTrips,
@@ -36,6 +37,7 @@ export async function GET(request: Request) {
   }
   const tool = url.searchParams.get("tool");
   try {
+    if (tool === "settlement") return Response.json({ balance: await agencyBalance(user.agencyId), payouts: await agencyPayouts(user.agencyId) });
     if (tool === "hoods") {
       const city = url.searchParams.get("city") ?? "";
       const rows = await db.select({ name: neighborhoods.name }).from(neighborhoods).where(eq(neighborhoods.city, city)).orderBy(asc(neighborhoods.name));

@@ -39,7 +39,7 @@ function parseCsv(text: string) {
 
 export function AgencyTools({ trips, fleet, cities, agency, demo, initialSection }: { trips: TripOpt[]; fleet: Fleet[]; cities: City[]; agency: AgencyVerif; demo: boolean; initialSection?: string }) {
   const router = useRouter();
-  const [section, setSection] = useState<"serie" | "guichet" | "retard" | "dossier">(["serie", "guichet", "retard", "dossier"].includes(String(initialSection)) ? (initialSection as "serie") : "serie");
+  const [section, setSection] = useState<"serie" | "guichet" | "retard" | "dossier" | "argent">(["serie", "guichet", "retard", "dossier", "argent"].includes(String(initialSection)) ? (initialSection as "serie") : "serie");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const upcoming = trips.filter((t) => t.trip.status === "scheduled" && new Date(t.trip.departAt).getTime() > Date.now() - 3600000);
@@ -84,6 +84,14 @@ export function AgencyTools({ trips, fleet, cities, agency, demo, initialSection
     }
   }, [section, tripId, loadSeats, loadSales]);
 
+  /* --- reversements --- */
+  const [money, setMoney] = useState<{ balance: { available: number; pending: number; paid: number }; payouts: Array<{ id: number; amountFcfa: number; reference: string; createdAt: string }> } | null>(null);
+  useEffect(() => {
+    if (section !== "argent" || demo) return;
+    fetch("/api/agency?tool=settlement").then((r) => r.json()).then(setMoney).catch(() => setMoney(null));
+  }, [section, demo]);
+  const f = (n: number) => `${n.toLocaleString("fr-FR")} FCFA`;
+
   /* --- retard --- */
   const [delay, setDelay] = useState({ tripId: upcoming[0]?.trip.id ?? 0, minutes: 30, reason: "" });
   /* --- dossier --- */
@@ -107,7 +115,7 @@ export function AgencyTools({ trips, fleet, cities, agency, demo, initialSection
         </div>
       )}
       <div className="flex flex-wrap gap-2">
-        {([["serie", "Départs en série"], ["guichet", "Vente guichet"], ["retard", "Retard"], ["dossier", "Dossier agence"]] as const).map(([k, l]) => (
+        {([["serie", "Départs en série"], ["guichet", "Vente guichet"], ["retard", "Retard"], ["dossier", "Dossier agence"], ["argent", "Mes reversements"]] as const).map(([k, l]) => (
           <button key={k} type="button" onClick={() => { setSection(k); setMsg(null); }} className={`rounded-full px-4 py-2 text-sm font-extrabold ${section === k ? "bg-ink text-white" : "border border-ink/15"}`}>{l}</button>
         ))}
         <Link href="/embarquement" className="rounded-full bg-orange px-4 py-2 text-sm font-extrabold text-white">Embarquement (scan) →</Link>
@@ -192,6 +200,28 @@ export function AgencyTools({ trips, fleet, cities, agency, demo, initialSection
             <input placeholder="Motif (facultatif)" value={delay.reason} onChange={(e) => setDelay({ ...delay, reason: e.target.value })} className={input} />
             <button type="button" disabled={busy} onClick={() => run("delay-trip", delay)} className={btn}>Prévenir les voyageurs</button>
           </div>
+        </div>
+      )}
+
+      {section === "argent" && (
+        <div className={box}>
+          <p className="font-extrabold">Ventes en ligne à vous reverser</p>
+          <p className="text-xs text-ink-soft">Prix payé par les voyageurs, moins l&apos;assurance et la commission AfriVoyage (5 %). Une vente devient disponible après le départ. Les ventes au guichet en espèces vous appartiennent déjà.</p>
+          {money ? (
+            <>
+              <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+                {([["Disponible", money.balance.available], ["Départs à venir", money.balance.pending], ["Déjà reçu", money.balance.paid]] as const).map(([l, v]) => (
+                  <div key={l} className="rounded-xl bg-white p-3"><p className="text-[11px] font-bold text-ink-soft">{l}</p><p className="mt-1 text-sm font-extrabold text-ink">{f(v)}</p></div>
+                ))}
+              </div>
+              <ul className="mt-3 divide-y divide-ink/10 text-sm">
+                {money.payouts.map((p) => <li key={p.id} className="flex justify-between gap-2 py-2"><span>{new Date(p.createdAt).toLocaleDateString("fr-FR")} · réf. {p.reference}</span><b>{f(p.amountFcfa)}</b></li>)}
+                {!money.payouts.length && <li className="py-2 text-ink-soft">Aucun virement pour le moment.</li>}
+              </ul>
+            </>
+          ) : (
+            <p className="mt-3 text-sm text-ink-soft">{demo ? "Connectez-vous avec un compte agence." : "Chargement…"}</p>
+          )}
         </div>
       )}
 

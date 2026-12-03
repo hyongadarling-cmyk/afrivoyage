@@ -461,3 +461,15 @@ export const neighborhoods = pgTable("neighborhoods", {
   lng: real("lng"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
+
+/* Virements effectués par AfriVoyage vers les agences (ventes en ligne moins commission) */
+export const payouts = pgTable("payouts", {
+  id: serial("id").primaryKey(),
+  agencyId: integer("agency_id").notNull(),
+  amountFcfa: integer("amount_fcfa").notNull(),
+  reference: varchar("reference", { length: 80 }).notNull(),
+  method: varchar("method", { length: 30 }).notNull().default("mobile_money"),
+  note: varchar("note", { length: 240 }),
+  createdBy: integer("created_by"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});

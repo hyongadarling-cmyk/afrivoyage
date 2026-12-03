@@ -3,7 +3,8 @@ import Link from "next/link";
 import { asc, desc, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { agencies, cities, partners } from "@/db/schema";
-import { AdminAct, CityForm } from "@/components/AdminAct";
+import { AdminAct, CityForm, PayoutForm } from "@/components/AdminAct";
+import { allBalances } from "@/lib/settlement";
 import { AdminToggle } from "@/components/AdminToggle";
 import { currentUser } from "@/lib/auth";
 import { fcfa, fmtDayShort, fmtTime } from "@/lib/utils";
@@ -93,6 +94,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       );
     }
     if (tab === "agences") {
+      const balances = await allBalances();
       const rows = (await db.select().from(agencies).orderBy(asc(agencies.id))).filter((a) => !q || a.name.toLowerCase().includes(q));
       rows.sort((a, b) => Number(b.verificationStatus === "en_attente") - Number(a.verificationStatus === "en_attente"));
       return (
@@ -111,7 +113,14 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                   </div>
                 )}
                 {a.verificationNote && <p className="mt-2 text-xs font-bold text-danger">Motif : {a.verificationNote}</p>}
+                {(() => {
+                  const b = balances.get(a.id);
+                  return b && (b.bookings > 0 || b.paid > 0) ? (
+                    <p className="mt-2 text-xs text-ink-soft">À reverser : <b className="text-ink">{fcfa(b.available)}</b> · départs à venir : {fcfa(b.pending)} · déjà versé : {fcfa(b.paid)}</p>
+                  ) : null;
+                })()}
                 <div className="mt-3 flex flex-wrap justify-end gap-2">
+                  {(balances.get(a.id)?.available ?? 0) >= 500 && <PayoutForm agencyId={a.id} available={balances.get(a.id)!.available} />}
                   {a.verificationStatus !== "verifie" && a.verificationStatus !== "incomplet" && <AdminAct label="Valider l'agence" tone="ok" body={{ action: "agency-verify", id: a.id, decision: "verifie" }} />}
                   {a.verificationStatus === "en_attente" && <AdminAct label="Refuser" tone="danger" askNote="Motif du refus (visible par l'agence) :" body={{ action: "agency-verify", id: a.id, decision: "refuse" }} />}
                   <AdminToggle action="agency-status" id={a.id} active={a.subscriptionStatus === "active"} />

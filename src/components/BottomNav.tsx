@@ -63,6 +63,7 @@ function menuSections(role: string | null, hasPartner: boolean, signedIn: boolea
         { href: "/agence?tab=branches", label: "Guichets & quartiers" },
         { href: "/agence?tab=tools&section=retard", label: "Signaler un retard" },
         { href: "/agence?tab=tools&section=dossier", label: "Dossier de vérification" },
+        { href: "/agence?tab=tools&section=argent", label: "Mes reversements", hint: "Ventes en ligne à recevoir" },
         { href: "/agence?tab=billing", label: "Abonnement & boost" },
       ],
     });
