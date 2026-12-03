@@ -510,7 +510,7 @@ export function SeatPicker({
               <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-sand/50">Total à payer</p>
               <p className="mt-1 font-display text-3xl font-extrabold leading-none text-paper">{fcfa(roundTripTotal)}</p>
               <p className="mt-1.5 text-[11px] text-sand/50">
-                dont commission plateforme {fcfa(Math.round(trip.priceFcfa * Math.max(1, selected.length) * 0.07))}
+                dont commission plateforme {fcfa(Math.round(trip.priceFcfa * Math.max(1, selected.length) * 0.05))}
               </p>
             </div>
             <span className="rounded-full border border-sand/20 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-sand/60">
