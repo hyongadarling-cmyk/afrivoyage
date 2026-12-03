@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { BusIcon, GaugeIcon, PinIcon, QrIcon, SearchIcon, UsersIcon, WalletIcon } from "@/components/Icons";
+import { BellIcon, BusIcon, GaugeIcon, PinIcon, QrIcon, SearchIcon, UsersIcon, WalletIcon } from "@/components/Icons";
 
 type Item = { href: string; label: string; hint?: string };
 type Tab = { label: string; icon: ReactNode; href?: string; sheet?: "stay" | "menu" };
@@ -13,6 +13,7 @@ const ic = "h-5 w-5";
 const HomeIcon = () => <svg viewBox="0 0 24 24" className={ic} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11l9-8 9 8M5 10v10h14V10" /></svg>;
 const TicketIcon = () => <svg viewBox="0 0 24 24" className={ic} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9a2 2 0 0 0 0 6v3h18v-3a2 2 0 0 1 0-6V6H3zM14 6v12" /></svg>;
 const BedIcon = () => <svg viewBox="0 0 24 24" className={ic} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5" /><circle cx="7" cy="11" r="1.5" /></svg>;
+const HeartIcon = () => <svg viewBox="0 0 24 24" className={ic} fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12C19 16.5 12 21 12 21z" /></svg>;
 const MenuIcon = () => <svg viewBox="0 0 24 24" className={ic} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h10" /></svg>;
 
 const STAY: Item[] = [
@@ -42,10 +43,10 @@ function tabsFor(role: string | null): Tab[] {
   }
   return [
     { label: "Accueil", href: "/", icon: <HomeIcon /> },
-    { label: "Trajets", href: "/recherche", icon: <SearchIcon className={ic} /> },
     { label: "Mes voyages", href: "/mes-voyages", icon: <TicketIcon /> },
-    { label: "Séjour", sheet: "stay", icon: <BedIcon /> },
-    { label: "Menu", sheet: "menu", icon: <MenuIcon /> },
+    { label: "Favoris", href: "/favoris", icon: <HeartIcon /> },
+    { label: "Alertes", href: "/notifications", icon: <BellIcon className={ic} /> },
+    { label: "Plus", sheet: "menu", icon: <MenuIcon /> },
   ];
 }
 

@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PartnerLogo } from "@/components/Logos";
+import { FavoriteButton } from "@/components/FavoriteButton";
 import { ShareButton } from "@/components/ShareButton";
+import { and, eq } from "drizzle-orm";
+import { db } from "@/db";
+import { favorites } from "@/db/schema";
 import { currentUser } from "@/lib/auth";
 import { getPartnerBySlug } from "@/lib/partners";
 import { fcfa } from "@/lib/utils";
@@ -23,6 +27,7 @@ export default async function PartnerPage({ params }: { params: Promise<{ slug: 
   const canPreview = user && (user.role === "admin" || user.id === partner.ownerId);
   if (partner.status !== "actif" && !canPreview) notFound();
 
+  const isFavorite = user ? (await db.select({ id: favorites.id }).from(favorites).where(and(eq(favorites.userId, user.id), eq(favorites.kind, "partner"), eq(favorites.ref, partner.slug))).limit(1)).length > 0 : false;
   const hotel = partner.kind === "hotel";
   const listPath = hotel ? "/hotels" : "/restaurants";
   const cover = partner.coverUrl ?? partner.image;
@@ -46,7 +51,10 @@ export default async function PartnerPage({ params }: { params: Promise<{ slug: 
           <Link href={listPath} aria-label="Retour" className="grid h-11 w-11 place-items-center rounded-full bg-ink/55 text-white backdrop-blur-md">
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
           </Link>
-          <ShareButton title={partner.name} />
+          <div className="flex gap-2">
+            <FavoriteButton kind="partner" refId={partner.slug} initial={isFavorite} />
+            <ShareButton title={partner.name} />
+          </div>
         </div>
       </div>
 

@@ -473,3 +473,12 @@ export const payouts = pgTable("payouts", {
   createdBy: integer("created_by"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
+
+/* Favoris du voyageur : établissements (kind "partner", ref = slug) et agences (kind "agency") */
+export const favorites = pgTable("favorites", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  kind: varchar("kind", { length: 16 }).notNull(),
+  ref: varchar("ref", { length: 160 }).notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});

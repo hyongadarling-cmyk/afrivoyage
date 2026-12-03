@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #14201a;
-  --color-ink-soft: #3c4b43;
-  --color-sand: #f7f3ec;
-  --color-paper: #fffdf9;
-  --color-clay: #ece3d5;
-  --color-orange: #ff6e00;
-  --color-ember: #d9560a;
-  --color-forest: #116530;
-  --color-moss: #0a4423;
-  --color-gold: #f2a93b;
+  --color-ink: #0b1f4b;
+  --color-ink-soft: #44557a;
+  --color-sand: #eef4ff;
+  --color-paper: #ffffff;
+  --color-clay: #dbe7fb;
+  --color-orange: #ffc21a;
+  --color-ember: #e3a500;
+  --color-forest: #0b4dbb;
+  --color-moss: #082f7a;
+  --color-gold: #ffc21a;
   --color-danger: #d9432f;
-  --color-sky: #1d6fa5;
+  --color-sky: #12b5c9;
 
   --font-display: "Nunito", "Poppins", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Nunito", "Inter", ui-sans-serif, system-ui, sans-serif;
@@ -168,3 +168,6 @@ input, select, textarea, button { max-width: 100%; }
   h1 { font-size: clamp(1.65rem, 8.2vw, 2.4rem); line-height: 1.08; }
   h2 { font-size: clamp(1.35rem, 6.4vw, 1.9rem); }
 }
+
+/* Boutons jaune AfriVoyage : texte bleu foncé pour rester lisible */
+.bg-orange.text-white,.bg-orange.text-paper{color:var(--color-ink)}
