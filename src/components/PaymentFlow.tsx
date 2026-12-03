@@ -18,6 +18,9 @@ export type PaymentSummary = {
   departAt: string;
   arriveAt: string;
   agencyName: string;
+  agencyCity?: string;
+  bookerName?: string;
+  passengerPhone?: string;
   vehicleLabel: string;
   plate: string;
   roundTrip: boolean;
@@ -306,7 +309,10 @@ export function PaymentFlow({ summary, bookingId }: { summary: PaymentSummary; b
         </p>
 
         <dl className="mt-6 space-y-2.5 border-t border-sand/12 pt-5 text-sm">
-          <Line label="Agence" value={summary.agencyName} />
+          <Line label="Agence" value={`${summary.agencyName}${summary.agencyCity ? ` · ${summary.agencyCity}` : ""}`} />
+          <Line label="Réservé par" value={summary.bookerName ?? "—"} />
+          <Line label="Téléphone du passager" value={summary.passengerPhone || "—"} />
+          <Line label="Statut" value="En attente de paiement" tone="gold" />
           <Line label="Bus" value={`${summary.vehicleLabel} · ${summary.plate}`} />
           <Line label={`Sièges (${summary.seats.length})`} value={summary.seats.join(", ")} />
           <Line label="Passager" value={summary.passengerName} />

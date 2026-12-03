@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { DEFAULT_MENUS } from "@/lib/menus";
 import { PartnerLogo } from "@/components/Logos";
 import { Tilt3D } from "@/components/Scene3D";
 import {
@@ -74,12 +75,18 @@ const AMENITY_LABEL: Record<string, string> = {
   boutique: "Boutique",
 };
 
-const MENUS = [
-  { label: "Menu du jour (poisson braisé + bâton de manioc)", delta: 0 },
-  { label: "Poulet DG + jus de bissap", delta: 500 },
-  { label: "Ndolé + plantain mûr", delta: -500 },
-  { label: "Brochettes + pain + eau", delta: -1500 },
-];
+
+type OrderReceipt = {
+  ref: string;
+  status: string;
+  label: string;
+  quantity: number;
+  total: number;
+  checkIn: string | number | null;
+  notes: string | number | null;
+  guest: { name: string; phone: string };
+  partner: { name: string; city: string; address: string | null; phone: string | null };
+};
 
 const METHODS = [
   { key: "mtn", label: "MTN MoMo", color: "#FFCC00", text: "#14201a" },
@@ -110,6 +117,8 @@ export function PartnerMarket({
   const [nights, setNights] = useState(2);
   const [method, setMethod] = useState("mtn");
   const [mealIndex, setMealIndex] = useState(0);
+  const [guest, setGuest] = useState({ name: "", phone: "", checkIn: "", notes: "" });
+  const [receipt, setReceipt] = useState<OrderReceipt | null>(null);
   /* Ouverture directe depuis la fiche partenaire : /restaurants?reserve=slug */
   useEffect(() => {
     const slug = new URLSearchParams(window.location.search).get("reserve");
@@ -139,7 +148,7 @@ export function PartnerMarket({
   const menuOptions =
     activePartner?.offers && activePartner.offers.length
       ? activePartner.offers.map((o) => ({ label: o.name, delta: o.priceFcfa - activePartner.priceFromFcfa }))
-      : MENUS;
+      : DEFAULT_MENUS;
   const menu = menuOptions[Math.min(mealIndex, menuOptions.length - 1)];
   const activeEvent = active?.type === "event" ? events.find((e) => e.id === active.id) : null;
 
@@ -153,7 +162,7 @@ export function PartnerMarket({
     const response = await fetch("/api/orders", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ method, ...payload }),
+      body: JSON.stringify({ method, guestName: guest.name, guestPhone: guest.phone, checkIn: guest.checkIn, notes: guest.notes, ...payload }),
     });
     const data = await response.json();
     setBusy(false);
@@ -161,7 +170,8 @@ export function PartnerMarket({
       setFeedback({ tone: "error", text: data.error ?? "Paiement refusé." });
       return;
     }
-    setFeedback({ tone: "ok", text: `${data.message} Référence ${data.transactionRef} — reçu envoyé par SMS.` });
+    if (data.summary) setReceipt(data.summary as OrderReceipt);
+    else setFeedback({ tone: "ok", text: `${data.message} Référence ${data.transactionRef}.` });
     setActive(null);
     router.refresh();
   }
@@ -409,7 +419,7 @@ export function PartnerMarket({
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-orange">
-                  Paiement dans l'application
+                  Votre demande
                 </p>
                 <h3 className="mt-1.5 font-display text-xl font-extrabold leading-snug">
                   {activePartner ? activePartner.name : activeEvent?.title}
@@ -492,6 +502,18 @@ export function PartnerMarket({
               </div>
             </div>
 
+            {activePartner && (
+              <div className="mt-4 grid gap-2 rounded-2xl border border-ink/10 bg-sand/50 p-3">
+                <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-ink-soft">Qui réserve ?</p>
+                <input value={guest.name} onChange={(e) => setGuest({ ...guest, name: e.target.value })} placeholder="Nom et prénom" className="h-11 rounded-xl border border-ink/12 bg-white px-3 text-sm font-semibold" />
+                <input value={guest.phone} onChange={(e) => setGuest({ ...guest, phone: e.target.value })} inputMode="tel" placeholder="Téléphone (WhatsApp de préférence)" className="h-11 rounded-xl border border-ink/12 bg-white px-3 text-sm font-semibold" />
+                {activePartner.kind === "hotel" && (
+                  <label className="text-[11px] font-bold text-ink-soft">Date d&apos;arrivée<input type="date" value={guest.checkIn} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setGuest({ ...guest, checkIn: e.target.value })} className="mt-1 h-11 w-full rounded-xl border border-ink/12 bg-white px-3 text-sm font-semibold" /></label>
+                )}
+                <input value={guest.notes} onChange={(e) => setGuest({ ...guest, notes: e.target.value })} placeholder={activePartner.kind === "hotel" ? "Demande particulière (facultatif)" : "Heure d'arrivée du bus, allergies… (facultatif)"} className="h-11 rounded-xl border border-ink/12 bg-white px-3 text-sm font-semibold" />
+              </div>
+            )}
+
             <button
               type="button"
               disabled={busy}
@@ -505,7 +527,6 @@ export function PartnerMarket({
                     kind: "meal",
                     partnerId: activePartner.id,
                     meal: menu.label,
-                    priceFcfa: Math.max(1000, activePartner.priceFromFcfa + menu.delta),
                     quantity,
                   });
                 }
@@ -513,11 +534,37 @@ export function PartnerMarket({
               className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-orange px-6 py-3.5 font-display text-sm font-extrabold text-paper transition hover:bg-ember disabled:opacity-60"
             >
               <LockIcon className="h-4 w-4" />
-              {busy ? "Traitement du paiement…" : authed ? "Payer maintenant" : "Se connecter pour payer"}
+              {busy ? "Envoi en cours…" : !authed ? "Se connecter pour réserver" : activePartner ? "Envoyer la demande" : "Réserver"}
             </button>
             <p className="mt-3 text-[11px] leading-relaxed text-ink-soft">
-              Paiement sécurisé CinetPay · reçu SMS immédiat · annulation remboursée à 90 % jusqu'à 48 h avant.
+              L'établissement doit accepter votre demande avant qu'elle soit confirmée. Vous êtes prévenu dans l'application ; aucun montant n'est dû tant qu'elle n'est pas acceptée.
             </p>
+          </div>
+        </div>
+      )}
+
+      {receipt && (
+        <div className="fixed inset-0 z-[80] grid place-items-center bg-ink/70 p-4 backdrop-blur-sm" onClick={() => setReceipt(null)}>
+          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[28px] bg-paper p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-orange">Fiche de réservation</p>
+            <h3 className="mt-1 font-display text-xl font-extrabold text-ink">{receipt.partner.name}</h3>
+            <span className="mt-2 inline-flex rounded-full bg-orange/15 px-3 py-1 text-xs font-extrabold text-ink">{receipt.status === "en_attente" ? "En attente de confirmation par l'établissement" : "Confirmée"}</span>
+            <dl className="mt-4 divide-y divide-ink/10 text-sm">
+              {([
+                ["Référence", receipt.ref],
+                ["Établissement", `${receipt.partner.name} · ${receipt.partner.city}${receipt.partner.address ? ` · ${receipt.partner.address}` : ""}`],
+                ["Contact", receipt.partner.phone ?? "Communiqué après acceptation"],
+                ["Réservé par", `${receipt.guest.name} · ${receipt.guest.phone}`],
+                ["Détail", `${receipt.label} (× ${receipt.quantity})`],
+                ...(receipt.checkIn ? [["Arrivée", String(receipt.checkIn)]] : []),
+                ...(receipt.notes ? [["Votre note", String(receipt.notes)]] : []),
+                ["Total", fcfa(receipt.total)],
+                ["Paiement", "À régler après acceptation (aucun débit pour l'instant)"],
+              ] as Array<[string, string]>).map(([k, v]) => (
+                <div key={k} className="flex justify-between gap-4 py-2"><dt className="shrink-0 text-ink-soft">{k}</dt><dd className="text-right font-bold text-ink">{v}</dd></div>
+              ))}
+            </dl>
+            <button type="button" onClick={() => setReceipt(null)} className="mt-5 h-12 w-full rounded-full bg-orange font-display text-sm font-extrabold text-paper">Fermer</button>
           </div>
         </div>
       )}

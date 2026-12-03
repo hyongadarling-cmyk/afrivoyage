@@ -1,6 +1,7 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { partners, type PartnerOffer } from "@/db/schema";
+import { orders, partners, type PartnerOffer } from "@/db/schema";
+import { notifyUser } from "@/lib/notify";
 import { currentUser } from "@/lib/auth";
 import { partnerOfOwner } from "@/lib/partners";
 
@@ -21,6 +22,25 @@ export async function POST(request: Request) {
   const partner = await partnerOfOwner(user.id);
   if (!partner) return Response.json({ error: "Aucun établissement lié à ce compte." }, { status: 403 });
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+  /* Accepter ou refuser une demande : seule l'établissement concerné le peut */
+  if (body.action === "order-decision") {
+    const [order] = await db.select().from(orders).where(and(eq(orders.id, Number(body.orderId)), eq(orders.partnerId, partner.id))).limit(1);
+    if (!order) return Response.json({ error: "Demande introuvable." }, { status: 404 });
+    if (order.status !== "en_attente") return Response.json({ error: "Cette demande a déjà reçu une réponse." }, { status: 409 });
+    const accept = body.decision === "accept";
+    const reason = String(body.reason ?? "").trim().slice(0, 160);
+    if (!accept && reason.length < 3) return Response.json({ error: "Indiquez le motif du refus : le client le verra." }, { status: 400 });
+    await db.update(orders).set({ status: accept ? "confirme" : "refuse", meta: { ...(order.meta ?? {}), ...(accept ? {} : { refusal: reason }) } }).where(eq(orders.id, order.id));
+    await notifyUser({
+      userId: order.userId,
+      title: accept ? `${partner.name} a accepté votre demande` : `${partner.name} a refusé votre demande`,
+      body: accept ? `${order.label} (réf. ${order.ref}) est confirmé. Contact : ${partner.contactPhone ?? "voir la fiche"}.` : `${order.label} (réf. ${order.ref}). Motif : ${reason}. Aucun montant n'est dû.`,
+      kind: "reservation-partenaire",
+      phone: String(order.meta?.guestPhone ?? ""),
+    });
+    return Response.json({ ok: true, message: accept ? "Demande acceptée, le client est prévenu." : "Demande refusée, le client est prévenu." });
+  }
+
   const patch: Partial<typeof partners.$inferInsert> = {};
 
   const text = (key: string, max: number) => (typeof body[key] === "string" ? String(body[key]).trim().slice(0, max) : undefined);

@@ -93,3 +93,54 @@ export function PartnerEditor({ initial }: { initial: EditablePartner }) {
     </div>
   );
 }
+
+const ORDER_STATUS: Record<string, [string, string]> = {
+  en_attente: ["En attente de votre réponse", "bg-orange/15 text-ink"],
+  confirme: ["Acceptée", "bg-forest/10 text-forest"],
+  refuse: ["Refusée", "bg-danger/10 text-danger"],
+  annulee: ["Annulée par le client", "bg-ink/5 text-ink-soft"],
+};
+
+export type PartnerOrderRow = { id: number; ref: string; label: string; quantity: number; amount: number; status: string; createdAt: string; guestName: string; guestPhone: string; checkIn: string; notes: string };
+
+export function PartnerOrders({ rows }: { rows: PartnerOrderRow[] }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const decide = async (orderId: number, decision: "accept" | "refuse") => {
+    let reason = "";
+    if (decision === "refuse") {
+      reason = window.prompt("Motif du refus (le client le verra) :")?.trim() ?? "";
+      if (!reason) return;
+    }
+    setBusy(orderId);
+    const response = await fetch("/api/partner/manage", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "order-decision", orderId, decision, reason }) });
+    const data = (await response.json().catch(() => ({}))) as { error?: string };
+    setBusy(null);
+    setError(response.ok ? null : (data.error ?? "Erreur"));
+    router.refresh();
+  };
+  if (!rows.length) return <p className="rounded-2xl border border-ink/10 bg-white p-4 text-sm text-ink-soft">Aucune demande pour le moment.</p>;
+  return (
+    <div className="space-y-2">
+      {error && <p className="rounded-xl bg-danger/10 p-3 text-sm font-bold text-danger">{error}</p>}
+      {rows.map((o) => {
+        const [label, tone] = ORDER_STATUS[o.status] ?? [o.status, "bg-ink/5"];
+        return (
+          <div key={o.id} className="rounded-2xl border border-ink/10 bg-white p-4 text-sm">
+            <div className="flex items-start justify-between gap-2"><p className="font-extrabold text-ink">{o.label}</p><span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${tone}`}>{label}</span></div>
+            <p className="mt-1 text-xs text-ink-soft">Réf. {o.ref} · {o.amount.toLocaleString("fr-FR")} FCFA{o.checkIn ? ` · arrivée le ${o.checkIn}` : ""}</p>
+            <p className="mt-2 text-xs"><b>Client :</b> {o.guestName || "—"} · <a href={`tel:${o.guestPhone.replace(/\s/g, "")}`} className="font-bold text-forest underline">{o.guestPhone || "—"}</a></p>
+            {o.notes && <p className="mt-1 text-xs text-ink-soft">Note : {o.notes}</p>}
+            {o.status === "en_attente" && (
+              <div className="mt-3 flex justify-end gap-2">
+                <button type="button" disabled={busy === o.id} onClick={() => decide(o.id, "refuse")} className="h-9 rounded-full border border-danger/40 px-4 text-xs font-extrabold text-danger disabled:opacity-50">Refuser</button>
+                <button type="button" disabled={busy === o.id} onClick={() => decide(o.id, "accept")} className="h-9 rounded-full bg-forest px-4 text-xs font-extrabold text-white disabled:opacity-50">Accepter</button>
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}

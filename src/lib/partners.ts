@@ -284,6 +284,8 @@ export async function createOrder(input: {
   method: string;
   meta?: Record<string, string | number>;
   commissionPct?: number;
+  /* hôtel et restaurant : "en_attente" jusqu'à l'acceptation par l'établissement */
+  status?: "confirme" | "en_attente";
 }) {
   await ensureSeeded();
   const quantity = Math.max(1, input.quantity ?? 1);
@@ -303,7 +305,7 @@ export async function createOrder(input: {
       amount: total,
       commissionFcfa: commission,
       quantity,
-      status: "confirme",
+      status: input.status ?? "confirme",
       method: input.method,
       transactionRef,
       meta: input.meta,
@@ -317,12 +319,15 @@ export async function createOrder(input: {
       .where(eq(events.id, input.eventId));
   }
 
+  const pending = (input.status ?? "confirme") === "en_attente";
   await db.insert(notifications).values({
     userId: input.userId,
-    title: `${input.kind === "hotel" ? "Réservation hôtel" : input.kind === "event" ? "Billet événement" : "Commande"} confirmée`,
-    body: `${input.label} · ${quantity} × · ${total.toLocaleString("fr-FR")} FCFA payés par ${input.method.toUpperCase()} (réf. ${transactionRef}). Reçu SMS envoyé.`,
+    title: pending ? "Demande envoyée, en attente de confirmation" : `${input.kind === "event" ? "Billet événement" : "Commande"} confirmé(e)`,
+    body: pending
+      ? `${input.label} · ${total.toLocaleString("fr-FR")} FCFA (réf. ${order.ref}). L'établissement doit accepter votre demande : vous serez prévenu ici.`
+      : `${input.label} · ${quantity} × · ${total.toLocaleString("fr-FR")} FCFA (réf. ${order.ref}).`,
     kind: "partenaire",
-    channel: "SMS + push",
+    channel: "push",
   });
 
   return { order, transactionRef, total, commission };
