@@ -57,6 +57,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <main className="relative">{children}</main>
         <InstallBanner />
         <SiteFooter />
+        <div className="h-20 lg:hidden" aria-hidden />
       </body>
     </html>
   );

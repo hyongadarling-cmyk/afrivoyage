@@ -2,9 +2,12 @@ import Link from "next/link";
 import { currentUser } from "@/lib/auth";
 import { MobileNav, UserMenu } from "@/components/UserMenu";
 import { ActiveLink } from "@/components/Reveal";
+import { BottomNav } from "@/components/BottomNav";
+import { partnerOfOwner } from "@/lib/partners";
 
 export async function SiteHeader() {
   const user = await currentUser();
+  const hasPartner = user ? Boolean(await partnerOfOwner(user.id).catch(() => null)) : false;
   const lite = user
     ? {
         id: user.id,
@@ -18,6 +21,8 @@ export async function SiteHeader() {
     : null;
 
   return (
+    <>
+    <BottomNav role={user?.role ?? null} signedIn={Boolean(user)} hasPartner={hasPartner} />
     <header className="sticky top-0 z-50 border-b border-ink/10 bg-sand/85 backdrop-blur-xl">
       <div className="kente h-1 w-full opacity-90" />
       <div className="mx-auto flex max-w-[1240px] items-center gap-4 px-4 py-3 sm:px-6">
@@ -52,5 +57,6 @@ export async function SiteHeader() {
         </div>
       </div>
     </header>
+    </>
   );
 }

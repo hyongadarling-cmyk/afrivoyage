@@ -15,7 +15,8 @@ export const metadata: Metadata = {
     "Tableau de bord agence : tickets vendus, recettes, taux de remplissage, gestion des bus et des sièges, validation QR à l'embarquement, alertes de conduite.",
 };
 
-export default async function AgencyPage() {
+export default async function AgencyPage({ searchParams }: { searchParams: Promise<{ tab?: string; section?: string }> }) {
+  const { tab, section } = await searchParams;
   const user = await currentUser();
   const isAgency = user?.role === "agency" && Boolean(user.agencyId);
   const agencyId = isAgency ? (user.agencyId as number) : 1;
@@ -51,10 +52,13 @@ export default async function AgencyPage() {
       </div>
 
       <AgencyConsole
+        key={`${tab ?? ""}-${section ?? ""}`}
         data={serialized}
         cities={cities.map((city) => ({ id: city.id, name: city.name }))}
         demo={!isAgency}
         plans={AGENCY_PLANS}
+        initialTab={tab}
+        initialSection={section}
       />
     </div>
   );

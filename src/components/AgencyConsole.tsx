@@ -177,13 +177,17 @@ export function AgencyConsole({
   cities,
   demo,
   plans,
+  initialTab,
+  initialSection,
 }: {
   data: ConsoleData;
   cities: Array<{ id: number; name: string }>;
   demo: boolean;
   plans: PlanOption[];
+  initialTab?: string;
+  initialSection?: string;
 }) {
-  const [tab, setTab] = useState<TabKey>("dashboard");
+  const [tab, setTab] = useState<TabKey>((TABS.some((t) => t.key === initialTab) ? initialTab : "dashboard") as TabKey);
   const [billingMethod, setBillingMethod] = useState("mtn");
   const [billingBusy, setBillingBusy] = useState<string | null>(null);
   const [branchForm, setBranchForm] = useState({
@@ -376,7 +380,7 @@ export function AgencyConsole({
 
       {/* ------------------------------ DASHBOARD ---------------------- */}
       {tab === "network" && <NetworkHub branches={data.branches ?? []} agencyName={data.agency.name} />}
-      {tab === "tools" && <AgencyTools trips={data.trips} fleet={data.fleet} cities={cities} agency={data.agency as unknown as AgencyVerif} demo={demo} />}
+      {tab === "tools" && <AgencyTools trips={data.trips} fleet={data.fleet} cities={cities} agency={data.agency as unknown as AgencyVerif} demo={demo} initialSection={initialSection} />}
       {tab === "settings" && <AgencySettings agency={data.agency} fleet={data.fleet} trips={data.trips} />}
 
       {tab === "dashboard" && (

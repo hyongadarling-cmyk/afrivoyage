@@ -37,9 +37,9 @@ function parseCsv(text: string) {
   });
 }
 
-export function AgencyTools({ trips, fleet, cities, agency, demo }: { trips: TripOpt[]; fleet: Fleet[]; cities: City[]; agency: AgencyVerif; demo: boolean }) {
+export function AgencyTools({ trips, fleet, cities, agency, demo, initialSection }: { trips: TripOpt[]; fleet: Fleet[]; cities: City[]; agency: AgencyVerif; demo: boolean; initialSection?: string }) {
   const router = useRouter();
-  const [section, setSection] = useState<"serie" | "guichet" | "retard" | "dossier">("serie");
+  const [section, setSection] = useState<"serie" | "guichet" | "retard" | "dossier">(["serie", "guichet", "retard", "dossier"].includes(String(initialSection)) ? (initialSection as "serie") : "serie");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const upcoming = trips.filter((t) => t.trip.status === "scheduled" && new Date(t.trip.departAt).getTime() > Date.now() - 3600000);
