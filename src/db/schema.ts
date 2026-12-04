@@ -347,6 +347,10 @@ export const partners = pgTable("partners", {
   coverUrl: text("cover_url"),
   logoUrl: text("logo_url"),
   openingHours: varchar("opening_hours", { length: 120 }),
+  gallery: jsonb("gallery")
+    .$type<string[]>()
+    .notNull()
+    .$defaultFn(() => []),
   offers: jsonb("offers")
     .$type<PartnerOffer[]>()
     .notNull()
@@ -480,5 +484,25 @@ export const favorites = pgTable("favorites", {
   userId: integer("user_id").notNull(),
   kind: varchar("kind", { length: 16 }).notNull(),
   ref: varchar("ref", { length: 160 }).notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+/* Messagerie : un fil par voyageur et par établissement (hôtel, restaurant) ou agence */
+export const conversations = pgTable("conversations", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  partnerId: integer("partner_id"),
+  agencyId: integer("agency_id"),
+  lastMessageAt: timestamp("last_message_at").notNull().defaultNow(),
+  lastPreview: varchar("last_preview", { length: 140 }).notNull().default(""),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const messages = pgTable("messages", {
+  id: serial("id").primaryKey(),
+  conversationId: integer("conversation_id").notNull(),
+  senderId: integer("sender_id").notNull(),
+  body: varchar("body", { length: 1000 }).notNull(),
+  readAt: timestamp("read_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });

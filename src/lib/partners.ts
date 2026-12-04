@@ -87,9 +87,10 @@ export async function listPartners(kind?: string, city?: string) {
   if (kind) conditions.push(eq(partners.kind, kind));
   if (city && city !== "toutes") conditions.push(eq(partners.city, city));
   /* Les images en base64 (bannière, logo) ne partent pas dans la liste : seulement sur la fiche */
-  const { coverUrl: _cover, logoUrl: _logo, ...listColumns } = getTableColumns(partners);
+  const { coverUrl: _cover, logoUrl: _logo, gallery: _gallery, ...listColumns } = getTableColumns(partners);
   void _cover;
   void _logo;
+  void _gallery;
   const rows = await db
     .select(listColumns)
     .from(partners)

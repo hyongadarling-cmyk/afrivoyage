@@ -46,7 +46,7 @@ export default async function PartnerSpace() {
         <h1 className="font-display text-2xl font-extrabold text-ink">{partner.name}</h1>
         <p className="mt-1 text-sm text-ink-soft">Statut : <b>{status}</b> · <Link href={`/partenaires/${partner.slug}`} className="font-bold text-forest underline">Voir ma page</Link></p>
       </div>
-      <PartnerEditor initial={{ kind: partner.kind, description: partner.description, openingHours: partner.openingHours, stopServed: partner.stopServed, address: partner.address, priceFromFcfa: partner.priceFromFcfa, capacity: partner.capacity, coverUrl: partner.coverUrl, logoUrl: partner.logoUrl, offers: partner.offers ?? [] }} />
+      <PartnerEditor initial={{ kind: partner.kind, description: partner.description, openingHours: partner.openingHours, stopServed: partner.stopServed, address: partner.address, priceFromFcfa: partner.priceFromFcfa, capacity: partner.capacity, coverUrl: partner.coverUrl, logoUrl: partner.logoUrl, gallery: partner.gallery ?? [], offers: partner.offers ?? [] }} />
       <section>
         <h2 className="mb-2 font-display text-lg font-extrabold text-ink">Demandes de réservation et commandes</h2>
         <PartnerOrders rows={rows} />

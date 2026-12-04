@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 type Offer = { name: string; priceFcfa: number; note?: string };
-export type EditablePartner = { kind: string; description: string | null; openingHours: string | null; stopServed: string | null; address: string | null; priceFromFcfa: number; capacity: number; coverUrl: string | null; logoUrl: string | null; offers: Offer[] };
+export type EditablePartner = { kind: string; description: string | null; openingHours: string | null; stopServed: string | null; address: string | null; priceFromFcfa: number; capacity: number; coverUrl: string | null; logoUrl: string | null; gallery: string[]; offers: Offer[] };
 
 const input = "h-11 w-full rounded-xl border border-ink/15 bg-white px-3 text-sm";
 
@@ -62,6 +62,26 @@ export function PartnerEditor({ initial }: { initial: EditablePartner }) {
           <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full bg-forest/20">{f.logoUrl && <img src={f.logoUrl} alt="" className="h-full w-full object-cover" />}</div>
           <input type="file" accept="image/*" onChange={(e) => pick("logoUrl", e.target.files?.[0])} className="block w-full text-xs" />
         </div>
+        <p className="mt-4 text-sm font-extrabold text-ink">Galerie ({f.gallery.length}/5)</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {f.gallery.map((g, i) => (
+            <span key={i} className="relative h-16 w-16 overflow-hidden rounded-xl bg-forest/20">
+              <img src={g} alt="" className="h-full w-full object-cover" />
+              <button type="button" aria-label="Retirer la photo" onClick={() => setF({ ...f, gallery: f.gallery.filter((_, j) => j !== i) })} className="absolute right-0.5 top-0.5 grid h-5 w-5 place-items-center rounded-full bg-ink/70 text-xs text-white">×</button>
+            </span>
+          ))}
+        </div>
+        {f.gallery.length < 5 && (
+          <input type="file" accept="image/*" multiple className="mt-2 block w-full text-xs" onChange={async (e) => {
+            const files = Array.from(e.target.files ?? []).slice(0, 5 - f.gallery.length);
+            const added: string[] = [];
+            for (const file of files) {
+              try { added.push(await compress(file, 1000, 0.7)); } catch { /* image illisible ignorée */ }
+            }
+            setF((prev) => ({ ...prev, gallery: [...prev.gallery, ...added].slice(0, 5) }));
+            e.target.value = "";
+          }} />
+        )}
         <p className="mt-2 text-[11px] text-ink-soft">Les photos sont réduites automatiquement avant l&apos;envoi.</p>
       </div>
       <div className="space-y-2 rounded-2xl border border-ink/12 bg-paper p-4">

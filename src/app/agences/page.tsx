@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ContactButton } from "@/components/ContactButton";
 import { Stars } from "@/components/Shared";
 import { agencyCoverage, agencyRanking } from "@/lib/data";
 import { AGENCY_PLANS } from "@/lib/partners";
@@ -74,6 +75,7 @@ export default async function AgencesPage() {
                     {agency.certified ? "Agence certifiée · " : ""}Gares : {cities.join(", ")}
                   </p>
                 ) : null}
+                <div className="mt-4"><ContactButton kind="agency" refId={agency.slug} label="Contacter l'agence" /></div>
               </article>
             );
           })}

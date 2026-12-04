@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { BellIcon, BusIcon, GaugeIcon, PinIcon, QrIcon, SearchIcon, UsersIcon, WalletIcon } from "@/components/Icons";
+import { ChatIcon, BusIcon, GaugeIcon, PinIcon, QrIcon, SearchIcon, UsersIcon, WalletIcon } from "@/components/Icons";
 
 type Item = { href: string; label: string; hint?: string };
-type Tab = { label: string; icon: ReactNode; href?: string; sheet?: "stay" | "menu" };
+type Tab = { label: string; icon: ReactNode; href?: string; sheet?: "stay" | "menu"; badge?: boolean };
 type Section = { title: string; items: Item[] };
 
 const ic = "h-5 w-5";
@@ -45,7 +45,7 @@ function tabsFor(role: string | null): Tab[] {
     { label: "Accueil", href: "/", icon: <HomeIcon /> },
     { label: "Mes voyages", href: "/mes-voyages", icon: <TicketIcon /> },
     { label: "Favoris", href: "/favoris", icon: <HeartIcon /> },
-    { label: "Alertes", href: "/notifications", icon: <BellIcon className={ic} /> },
+    { label: "Messages", href: "/messages", icon: <ChatIcon className={ic} />, badge: true },
     { label: "Plus", sheet: "menu", icon: <MenuIcon /> },
   ];
 }
@@ -88,6 +88,8 @@ function menuSections(role: string | null, hasPartner: boolean, signedIn: boolea
     items: [
       { href: "/recherche", label: "Chercher un trajet" },
       { href: "/mes-voyages", label: "Mes billets" },
+      { href: "/messages", label: "Messages", hint: "Hôtels, restaurants, agences" },
+      { href: "/notifications", label: "Alertes", hint: "Confirmations et rappels" },
       { href: "/agences", label: "Agences de voyage" },
       { href: "/securite", label: "Sécurité & SOS" },
       { href: "/assistant", label: "AfriVoyage IA" },
@@ -107,9 +109,9 @@ function menuSections(role: string | null, hasPartner: boolean, signedIn: boolea
   return sections;
 }
 
-const HIDDEN = ["/trajet/", "/partenaires/", "/connexion", "/bienvenue", "/paiement"];
+const HIDDEN = ["/messages/", "/trajet/", "/partenaires/", "/connexion", "/bienvenue", "/paiement"];
 
-export function BottomNav({ role, signedIn, hasPartner }: { role: string | null; signedIn: boolean; hasPartner: boolean }) {
+export function BottomNav({ role, signedIn, hasPartner, unread = 0 }: { role: string | null; signedIn: boolean; hasPartner: boolean; unread?: number }) {
   const pathname = usePathname();
   const [sheet, setSheet] = useState<"stay" | "menu" | null>(null);
   const [search, setSearch] = useState("");
@@ -162,7 +164,10 @@ export function BottomNav({ role, signedIn, hasPartner }: { role: string | null;
               <li key={tab.label}>
                 {tab.href ? (
                   <Link href={tab.href} onClick={() => { setSheet(null); setSearch(tab.href!.includes("?") ? `?${tab.href!.split("?")[1]}` : ""); }} className={cls} aria-current={active ? "page" : undefined}>
-                    {tab.icon}
+                    <span className="relative">
+                      {tab.icon}
+                      {tab.badge && unread > 0 && <span className="absolute -right-2 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-[10px] font-extrabold text-white">{unread > 9 ? "9+" : unread}</span>}
+                    </span>
                     {tab.label}
                   </Link>
                 ) : (

@@ -70,6 +70,15 @@ export async function POST(request: Request) {
       patch[column] = value;
     }
   }
+  if (Array.isArray(body.gallery)) {
+    const images: string[] = [];
+    for (const raw of body.gallery.slice(0, 5)) {
+      const value = okImage(raw);
+      if (value === undefined) return Response.json({ error: "Une photo de la galerie est invalide ou trop lourde." }, { status: 400 });
+      if (value) images.push(value);
+    }
+    patch.gallery = images;
+  }
   if (Array.isArray(body.offers)) {
     const offers: PartnerOffer[] = [];
     for (const raw of body.offers.slice(0, 30)) {
