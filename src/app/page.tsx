@@ -5,6 +5,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { notifications } from "@/db/schema";
 import { HomeSearchBar } from "@/components/HomeSearchBar";
+import { SignupBanner } from "@/components/SignupBanner";
 import { currentUser } from "@/lib/auth";
 import { listCities } from "@/lib/data";
 import { cityImage } from "@/lib/media";
@@ -46,6 +47,7 @@ export default async function HomePage() {
 
   return (
     <div className="pb-6">
+      {!user && <SignupBanner />}
       {/* L'écran d'accueil a son propre en-tête sur mobile */}
       <style>{"@media (max-width:1023px){header.sticky{display:none}}"}</style>
 

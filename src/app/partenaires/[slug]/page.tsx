@@ -32,7 +32,7 @@ export default async function PartnerPage({ params }: { params: Promise<{ slug: 
   const isFavorite = user ? (await db.select({ id: favorites.id }).from(favorites).where(and(eq(favorites.userId, user.id), eq(favorites.kind, "partner"), eq(favorites.ref, partner.slug))).limit(1)).length > 0 : false;
   const hotel = partner.kind === "hotel";
   const listPath = hotel ? "/hotels" : "/restaurants";
-  const cover = partner.coverUrl ?? partner.image ?? (hotel ? "/images/hotel.webp" : "/images/douala.webp");
+  const cover = partner.coverUrl ?? partner.image ?? (hotel ? "/images/hotel.webp" : "/images/restaurant.webp");
   const offers = partner.offers ?? [];
 
   const images = [cover, ...(partner.gallery ?? [])].filter((x): x is string => Boolean(x));

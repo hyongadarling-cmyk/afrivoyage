@@ -180,3 +180,4 @@ button:not(:disabled):active, a[class*="rounded-full"]:active { transform: scale
 .rounded-2xl[class*="border-ink/1"], .rounded-3xl[class*="border-ink/1"] { box-shadow: 0 1px 2px rgb(11 31 75 / 0.05), 0 10px 28px -14px rgb(11 31 75 / 0.18); }
 img { content-visibility: auto; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
