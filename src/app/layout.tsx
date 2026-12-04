@@ -39,8 +39,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="fr">
       <head>
-        <link rel="icon" href="/icons/icon-192.png" />
-        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+        <link rel="icon" href="/icons/icon-192.png?v=2" />
+        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=2" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-title" content="AfriVoyage" />
         <meta name="application-name" content="AfriVoyage" />

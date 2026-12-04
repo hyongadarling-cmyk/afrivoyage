@@ -12,13 +12,13 @@ export const MEDIA = {
 } as const;
 
 export const CITY_IMAGES: Record<string, string> = {
-  Douala: px(16883960, 600, 800),
-  Yaoundé: px(17290985, 600, 800),
+  Douala: "/images/douala.webp",
+  Yaoundé: "/images/yaounde.webp",
   Bafoussam: px(16083438, 600, 800),
-  Kribi: px(723534, 600, 800),
+  Kribi: "/images/cascade.webp",
   Buéa: px(5305130, 600, 800),
   Bamenda: px(30255159, 600, 800),
-  Limbé: px(12446345, 600, 800),
+  Limbé: "/images/limbe.webp",
   Dschang: px(24377028, 600, 800),
   Garoua: px(6007610, 600, 800),
   Bertoua: px(30255159, 600, 800),

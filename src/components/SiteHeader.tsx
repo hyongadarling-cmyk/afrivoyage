@@ -27,7 +27,7 @@ export async function SiteHeader() {
       <div className="kente h-1 w-full opacity-90" />
       <div className="mx-auto flex max-w-[1240px] items-center gap-4 px-4 py-3 sm:px-6">
         <Link href="/" className="group flex items-center gap-2.5">
-          <img src="/icons/logo-96.png" alt="" width={40} height={40} className="h-10 w-10 rounded-xl transition-transform duration-500 group-hover:rotate-6" />
+          <img src="/icons/logo-96.png?v=2" alt="" width={40} height={40} className="h-10 w-10 rounded-xl transition-transform duration-500 group-hover:rotate-6" />
           <span className="leading-none">
             <span className="block font-display text-lg font-extrabold tracking-tight text-ink">
               Afri<span className="text-orange">Voyage</span>
