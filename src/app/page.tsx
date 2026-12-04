@@ -10,7 +10,7 @@ import { currentUser } from "@/lib/auth";
 import { listCities } from "@/lib/data";
 import { cityImage } from "@/lib/media";
 import { listPartners } from "@/lib/partners";
-import { fcfa } from "@/lib/utils";
+import { fcfa, fmtDayShort, fmtTime } from "@/lib/utils";
 import { sql } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
@@ -33,6 +33,9 @@ export default async function HomePage() {
   const jar = await cookies();
   if (!jar.get("av_session") && !jar.get("av_seen")) redirect("/bienvenue");
   const user = await currentUser();
+  const nextTrip = user
+    ? ((await db.execute(sql`select co.name as o, cd.name as d, t.depart_at, b.ref, (select string_agg(seat_label, ', ') from tickets k where k.booking_id = b.id and k.status = 'valid') as seats from bookings b join trips t on t.id = b.trip_id join cities co on co.id = t.origin_city_id join cities cd on cd.id = t.dest_city_id where b.user_id = ${user.id} and b.status = 'confirmed' and t.status = 'scheduled' and t.depart_at > now() order by t.depart_at limit 1`)).rows[0] as { o: string; d: string; depart_at: Date; ref: string; seats: string | null } | undefined)
+    : undefined;
   const [cities, partnerRows, minPrices, unread] = await Promise.all([
     listCities(),
     listPartners(),
@@ -74,6 +77,25 @@ export default async function HomePage() {
       </section>
 
       <div className="mx-auto max-w-5xl px-4">
+        {/* Personnel : salutation et prochain voyage */}
+        {user && (
+          <section className="mt-4">
+            <p className="font-display text-xl font-extrabold text-ink">Bonjour {user.name.split(" ")[0]} 👋</p>
+            {nextTrip ? (
+              <Link href="/mes-voyages" className="mt-2 flex items-center justify-between gap-3 rounded-2xl bg-orange/20 p-4 ring-1 ring-orange/50">
+                <span className="min-w-0">
+                  <span className="block text-[11px] font-extrabold uppercase tracking-[0.14em] text-ink-soft">Votre prochain voyage</span>
+                  <span className="block truncate font-display text-lg font-extrabold text-ink">{nextTrip.o} → {nextTrip.d}</span>
+                  <span className="block text-sm font-semibold text-ink-soft">{fmtDayShort(new Date(nextTrip.depart_at))} à {fmtTime(new Date(nextTrip.depart_at))}{nextTrip.seats ? ` · siège ${nextTrip.seats}` : ""}</span>
+                </span>
+                <span className="shrink-0 rounded-full bg-ink px-4 py-2 text-xs font-extrabold text-orange">Mon billet</span>
+              </Link>
+            ) : (
+              <p className="mt-1 text-sm text-ink-soft">Où partez-vous bientôt ? Cherchez un trajet ci-dessus.</p>
+            )}
+          </section>
+        )}
+
         {/* Bandeau */}
         <section className="relative mt-4 overflow-hidden rounded-3xl bg-gradient-to-r from-moss to-forest text-white shadow-xl shadow-ink/15">
           <img src="/images/limbe.webp" alt="" className="absolute inset-y-0 right-0 h-full w-3/5 object-cover" />

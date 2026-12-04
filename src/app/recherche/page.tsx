@@ -72,7 +72,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pa
 
   return (
     <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6 lg:py-12">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 rounded-3xl bg-gradient-to-br from-forest to-moss p-5 text-white shadow-xl shadow-ink/10 sm:p-7">
         <div>
           <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-orange">
             {relativeDay(new Date(`${date}T12:00:00`))} · {new Date(`${date}T12:00:00`).getDate()}{" "}
@@ -82,7 +82,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pa
             {from} <span className="text-orange">→</span> {to}
           </h1>
           {zone && (
-            <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-orange/12 px-3 py-1 text-xs font-extrabold text-ember">
+            <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-extrabold text-white">
               <PinIcon className="h-3.5 w-3.5" /> Départs filtrés sur la zone « {zone} »
             </p>
           )}

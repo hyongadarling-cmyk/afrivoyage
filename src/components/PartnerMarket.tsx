@@ -336,8 +336,9 @@ export function PartnerMarket({
             <Tilt3D key={partner.id}>
               <article className="group h-full overflow-hidden rounded-[26px] border border-ink/12 bg-paper shadow-[0_26px_60px_-46px_rgba(20,32,26,.8)]">
                 <div className="relative h-44 overflow-hidden">
+                  <Link href={`/partenaires/${partner.slug}`} aria-label={`Voir ${partner.name}`} className="absolute inset-0 z-10" />
                   <img
-                    src={partner.image ?? undefined}
+                    src={partner.image ?? (partner.kind === "hotel" ? "/images/hotel.webp" : "/images/restaurant.webp")}
                     alt={partner.name}
                     loading="lazy"
                     className="h-full w-full object-cover transition duration-[1.4s] group-hover:scale-110"
@@ -345,9 +346,9 @@ export function PartnerMarket({
                   <span className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent" />
                   <span className="absolute left-4 top-4 flex items-center gap-2">
                     <PartnerLogo kind={partner.kind} className="h-9 w-9" color={partner.kind === "hotel" ? "#116530" : "#FF6E00"} />
-                    <span className="rounded-full bg-paper/92 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-ink">
-                      plan {partner.plan}
-                    </span>
+                    {partner.plan !== "partenaire" && (
+                      <span className="rounded-full bg-orange px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-ink">{partner.plan}</span>
+                    )}
                   </span>
                   <span className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2">
                     <span className="font-display text-lg font-extrabold text-paper drop-shadow">{partner.name}</span>
