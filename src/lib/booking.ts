@@ -43,6 +43,7 @@ export async function createBooking(input: {
   userId: number;
   tripId: number;
   seatLabels: string[];
+  branchId?: number;
   passengerName: string;
   passengerPhone?: string;
   withInsurance: boolean;
@@ -60,6 +61,19 @@ export async function createBooking(input: {
   /* Les ventes en ligne se ferment 30 minutes avant le départ : le contrôleur doit pouvoir fermer sa liste */
   if (trip.departAt.getTime() < Date.now() + 30 * 60000) throw new BookingError("Les réservations en ligne sont closes pour ce départ (moins de 30 minutes avant l'heure).", 409);
   if (input.seatLabels.length > 8) throw new BookingError("8 sièges maximum par réservation.");
+
+  /* Une agence a des guichets dans plusieurs villes et quartiers : le voyageur choisit où il monte */
+  const [originCity] = await db.select({ name: citiesTable.name }).from(citiesTable).where(eq(citiesTable.id, trip.originCityId)).limit(1);
+  const agencyBranchesHere = await db
+    .select({ id: branchesTable.id })
+    .from(branchesTable)
+    .where(and(eq(branchesTable.agencyId, trip.agencyId), eq(branchesTable.city, originCity?.name ?? "")));
+  let boardingBranchId: number | null = null;
+  if (agencyBranchesHere.length) {
+    if (!input.branchId) throw new BookingError("Choisissez le guichet (quartier) où vous prenez le bus.");
+    if (!agencyBranchesHere.some((b) => b.id === input.branchId)) throw new BookingError("Ce guichet ne dépend pas de cette agence dans la ville de départ.");
+    boardingBranchId = input.branchId;
+  }
 
   const [user] = await db.select().from(users).where(eq(users.id, input.userId)).limit(1);
   if (!user) throw new BookingError("Compte introuvable", 401);
@@ -108,6 +122,7 @@ export async function createBooking(input: {
         ref: refCode("AV"),
         userId: input.userId,
         tripId: input.tripId,
+        boardingBranchId,
         passengerName: input.passengerName.trim(),
         passengerPhone: input.passengerPhone ?? user.phone ?? null,
         selfieRef: input.selfieRef ?? user.selfieRef ?? null,

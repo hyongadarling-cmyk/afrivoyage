@@ -204,6 +204,7 @@ export const bookings = pgTable("bookings", {
   tipFcfa: integer("tip_fcfa").notNull().default(0),
   mealFcfa: integer("meal_fcfa").notNull().default(0),
   commissionFcfa: integer("commission_fcfa").notNull().default(0),
+  boardingBranchId: integer("boarding_branch_id"),
   status: varchar("status", { length: 20 }).notNull().default("pending"),
   paymentMethod: varchar("payment_method", { length: 20 }),
   roundTrip: boolean("round_trip").notNull().default(false),

@@ -17,6 +17,9 @@ import {
   ShieldIcon,
   UsersIcon,
 } from "@/components/Icons";
+import { and, asc, desc, eq } from "drizzle-orm";
+import { db } from "@/db";
+import { branches } from "@/db/schema";
 import { agencyReviews, getTrip, getTripSeats } from "@/lib/data";
 import { currentUser } from "@/lib/auth";
 import { cn, durationLabel, fcfa, fmtDayLong, fmtTime, relativeDay, scoreColor } from "@/lib/utils";
@@ -38,6 +41,11 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
   const trip = await getTrip(Number(id));
   if (!trip) notFound();
 
+  const originBranches = await db
+    .select({ id: branches.id, name: branches.name, zone: branches.zone, kind: branches.kind, address: branches.address, hours: branches.hours, phone: branches.phone })
+    .from(branches)
+    .where(and(eq(branches.agencyId, trip.agency.id), eq(branches.city, trip.origin)))
+    .orderBy(desc(branches.isMain), asc(branches.zone));
   const [seats, user, reviewRows] = await Promise.all([
     getTripSeats(trip.id),
     currentUser(),
@@ -265,7 +273,7 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
               </p>
             </div>
           </Reveal>
-          <SeatPicker trip={trip} seats={seats} user={pickerUser} />
+          <SeatPicker trip={trip} seats={seats} user={pickerUser} branches={originBranches} />
         </div>
 
         {/* avis */}

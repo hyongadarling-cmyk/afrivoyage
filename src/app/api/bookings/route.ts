@@ -20,6 +20,7 @@ export async function POST(request: Request) {
       userId: user.id,
       tripId: Number(body.tripId),
       seatLabels: Array.isArray(body.seatLabels) ? (body.seatLabels as string[]) : [],
+      branchId: body.branchId ? Number(body.branchId) : undefined,
       passengerName: String(body.passengerName ?? user.name),
       passengerPhone: body.passengerPhone ? String(body.passengerPhone) : user.phone ?? undefined,
       withInsurance: Boolean(body.withInsurance),

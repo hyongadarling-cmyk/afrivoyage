@@ -46,21 +46,26 @@ const MEALS = [
   { label: "Eru + water fufu", price: 3500 },
 ];
 
+export type BoardingBranch = { id: number; name: string; zone: string; kind: string; address: string | null; hours: string; phone: string | null };
+
 export function SeatPicker({
   trip,
   seats,
   user,
   initialPassengers = 1,
+  branches = [],
 }: {
   trip: TripResult;
   seats: SeatRow[];
   user: PickerUser;
   initialPassengers?: number;
+  branches?: BoardingBranch[];
 }) {
   const router = useRouter();
   const [selected, setSelected] = useState<string[]>([]);
   const [passengers, setPassengers] = useState(Math.max(1, Math.min(6, initialPassengers)));
   const [name, setName] = useState(user?.name ?? "");
+  const [branchId, setBranchId] = useState<number | null>(branches.length === 1 ? branches[0].id : null);
   const [phone, setPhone] = useState(user?.phone ?? "");
   const [insurance, setInsurance] = useState(true);
   const [group, setGroup] = useState(initialPassengers >= 3);
@@ -141,6 +146,10 @@ export function SeatPicker({
       setError("Choisissez au moins un siège sur le plan du bus.");
       return;
     }
+    if (branches.length && !branchId) {
+      setError("Choisissez le guichet (quartier) où vous prenez le bus.");
+      return;
+    }
     if (name.trim().length < 3) {
       setError("Indiquez le nom complet du passager (il figurera sur le billet et sera vérifié au scan).");
       return;
@@ -153,6 +162,7 @@ export function SeatPicker({
       body: JSON.stringify({
         tripId: trip.id,
         seatLabels: selected,
+        branchId: branchId ?? undefined,
         passengerName: name.trim(),
         passengerPhone: phone.trim(),
         withInsurance: insurance,
@@ -371,6 +381,26 @@ export function SeatPicker({
               </button>
             </span>
           </div>
+
+          {branches.length > 0 && (
+            <fieldset className="mt-4">
+              <legend className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-soft">
+                Où prenez-vous le bus ? ({trip.agency.name}, {trip.origin})
+              </legend>
+              <div className="grid gap-2">
+                {branches.map((b) => (
+                  <label key={b.id} className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3 ${branchId === b.id ? "border-forest bg-forest/5 ring-1 ring-forest" : "border-ink/12 bg-white"}`}>
+                    <input type="radio" name="boarding-branch" checked={branchId === b.id} onChange={() => setBranchId(b.id)} className="mt-1 accent-[var(--color-forest)]" />
+                    <span className="min-w-0 text-sm">
+                      <span className="block font-extrabold text-ink">{b.zone} <span className="text-xs font-semibold text-ink-soft">· {b.kind}</span></span>
+                      <span className="block text-xs text-ink-soft">{b.name}{b.address ? ` · ${b.address}` : ""}</span>
+                      <span className="block text-[11px] text-ink-soft">🕒 {b.hours}{b.phone ? ` · 📞 ${b.phone}` : ""}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
 
           <div className="mt-4 grid gap-3">
             <label className="block">

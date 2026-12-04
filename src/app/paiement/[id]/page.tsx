@@ -4,6 +4,7 @@ import { eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { agencies, bookings, cities, trips, vehicles } from "@/db/schema";
 import { ensureSeeded } from "@/db/seed";
+import { branches } from "@/db/schema";
 import { currentUser } from "@/lib/auth";
 import { PaymentFlow } from "@/components/PaymentFlow";
 import { CheckIcon, QrIcon, WalletIcon } from "@/components/Icons";
@@ -23,6 +24,8 @@ export default async function PaymentPage({ params }: { params: Promise<{ id: st
 
   const [trip] = await db.select().from(trips).where(eq(trips.id, booking.tripId)).limit(1);
   const [agency] = await db.select().from(agencies).where(eq(agencies.id, trip.agencyId)).limit(1);
+  const [branch] = booking.boardingBranchId ? await db.select().from(branches).where(eq(branches.id, booking.boardingBranchId)).limit(1) : [];
+  const boardingPoint = branch ? `${branch.city} · ${branch.zone}${branch.address ? ` · ${branch.address}` : ""}` : null;
   const [vehicle] = await db.select().from(vehicles).where(eq(vehicles.id, trip.vehicleId)).limit(1);
   const [origin] = await db.select().from(cities).where(eq(cities.id, trip.originCityId)).limit(1);
   const [destination] = await db
@@ -105,6 +108,7 @@ export default async function PaymentPage({ params }: { params: Promise<{ id: st
             agencyName: agency.name,
             agencyCity: agency.city ?? undefined,
             bookerName: user.name,
+            boardingPoint: boardingPoint ?? undefined,
             passengerPhone: booking.passengerPhone ?? undefined,
             vehicleLabel: vehicle.label,
             plate: vehicle.plate,
