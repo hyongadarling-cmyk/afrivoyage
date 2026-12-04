@@ -47,7 +47,7 @@ export default async function InstallPage() {
             <p className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.22em] text-gold">
               <AfriMark className="h-4 w-4" /> Application web installable (PWA)
             </p>
-            <h1 className="mt-4 font-display text-4xl font-extrabold leading-[1.04] tracking-tight text-paper sm:text-5xl">
+            <h1 className="mt-4 font-display text-3xl font-extrabold leading-[1.08] tracking-tight text-paper sm:text-5xl">
               Téléchargez AfriVoyage, <span className="shimmer-text">sans passer par les stores</span>
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-sand/70">

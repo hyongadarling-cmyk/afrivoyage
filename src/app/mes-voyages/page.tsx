@@ -71,14 +71,14 @@ export default async function MyTripsPage() {
 
   return (
     <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6 lg:py-12">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+      <header className="mb-6 rounded-3xl bg-gradient-to-br from-forest to-moss p-5 text-white shadow-xl shadow-ink/10 sm:p-7 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-orange">Mon portefeuille de voyages</p>
           <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
             Bonjour {user.name.split(" ")[0]} 👋
           </h1>
-          <p className="mt-2 text-sm text-ink-soft">
-            Tous vos billets, reçus SMS, repas commandés et alertes de sécurité au même endroit.
+          <p className="mt-2 text-sm text-white/80">
+            Tous vos billets, réservations, repas commandés et alertes de sécurité au même endroit.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

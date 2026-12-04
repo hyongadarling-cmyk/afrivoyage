@@ -33,7 +33,7 @@ export default async function HotelsPage() {
           <p className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.22em] text-gold">
             <PinIcon className="h-4 w-4" /> À destination
           </p>
-          <h1 className="mt-4 max-w-3xl font-display text-4xl font-extrabold leading-[1.04] tracking-tight text-paper sm:text-5xl">
+          <h1 className="mt-4 max-w-3xl font-display text-3xl font-extrabold leading-[1.08] tracking-tight text-paper sm:text-5xl">
             L'hôtel est réservé avant même que le bus n'arrive en ville
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-sand/70">

@@ -20,9 +20,9 @@ export default async function AgencesPage() {
   return (
     <div>
       <section className="border-b border-ink/10 bg-moss text-sand">
-        <div className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6 lg:py-20">
+        <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6 lg:py-14">
           <p className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-gold">Classement du mois</p>
-          <h1 className="mt-4 max-w-3xl font-display text-4xl font-extrabold leading-[1.04] tracking-tight text-paper sm:text-5xl">
+          <h1 className="mt-4 max-w-3xl font-display text-3xl font-extrabold leading-[1.08] tracking-tight text-paper sm:text-5xl">
             Les agences qui voyagent à l&apos;heure et en sécurité
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-sand/70">

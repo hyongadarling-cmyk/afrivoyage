@@ -79,11 +79,11 @@ export default async function SafetyPage({
           }}
         />
         <div className="grid-paper pointer-events-none absolute inset-0 opacity-[0.14]" />
-        <div className="relative mx-auto max-w-[1240px] px-4 py-16 sm:px-6 lg:py-24">
+        <div className="relative mx-auto max-w-[1240px] px-4 py-9 sm:px-6 lg:py-16">
           <p className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.22em] text-orange">
             <ShieldIcon className="h-4 w-4" /> La pièce maîtresse du projet
           </p>
-          <h1 className="mt-4 max-w-4xl font-display text-4xl font-extrabold leading-[1.04] tracking-tight text-paper sm:text-6xl">
+          <h1 className="mt-4 max-w-4xl font-display text-3xl font-extrabold leading-[1.08] tracking-tight text-paper sm:text-5xl">
             La notation prédictive des risques, <span className="shimmer-text">trajet par trajet</span>
           </h1>
           <p className="mt-6 max-w-3xl text-base leading-relaxed text-sand/70">
