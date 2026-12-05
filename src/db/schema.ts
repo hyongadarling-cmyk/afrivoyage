@@ -507,3 +507,22 @@ export const messages = pgTable("messages", {
   readAt: timestamp("read_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
+
+/* Catalogue d'offres : appartements, activités, circuits, transports hors bus interurbain */
+export const offers = pgTable("offers", {
+  id: serial("id").primaryKey(),
+  partnerId: integer("partner_id").notNull(),
+  type: varchar("type", { length: 16 }).notNull(),
+  title: varchar("title", { length: 140 }).notNull(),
+  description: text("description"),
+  city: varchar("city", { length: 90 }).notNull(),
+  priceFcfa: integer("price_fcfa").notNull(),
+  unit: varchar("unit", { length: 16 }).notNull().default("personne"),
+  duration: varchar("duration", { length: 60 }),
+  capacity: integer("capacity"),
+  included: text("included"),
+  excluded: text("excluded"),
+  cover: text("cover"),
+  status: varchar("status", { length: 12 }).notNull().default("actif"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});

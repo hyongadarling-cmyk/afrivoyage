@@ -18,8 +18,8 @@ export const dynamic = "force-dynamic";
 const TILES: Array<{ emoji: string; title: string; sub: string; href?: string; tone: string }> = [
   { emoji: "🛏️", title: "Hébergements", sub: "Hôtels & +", href: "/hotels", tone: "bg-sky/10" },
   { emoji: "🚌", title: "Transports", sub: "Bus interurbains", href: "/recherche", tone: "bg-forest/10" },
-  { emoji: "🏝️", title: "Activités", sub: "Événements", href: "/evenements", tone: "bg-orange/15" },
-  { emoji: "✈️", title: "Voyages organisés", sub: "Bientôt", tone: "bg-clay/70" },
+  { emoji: "🏝️", title: "Activités", sub: "Excursions", href: "/offres?type=activite", tone: "bg-orange/15" },
+  { emoji: "✈️", title: "Voyages organisés", sub: "Circuits", href: "/offres?type=circuit", tone: "bg-clay/70" },
 ];
 
 const TRUST = [

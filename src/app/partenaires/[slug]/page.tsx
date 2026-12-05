@@ -31,7 +31,8 @@ export default async function PartnerPage({ params }: { params: Promise<{ slug: 
 
   const isFavorite = user ? (await db.select({ id: favorites.id }).from(favorites).where(and(eq(favorites.userId, user.id), eq(favorites.kind, "partner"), eq(favorites.ref, partner.slug))).limit(1)).length > 0 : false;
   const hotel = partner.kind === "hotel";
-  const listPath = hotel ? "/hotels" : "/restaurants";
+  const organizer = partner.kind === "organisateur";
+  const listPath = organizer ? "/offres" : hotel ? "/hotels" : "/restaurants";
   const cover = partner.coverUrl ?? partner.image ?? (hotel ? "/images/hotel.webp" : "/images/restaurant.webp");
   const offers = partner.offers ?? [];
 
@@ -68,7 +69,7 @@ export default async function PartnerPage({ params }: { params: Promise<{ slug: 
           </div>
         </div>
         <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-extrabold">
-          <span className="rounded-full bg-forest px-3 py-1 text-white">{hotel ? "Hôtel" : "Restaurant"}</span>
+          <span className="rounded-full bg-forest px-3 py-1 text-white">{organizer ? "Organisateur" : hotel ? "Hôtel" : "Restaurant"}</span>
           {partner.capacity > 0 && <span className="rounded-full bg-sand px-3 py-1 text-ink">{partner.capacity} {hotel ? "chambres" : "couverts"}</span>}
           {partner.openingHours && <span className="rounded-full bg-sand px-3 py-1 text-ink">🕒 {partner.openingHours}</span>}
         </div>
@@ -109,12 +110,12 @@ export default async function PartnerPage({ params }: { params: Promise<{ slug: 
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-paper/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
           <div className="mx-auto flex max-w-3xl items-center gap-3">
             <div className="min-w-0 shrink-0">
-              <p className="text-[11px] font-semibold text-ink-soft">{hotel ? "Prix de la chambre" : "À partir de"}</p>
-              <p className="font-display text-lg font-extrabold leading-tight text-ink">{fcfa(partner.priceFromFcfa)}{hotel && <span className="text-xs font-semibold text-ink-soft"> / nuit</span>}</p>
+              <p className="text-[11px] font-semibold text-ink-soft">{organizer ? "Organisateur vérifié" : hotel ? "Prix de la chambre" : "À partir de"}</p>
+              <p className="font-display text-lg font-extrabold leading-tight text-ink">{organizer ? partner.city : fcfa(partner.priceFromFcfa)}{hotel && <span className="text-xs font-semibold text-ink-soft"> / nuit</span>}</p>
             </div>
             <ContactButton kind="partner" refId={partner.slug} label="" className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-forest text-lg text-forest" />
-            <Link href={`${listPath}?reserve=${partner.slug}`} className="flex h-12 flex-1 items-center justify-center rounded-full bg-orange font-display text-sm font-extrabold text-ink">
-              {hotel ? "Réserver" : "Commander"}
+            <Link href={organizer ? `/offres?partner=${partner.slug}` : `${listPath}?reserve=${partner.slug}`} className="flex h-12 flex-1 items-center justify-center rounded-full bg-orange font-display text-sm font-extrabold text-ink">
+              {organizer ? "Voir les offres" : hotel ? "Réserver" : "Commander"}
             </Link>
           </div>
         </div>

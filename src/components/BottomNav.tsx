@@ -19,6 +19,10 @@ const MenuIcon = () => <svg viewBox="0 0 24 24" className={ic} fill="none" strok
 const STAY: Item[] = [
   { href: "/hotels", label: "Hôtels", hint: "Dormir à l'arrivée" },
   { href: "/restaurants", label: "Restaurants", hint: "Aux arrêts du bus" },
+  { href: "/offres?type=hebergement", label: "Appartements & logements", hint: "Meublés, résidences" },
+  { href: "/offres?type=activite", label: "Activités & excursions", hint: "Plages, cascades, visites" },
+  { href: "/offres?type=circuit", label: "Voyages organisés", hint: "Circuits et séjours" },
+  { href: "/offres?type=transport", label: "Chauffeurs & locations", hint: "Transferts, voitures" },
   { href: "/evenements", label: "Événements", hint: "Concerts, fêtes, voyages" },
 ];
 

@@ -276,7 +276,7 @@ export async function signupPartner(input: {
 
 export async function createOrder(input: {
   userId: number;
-  kind: "hotel" | "event" | "meal" | "abonnement";
+  kind: "hotel" | "event" | "meal" | "abonnement" | "offre";
   label: string;
   amount: number;
   quantity?: number;
