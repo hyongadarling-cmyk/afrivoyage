@@ -18,9 +18,9 @@ export default async function TicketPage({ params }: { params: Promise<{ code: s
   if (!found) notFound();
 
   const { ticket, booking, trip, agency, vehicle, origin, destination } = found;
-  const branchRows = trip.branchId
-    ? await db.select().from(branches).where(eq(branches.id, trip.branchId)).limit(1)
-    : [];
+  /* Le guichet choisi par le voyageur passe avant celui du départ */
+  const boardingId = booking.boardingBranchId ?? trip.branchId;
+  const branchRows = boardingId ? await db.select().from(branches).where(eq(branches.id, boardingId)).limit(1) : [];
   const branch = branchRows[0] ?? null;
   const qrPayload = `AFRIVOYAGE|${ticket.code}|${booking.ref}|${ticket.seatLabel}|${booking.passengerName}`;
   const qrSvg = await QRCode.toString(qrPayload, {
@@ -106,7 +106,7 @@ export default async function TicketPage({ params }: { params: Promise<{ code: s
               <Info label="Agence" value={agency.name} icon={<AfriMark className="h-4 w-4" />} />
               <Info
                 label="Point d'embarquement"
-                value={branch ? `${branch.name} — zone ${branch.zone}` : `Gare de ${agency.city ?? origin}`}
+                value={branch ? `${branch.name} — ${branch.city}, ${branch.zone}${branch.address ? ` (${branch.address})` : ""}` : `Gare de ${agency.city ?? origin}`}
                 icon={<PinIcon className="h-4 w-4" />}
               />
               <Info label="Bus & plaque" value={`${vehicle.label} · ${vehicle.plate}`} icon={<ShieldIcon className="h-4 w-4" />} />

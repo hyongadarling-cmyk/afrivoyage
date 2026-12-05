@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 type Trip = { id: number; departAt: string; origin: string; destination: string; plate: string };
-type Pax = { code: string; name: string; seat: string; checked: boolean };
+type Pax = { code: string; name: string; seat: string; checked: boolean; branch?: string | null };
 type Manifest = { tripId: number; fetchedAt: string; passengers: Pax[]; counter: Array<{ name: string; seat: string }> };
 type Queued = { code: string; at: string };
 type Result = { ok: boolean; title: string; detail?: string };
@@ -100,7 +100,7 @@ export function BoardingScanner() {
       const next = [...read<Queued[]>(QKEY, []), { code, at: new Date().toISOString() }];
       write(QKEY, next);
       setQueue(next);
-      setResult({ ok: true, title: "Embarquement autorisé", detail: `${pax.name} · siège ${pax.seat}` });
+      setResult({ ok: true, title: "Embarquement autorisé", detail: `${pax.name} · siège ${pax.seat}${pax.branch ? ` · monté à ${pax.branch}` : ""}` });
       if (navigator.onLine) sync();
     },
     [sync],

@@ -214,7 +214,7 @@ export async function boardingManifest(agencyId: number, tripId: number) {
   const [trip] = await db.select({ id: trips.id }).from(trips).where(and(eq(trips.id, tripId), eq(trips.agencyId, agencyId))).limit(1);
   if (!trip) throw new BookingError("Départ introuvable.", 404);
   const app = await db
-    .select({ code: tickets.code, name: tickets.passengerName, seat: tickets.seatLabel, status: tickets.status, bookingStatus: bookings.status })
+    .select({ code: tickets.code, name: tickets.passengerName, seat: tickets.seatLabel, status: tickets.status, bookingStatus: bookings.status, branch: sql<string | null>`(select zone from branches where branches.id = ${bookings.boardingBranchId})` })
     .from(tickets)
     .innerJoin(bookings, eq(tickets.bookingId, bookings.id))
     .where(and(eq(tickets.tripId, tripId), inArray(bookings.status, ["confirmed", "completed"])));
@@ -225,7 +225,7 @@ export async function boardingManifest(agencyId: number, tripId: number) {
   return {
     tripId,
     fetchedAt: new Date().toISOString(),
-    passengers: app.filter((p) => p.status !== "cancelled").map((p) => ({ code: p.code, name: p.name, seat: p.seat, checked: p.status === "checked" })),
+    passengers: app.filter((p) => p.status !== "cancelled").map((p) => ({ code: p.code, name: p.name, seat: p.seat, checked: p.status === "checked", branch: p.branch })),
     counter,
   };
 }
