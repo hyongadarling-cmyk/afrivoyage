@@ -69,7 +69,9 @@ function renderRich(text: string) {
   ));
 }
 
-export function AssistantChat({ memory = [] as string[] }: { memory?: string[] }) {
+export type Insight = { text: string; cta: string; href: string };
+
+export function AssistantChat({ memory = [] as string[], firstName, insights = [] }: { memory?: string[]; firstName?: string; insights?: Insight[] }) {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: 0,
@@ -131,27 +133,48 @@ export function AssistantChat({ memory = [] as string[] }: { memory?: string[] }
     }
   }
 
+  const welcome = messages.length === 1;
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.55fr_.45fr] lg:items-start">
-      <div className="flex h-[70vh] min-h-[520px] flex-col overflow-hidden rounded-[30px] border border-ink/12 bg-paper shadow-[0_40px_90px_-60px_rgba(20,32,26,.8)]">
-        <header className="flex items-center gap-3 border-b border-ink/10 bg-clay/40 px-5 py-4">
-          <span className="relative grid h-11 w-11 place-items-center rounded-full bg-gradient-to-br from-orange to-forest text-paper">
-            <SparkIcon className="h-5 w-5" />
-            <span className="absolute inset-0 rounded-full" style={{ animation: "var(--animate-pulse-ring)" }} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="font-display text-base font-extrabold leading-none">AfriVoyage IA</p>
-            <p className="mt-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-forest">
-              <span className="h-1.5 w-1.5 rounded-full bg-forest" /> En ligne · comprend le français naturel
-            </p>
-          </div>
-          <span className="hidden rounded-full border border-ink/12 bg-paper px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wide text-ink-soft sm:block">
-            V1 · recherche & comparaison
-          </span>
-        </header>
+    <div className="fixed inset-0 z-[90] flex flex-col bg-paper">
+      <header className="flex items-center gap-3 border-b border-orange/50 bg-paper px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+        <Link href="/" aria-label="Retour" className="grid h-10 w-10 place-items-center rounded-full text-2xl text-ink">‹</Link>
+        <img src="/icons/logo-mark.png?v=2" alt="" className="h-9 w-auto" />
+        <p className="min-w-0 flex-1 truncate font-display text-xl font-extrabold text-ink">AfriVoyage IA</p>
+        <span className="rounded-full bg-orange/25 px-3 py-1 text-xs font-extrabold text-ink">Voyage</span>
+        <button type="button" aria-label="Nouvelle conversation" onClick={() => setMessages((current) => current.slice(0, 1))} className="grid h-10 w-10 place-items-center rounded-full bg-orange/25 text-2xl font-light text-ink">+</button>
+      </header>
 
-        <div className="thin-scroll flex-1 space-y-4 overflow-y-auto px-4 py-5 sm:px-6">
-          {messages.map((message) => (
+      <div className="thin-scroll flex-1 overflow-y-auto px-4 py-5">
+        <div className="mx-auto max-w-2xl space-y-4">
+          {welcome ? (
+            <div className="py-2 text-center">
+              <img src="/icons/logo-mark.png?v=2" alt="" className="mx-auto h-24 w-auto" />
+              <p className="mt-6 font-display text-3xl text-ink-soft">Bonjour{firstName ? `, ${firstName}` : ""}</p>
+              <h1 className="mt-4 font-display text-2xl font-extrabold text-forest">Comment puis-je vous aider ?</h1>
+              <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-ink-soft">Je suis AfriVoyage IA. Je cherche vos trajets, compare prix et horaires, et je vous accompagne jusqu&apos;à la réservation.</p>
+              {insights.length > 0 && (
+                <div className="mx-auto mt-6 max-w-md rounded-2xl border border-orange/60 bg-orange/10 p-4 text-left">
+                  <p className="font-display text-base font-extrabold text-ink">👀 AfriVoyage IA a remarqué</p>
+                  <div className="mt-2 space-y-2.5">
+                    {insights.map((item) => (
+                      <p key={item.text} className="text-sm leading-relaxed text-ink">
+                        {item.text} <Link href={item.href} className="font-extrabold text-forest">{item.cta} →</Link>
+                      </p>
+                    ))}
+                  </div>
+                </div>
+              )}
+              <div className="mt-6 flex flex-wrap justify-center gap-2">
+                {QUICK_PROMPTS.map((prompt) => (
+                  <button key={prompt} type="button" onClick={() => send(prompt)} className="rounded-full border border-orange/60 bg-orange/10 px-4 py-2.5 text-sm font-semibold text-ink transition active:scale-95">
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <>
+          {messages.filter((m) => m.id !== 0).map((message) => (
             <div key={message.id} className={cn("flex", message.role === "user" ? "justify-end" : "justify-start")}>
               <div className={cn("max-w-[92%] sm:max-w-[86%]", message.role === "user" && "text-right")}>
                 <div
@@ -273,24 +296,25 @@ export function AssistantChat({ memory = [] as string[] }: { memory?: string[] }
               </span>
             </div>
           )}
+            </>
+          )}
           <div ref={bottomRef} />
         </div>
+      </div>
 
-        <div className="border-t border-ink/10 bg-clay/30 px-4 py-3 sm:px-6">
-          <div className="thin-scroll mb-2 flex gap-2 overflow-x-auto pb-1">
-            {QUICK_PROMPTS.map((prompt) => (
-              <button
-                key={prompt}
-                type="button"
-                onClick={() => send(prompt)}
-                className="shrink-0 rounded-full border border-ink/12 bg-paper px-3 py-1.5 text-[11px] font-bold text-ink-soft transition hover:border-orange hover:text-ember"
-              >
-                {prompt}
-              </button>
-            ))}
-          </div>
+      <div className="border-t border-ink/10 bg-paper px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
+        <div className="mx-auto max-w-2xl">
+          {!welcome && (
+            <div className="thin-scroll mb-2 flex gap-2 overflow-x-auto pb-1">
+              {QUICK_PROMPTS.map((prompt) => (
+                <button key={prompt} type="button" onClick={() => send(prompt)} className="shrink-0 rounded-full border border-orange/60 bg-orange/10 px-3 py-1.5 text-xs font-semibold text-ink">
+                  {prompt}
+                </button>
+              ))}
+            </div>
+          )}
           <form
-            className="flex items-center gap-2"
+            className="flex items-center gap-2 rounded-3xl border border-orange/60 bg-orange/10 p-2"
             onSubmit={(event) => {
               event.preventDefault();
               send(input);
@@ -299,89 +323,17 @@ export function AssistantChat({ memory = [] as string[] }: { memory?: string[] }
             <input
               value={input}
               onChange={(event) => setInput(event.target.value)}
-              placeholder="Écrivez votre demande en français naturel…"
-              className="h-12 flex-1 rounded-full border border-ink/12 bg-paper px-5 text-sm font-semibold outline-none transition focus:border-orange"
+              placeholder="Posez votre question…"
+              maxLength={600}
+              className="h-12 min-w-0 flex-1 bg-transparent px-3 text-base text-ink outline-none placeholder:text-ink-soft/70"
             />
-            <button
-              type="submit"
-              disabled={busy || !input.trim()}
-              className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-orange text-paper transition hover:bg-ember disabled:opacity-40"
-              aria-label="Envoyer"
-            >
-              <ChevronIcon className="h-5 w-5" />
+            <button type="submit" disabled={busy || !input.trim()} className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-orange text-ink transition disabled:opacity-40" aria-label="Envoyer">
+              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z" /></svg>
             </button>
           </form>
+          <p className="mt-2 text-center text-xs text-ink-soft">AfriVoyage IA peut faire des erreurs. Pensez à vérifier ses réponses.</p>
         </div>
       </div>
-
-      <aside className="space-y-5 lg:sticky lg:top-28">
-        <div className="rounded-[26px] border border-ink/12 bg-paper p-6">
-          <p className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.18em] text-orange">
-            <SparkIcon className="h-4 w-4" /> Ce que l'IA sait déjà
-          </p>
-          <ul className="mt-4 grid gap-2 text-sm text-ink-soft">
-            {[
-              "Les 12 villes et leurs régions",
-              "Toutes les agences, notes et badges",
-              "Horaires, durées, distances, prix",
-              "Règles de bagages par agence",
-              "Points d'embarquement et arrêts repas",
-              "Moyens de paiement et promotions",
-              "Télémétrie et scores de sécurité",
-              "Contacts utiles et procédure SOS",
-            ].map((item) => (
-              <li key={item} className="flex gap-2">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-forest" />
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="rounded-[26px] border border-forest/25 bg-forest/8 p-6">
-          <p className="font-display text-sm font-extrabold text-forest">Mémoire de vos préférences</p>
-          {remembered.length > 0 ? (
-            <ul className="mt-3 space-y-2">
-              {remembered.map((item) => (
-                <li key={item} className="rounded-xl bg-paper px-3 py-2 text-xs font-semibold text-ink-soft">
-                  {item}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-2 text-sm text-ink-soft">
-              Connectez-vous pour que l'assistante retienne votre siège préféré, votre agence favorite et votre contact de
-              confiance.
-            </p>
-          )}
-          <Link href="/profil" className="mt-4 inline-flex items-center gap-1.5 text-xs font-extrabold text-forest hover:text-orange">
-            Gérer mes préférences <ChevronIcon className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-
-        <div className="rounded-[26px] border border-ink/12 bg-ink p-6 text-sand">
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-gold">Feuille de route de l'IA</p>
-          <ol className="mt-4 space-y-3 text-sm">
-            {[
-              { v: "V1", label: "Comprendre, chercher, comparer, réserver, répondre aux questions fréquentes", done: true },
-              { v: "V2", label: "Conseils intelligents (embouteillages, météo), mémoire, notifications de retard", done: true },
-              { v: "V3", label: "Recommandation du meilleur trajet, assistant vocal, traduction FR/EN, assistance aux agences", done: false },
-            ].map((item) => (
-              <li key={item.v} className="flex gap-3">
-                <span
-                  className={cn(
-                    "mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[10px] font-extrabold",
-                    item.done ? "bg-orange text-paper" : "border border-sand/25 text-sand/60",
-                  )}
-                >
-                  {item.v}
-                </span>
-                <span className={cn("leading-snug", item.done ? "text-sand/85" : "text-sand/55")}>{item.label}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </aside>
     </div>
   );
 }
