@@ -32,16 +32,7 @@ function tabsFor(role: string | null): Tab[] {
       { label: "Console", href: "/agence", icon: <GaugeIcon className={ic} /> },
       { label: "Guichet", href: "/agence?tab=tools&section=guichet", icon: <WalletIcon className={ic} /> },
       { label: "Scanner", href: "/embarquement", icon: <QrIcon className={ic} /> },
-      { label: "Trajets", href: "/agence?tab=trips", icon: <BusIcon className={ic} /> },
-      { label: "Menu", sheet: "menu", icon: <MenuIcon /> },
-    ];
-  }
-  if (role === "admin") {
-    return [
-      { label: "Aperçu", href: "/admin", icon: <GaugeIcon className={ic} /> },
-      { label: "Agences", href: "/admin?tab=agences", icon: <BusIcon className={ic} /> },
-      { label: "Partenaires", href: "/admin?tab=partenaires", icon: <BedIcon /> },
-      { label: "Réservations", href: "/admin?tab=reservations", icon: <TicketIcon /> },
+      { label: "Messages", href: "/messages", icon: <ChatIcon className={ic} />, badge: true },
       { label: "Menu", sheet: "menu", icon: <MenuIcon /> },
     ];
   }
@@ -55,7 +46,7 @@ function tabsFor(role: string | null): Tab[] {
 }
 
 function menuSections(role: string | null, hasPartner: boolean, signedIn: boolean): Section[] {
-  const sections: Section[] = [];
+  const sections: Section[] = [{ title: "Navigation", items: [{ href: "/", label: "Accueil" }, { href: "/destinations", label: "Destinations" }] }];
   if (role === "agency") {
     sections.push({
       title: "Mon agence",
@@ -87,6 +78,17 @@ function menuSections(role: string | null, hasPartner: boolean, signedIn: boolea
     });
   }
   if (hasPartner) sections.push({ title: "Mon établissement", items: [{ href: "/partenaire", label: "Modifier ma page, mes prix, mon menu", hint: "Bannière, chambres, commandes" }] });
+  if (role !== "agency" && !hasPartner) {
+    sections.push({
+      title: "Devenir partenaire",
+      items: [
+        { href: "/connexion?mode=agency", label: "Inscrire mon agence de voyage", hint: "Vendre vos billets de bus" },
+        { href: "/hotels#partenariat", label: "Inscrire mon hôtel" },
+        { href: "/restaurants#partenariat", label: "Inscrire mon restaurant" },
+        { href: "/offres/proposer", label: "Proposer mes activités, circuits, logements" },
+      ],
+    });
+  }
   sections.push({
     title: "Voyager",
     items: [

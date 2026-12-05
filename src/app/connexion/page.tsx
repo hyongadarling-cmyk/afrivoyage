@@ -18,8 +18,24 @@ export default async function ConnexionPage({
   const sp = await searchParams;
   const user = await currentUser();
   const next = Array.isArray(sp.next) ? sp.next[0] : sp.next;
-  if (user) redirect(user.role === "agency" ? "/agence" : user.role === "admin" ? "/admin" : next ?? "/mes-voyages");
   const mode = Array.isArray(sp.mode) ? sp.mode[0] : sp.mode;
+  if (user && next && next.startsWith("/") && !next.startsWith("//")) redirect(next);
+  if (user && !mode) redirect(user.role === "agency" ? "/agence" : "/");
+  if (user) {
+    /* Déjà connecté et demande « S'inscrire » : on l'explique au lieu de l'envoyer ailleurs */
+    return (
+      <div className="mx-auto max-w-md px-4 py-16 text-center">
+        <h1 className="font-display text-2xl font-extrabold text-ink">Vous êtes déjà connecté</h1>
+        <p className="mt-2 text-sm text-ink-soft">Compte : <b>{user.name}</b> ({user.role === "admin" ? "administrateur" : user.role === "agency" ? "agence" : "voyageur"}). Pour créer un autre compte, déconnectez-vous d&apos;abord.</p>
+        <div className="mt-6 grid gap-2">
+          <a href="/" className="rounded-full bg-orange px-6 py-3 text-sm font-extrabold text-ink">Aller à l&apos;accueil</a>
+          {user.role === "admin" && <a href="/admin" className="rounded-full border border-ink/15 px-6 py-3 text-sm font-extrabold text-ink">Administration</a>}
+          {user.role === "agency" && <a href="/agence" className="rounded-full border border-ink/15 px-6 py-3 text-sm font-extrabold text-ink">Mon agence</a>}
+          <a href="/profil" className="rounded-full border border-ink/15 px-6 py-3 text-sm font-extrabold text-ink">Mon profil (déconnexion)</a>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>

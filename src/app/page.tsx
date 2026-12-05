@@ -187,6 +187,34 @@ export default async function HomePage() {
           </section>
         )}
 
+        {/* Raccourcis professionnels, bien visibles */}
+        {user?.role === "admin" && (
+          <Link href="/admin" className="mt-7 flex items-center justify-between rounded-2xl bg-ink px-5 py-4 text-white"><span className="font-display font-extrabold">⚙️ Administration</span><span className="text-orange">Ouvrir →</span></Link>
+        )}
+        {user?.role === "agency" && (
+          <Link href="/agence" className="mt-7 flex items-center justify-between rounded-2xl bg-ink px-5 py-4 text-white"><span className="font-display font-extrabold">🚌 Mon agence</span><span className="text-orange">Ouvrir →</span></Link>
+        )}
+        {user?.role !== "agency" && (
+          <section className="mt-7">
+            <h2 className="font-display text-xl font-extrabold text-ink">🤝 Devenir partenaire</h2>
+            <p className="mt-1 text-sm text-ink-soft">Gratuit à l&apos;inscription. Chaque profil est vérifié avant publication.</p>
+            <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {[
+                ["🚌", "Mon agence", "Vendre mes billets de bus", "/connexion?mode=agency"],
+                ["🏨", "Mon hôtel", "Recevoir des réservations", "/hotels#partenariat"],
+                ["🍽️", "Mon restaurant", "Commandes aux arrêts du bus", "/restaurants#partenariat"],
+                ["🧭", "Mes offres", "Activités, circuits, logements", "/offres/proposer"],
+              ].map(([emoji, title, sub, href]) => (
+                <Link key={title} href={href} className="rounded-2xl border border-ink/10 bg-white p-4 shadow-sm transition active:scale-95">
+                  <span className="text-3xl" aria-hidden>{emoji}</span>
+                  <span className="mt-1 block font-display text-sm font-extrabold text-ink">Inscrire {title.toLowerCase()}</span>
+                  <span className="block text-xs text-ink-soft">{sub}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* Confiance */}
         <section className="mt-7 grid grid-cols-4 gap-1 rounded-2xl bg-sand p-3 text-center">
           {TRUST.map(([emoji, label]) => (

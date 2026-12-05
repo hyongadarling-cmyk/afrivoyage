@@ -7,6 +7,12 @@ import { AfriMark, AlertIcon, CheckIcon, ChevronIcon, LockIcon, ShieldIcon, User
 import { ProviderMark } from "@/components/Logos";
 import { cn } from "@/lib/utils";
 
+/* Où aller après connexion : le lien demandé d'abord ; sinon l'espace de l'agence, ou l'accueil (l'admin y trouve son bouton) */
+function afterLogin(role: string | undefined, next?: string | null) {
+  if (next && next.startsWith("/") && !next.startsWith("//")) return next;
+  return role === "agency" ? "/agence" : role === "admin" ? "/" : "/mes-voyages";
+}
+
 export function AuthForms({ mode = "login", next = "/mes-voyages" }: { mode?: string; next?: string }) {
   const router = useRouter();
   const [tab, setTab] = useState<"login" | "signup">(mode === "agency" || mode === "signup" ? "signup" : "login");
@@ -66,7 +72,7 @@ export function AuthForms({ mode = "login", next = "/mes-voyages" }: { mode?: st
       return;
     }
     setNotice(data.message);
-    router.push(data.user?.role === "agency" ? "/agence" : data.user?.role === "admin" ? "/admin" : next || "/mes-voyages");
+    router.push(afterLogin(data.user?.role, next));
     router.refresh();
   }
 
@@ -122,7 +128,7 @@ export function AuthForms({ mode = "login", next = "/mes-voyages" }: { mode?: st
       setError(data.error ?? "Impossible de continuer.");
       return;
     }
-    const target = data.user?.role === "agency" ? "/agence" : data.user?.role === "admin" ? "/admin" : next || "/mes-voyages";
+    const target = afterLogin(data.user?.role, next);
     router.push(target);
     router.refresh();
   }
