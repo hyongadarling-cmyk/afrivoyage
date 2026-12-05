@@ -26,7 +26,7 @@ export default async function HotelsPage() {
 
   return (
     <div>
-      <section className="relative overflow-hidden border-b border-ink/10 bg-ink text-sand">
+      <section className="relative overflow-hidden rounded-b-[2rem] bg-gradient-to-br from-forest to-moss text-sand lg:rounded-none">
         <img loading="lazy" decoding="async" src={PARTNER_IMAGES.hotelPool} alt="Piscine d'un hôtel partenaire au Cameroun" className="absolute inset-0 h-full w-full object-cover opacity-35" style={{ animation: "var(--animate-kenburns)" }} />
         <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/80 to-transparent" />
         <div className="relative mx-auto max-w-[1240px] px-4 py-16 sm:px-6 lg:py-20">

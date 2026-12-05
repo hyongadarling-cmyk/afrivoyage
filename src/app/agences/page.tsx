@@ -19,7 +19,7 @@ export default async function AgencesPage() {
 
   return (
     <div>
-      <section className="border-b border-ink/10 bg-moss text-sand">
+      <section className="rounded-b-[2rem] bg-gradient-to-br from-forest to-moss text-sand lg:rounded-none">
         <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6 lg:py-14">
           <p className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-gold">Classement du mois</p>
           <h1 className="mt-4 max-w-3xl font-display text-3xl font-extrabold leading-[1.08] tracking-tight text-paper sm:text-5xl">
@@ -37,7 +37,7 @@ export default async function AgencesPage() {
             const branches = coverage.get(agency.id) ?? [];
             const cities = Array.from(new Set(branches.map((b) => b.city)));
             return (
-              <article key={agency.id} id={agency.slug} className="scroll-mt-24 rounded-2xl border border-ink/10 bg-paper p-5 shadow-sm">
+              <article key={agency.id} id={agency.slug} className="scroll-mt-24 rounded-3xl border border-ink/10 bg-paper p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
                 <div className="flex items-center gap-3">
                   <span
                     className="flex h-12 w-12 items-center justify-center rounded-xl font-display text-sm font-extrabold text-white"
@@ -70,10 +70,20 @@ export default async function AgencesPage() {
                     <dd className="mt-1 font-extrabold text-forest">{agency.satisfaction}%</dd>
                   </div>
                 </dl>
+                {agency.certified && <p className="mt-3 inline-flex items-center gap-1 rounded-full bg-forest/10 px-3 py-1 text-[11px] font-extrabold text-forest">✔ Agence vérifiée</p>}
                 {cities.length ? (
-                  <p className="mt-4 text-xs text-ink/60">
-                    {agency.certified ? "Agence certifiée · " : ""}Gares : {cities.join(", ")}
-                  </p>
+                  <div className="mt-4 space-y-2">
+                    {cities.map((city) => (
+                      <div key={city} className="text-xs">
+                        <p className="font-extrabold text-ink">📍 {city}</p>
+                        <div className="mt-1 flex flex-wrap gap-1.5">
+                          {Array.from(new Set(branches.filter((b) => b.city === city).map((b) => b.zone))).map((zone) => (
+                            <span key={zone} className="rounded-full bg-sand px-2.5 py-1 font-bold text-ink-soft">{zone}</span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 ) : null}
                 <div className="mt-4"><ContactButton kind="agency" refId={agency.slug} label="Contacter l'agence" /></div>
               </article>

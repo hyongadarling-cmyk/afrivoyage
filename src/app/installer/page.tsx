@@ -33,7 +33,7 @@ export default async function InstallPage() {
 
   return (
     <div>
-      <section className="relative overflow-hidden bg-ink text-sand">
+      <section className="relative overflow-hidden rounded-b-[2rem] bg-gradient-to-br from-forest to-moss text-sand lg:rounded-none">
         <div
           className="pointer-events-none absolute inset-0 opacity-75"
           style={{
