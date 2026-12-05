@@ -308,8 +308,8 @@ export function AgencyConsole({
       )}
 
       {/* entête agence */}
-      <div className="overflow-hidden rounded-[28px] border border-ink/12 bg-paper">
-        <div className="h-2 w-full" style={{ backgroundColor: data.agency.color }} />
+      <div className="overflow-hidden rounded-[28px] border border-ink/10 bg-paper shadow-lg shadow-ink/5">
+        <div className="h-3 w-full" style={{ backgroundColor: data.agency.color }} />
         <div className="flex flex-wrap items-start justify-between gap-5 p-6">
           <div className="flex items-start gap-4">
             <span
@@ -326,7 +326,6 @@ export function AgencyConsole({
                   <StarIcon className="h-3.5 w-3.5 text-gold" /> {data.agency.rating.toFixed(1)} · {data.agency.reviewCount} avis
                 </span>
                 <span className="rounded-full bg-clay px-2.5 py-1">Rang {data.agency.monthlyRank ?? "–"} du mois</span>
-                <span className="rounded-full bg-clay px-2.5 py-1">Caution {fcfa(data.agency.cautionFcfa)}</span>
                 <span className="rounded-full bg-clay px-2.5 py-1">Boost recherche niveau {data.agency.boostLevel}</span>
                 {data.agency.certified ? (
                   <span className="rounded-full bg-forest/12 px-2.5 py-1 text-forest">🏅 Agence certifiée</span>

@@ -68,7 +68,7 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
   return (
     <div className="pb-24 lg:pb-10">
       {/* hero trajet */}
-      <section className="relative overflow-hidden border-b border-ink/10 bg-ink text-sand">
+      <section className="relative overflow-hidden rounded-b-[2rem] bg-gradient-to-br from-forest to-moss text-sand lg:rounded-none">
         <div
           className="pointer-events-none absolute inset-0 opacity-70"
           style={{
