@@ -148,6 +148,42 @@ export default async function HomePage() {
           </div>
         </section>
 
+        {/* Comment ça marche */}
+        <section className="mt-8">
+          <h2 className="font-display text-xl font-extrabold text-ink">Réservez en 3 étapes</h2>
+          <div className="no-scrollbar -mx-4 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0">
+            {[
+              ["/images/etape-1.svg", "1. Choisissez depuis chez vous", "Trajet, siège et guichet : tout se fait sur votre téléphone, même depuis le canapé."],
+              ["/images/etape-2.svg", "2. Recevez votre billet QR", "Il reste dans l'application et s'ouvre sans chercher, même avec peu de réseau."],
+              ["/images/etape-3.svg", "3. Scannez et montez", "À la gare, le contrôleur scanne votre QR : plus de papier, plus de place vendue deux fois."],
+            ].map(([src, title, text]) => (
+              <article key={title} className="w-[78%] shrink-0 snap-center overflow-hidden rounded-3xl border border-ink/10 bg-white shadow-sm sm:w-[46%] lg:w-auto">
+                <img src={src} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                <div className="p-4"><p className="font-display text-base font-extrabold text-ink">{title}</p><p className="mt-1 text-sm leading-relaxed text-ink-soft">{text}</p></div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* Le Cameroun en images */}
+        <section className="mt-8">
+          <h2 className="font-display text-xl font-extrabold text-ink">Le voyage, de bout en bout</h2>
+          <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {[
+              ["/images/bus.webp", "Voyagez sereinement", "Bus interurbains", "/recherche"],
+              ["/images/hotel.webp", "Dormez en confort", "Hôtels partenaires", "/hotels"],
+              ["/images/restaurant.webp", "Mangez avec vue", "Restaurants aux arrêts", "/restaurants"],
+              ["/images/cascade.webp", "Explorez", "Excursions et activités", "/offres?type=activite"],
+            ].map(([src, title, sub, href]) => (
+              <Link key={title} href={href} className="group relative aspect-[4/5] overflow-hidden rounded-3xl bg-forest">
+                <img src={src} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                <span className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent" />
+                <span className="absolute inset-x-3 bottom-3 text-white"><span className="block font-display text-base font-extrabold leading-tight">{title}</span><span className="block text-xs font-semibold text-white/85">{sub}</span></span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
         {/* Fidélité */}
         <section className="relative mt-6 overflow-hidden rounded-3xl bg-gradient-to-r from-moss to-forest p-5 text-white">
           <div className="flex items-center justify-between gap-3">
