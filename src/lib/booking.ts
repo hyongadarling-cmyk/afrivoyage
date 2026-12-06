@@ -4,6 +4,7 @@ import { ensureSeeded } from "@/db/seed";
 import {
   agencies as agenciesTable,
   bookings,
+  loyaltyEvents,
   blacklist,
   mealOrders,
   notifications,
@@ -368,7 +369,10 @@ export async function validateTicket(code: string, agencyId: number, at?: Date) 
     .select({ left: sql<number>`count(*)::int` })
     .from(tickets)
     .where(and(eq(tickets.bookingId, found.booking.id), eq(tickets.status, "valid")));
-  if (left === 0) await db.update(bookings).set({ status: "completed" }).where(eq(bookings.id, found.booking.id));
+  if (left === 0) {
+    await db.update(bookings).set({ status: "completed" }).where(eq(bookings.id, found.booking.id));
+    await awardLoyalty(found.booking.userId, found.booking.id, found.booking.totalFcfa - found.booking.insuranceFcfa);
+  }
 
   return {
     passengerName: found.ticket.passengerName,
@@ -617,4 +621,19 @@ export async function createAgencyTrip(input: {
   }
   await db.insert(seats).values(seatValues);
   return { trip, seats: seatValues.length, safetyScore };
+}
+
+
+/* Règle unique et publique : 1 point pour 100 FCFA de billet, crédité une fois le voyage effectué (QR scanné). */
+export const LOYALTY_RULE = { fcfaPerPoint: 100 };
+
+async function awardLoyalty(userId: number, bookingId: number, fareFcfa: number) {
+  const points = Math.floor(Math.max(0, fareFcfa) / LOYALTY_RULE.fcfaPerPoint);
+  if (points <= 0) return;
+  try {
+    const inserted = await db.insert(loyaltyEvents).values({ userId, points, reason: "voyage", ref: String(bookingId), note: "Voyage effectué" }).onConflictDoNothing().returning({ id: loyaltyEvents.id });
+    if (inserted.length) await db.update(users).set({ loyaltyPoints: sql`${users.loyaltyPoints} + ${points}` }).where(eq(users.id, userId));
+  } catch {
+    /* un souci de points ne doit jamais bloquer l'embarquement */
+  }
 }

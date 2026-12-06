@@ -526,3 +526,24 @@ export const offers = pgTable("offers", {
   status: varchar("status", { length: 12 }).notNull().default("actif"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
+
+/* Points de fidélité : une ligne par gain, jamais modifiée (règles appliquées côté serveur) */
+export const loyaltyEvents = pgTable("loyalty_events", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  points: integer("points").notNull(),
+  reason: varchar("reason", { length: 40 }).notNull(),
+  ref: varchar("ref", { length: 60 }).notNull(),
+  note: varchar("note", { length: 160 }),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+/* Journal des opérations d'administration */
+export const adminLog = pgTable("admin_log", {
+  id: serial("id").primaryKey(),
+  adminId: integer("admin_id").notNull(),
+  action: varchar("action", { length: 40 }).notNull(),
+  target: varchar("target", { length: 80 }),
+  detail: varchar("detail", { length: 240 }),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});

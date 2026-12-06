@@ -155,7 +155,7 @@ export default async function HomePage() {
               <span className="text-5xl" aria-hidden>👑</span>
               <div><p className="font-display text-lg font-extrabold">Afrivoyage <span className="text-orange">Loyalty</span></p><p className="text-sm font-semibold text-white/90">Voyagez plus, gagnez plus !</p></div>
             </div>
-            <Link href="/profil" className="inline-flex h-11 shrink-0 items-center gap-1 rounded-full bg-orange px-5 text-sm font-extrabold text-ink">Découvrir →</Link>
+            <Link href="/fidelite" className="inline-flex h-11 shrink-0 items-center gap-1 rounded-full bg-orange px-5 text-sm font-extrabold text-ink">Découvrir →</Link>
           </div>
         </section>
 

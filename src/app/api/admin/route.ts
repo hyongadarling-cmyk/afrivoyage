@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { agencies, cities, partners, payouts, subscriptions } from "@/db/schema";
+import { adminLog, agencies, cities, partners, payouts, subscriptions } from "@/db/schema";
 import { notifyUser } from "@/lib/notify";
 import { agencyBalance } from "@/lib/settlement";
 import { currentUser } from "@/lib/auth";
@@ -8,6 +8,8 @@ import { currentUser } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 
 const fail = (error: string, status = 400) => Response.json({ error }, { status });
+const trace = (adminId: number, action: string, target: unknown, detail?: string | null) =>
+  db.insert(adminLog).values({ adminId, action, target: String(target ?? "").slice(0, 80), detail: detail?.slice(0, 240) ?? null }).catch(() => null);
 
 export async function POST(request: Request) {
   const user = await currentUser();
@@ -25,6 +27,7 @@ export async function POST(request: Request) {
     const existing = await db.select({ id: cities.id }).from(cities).where(eq(cities.name, name)).limit(1);
     if (existing.length) return fail("Cette ville existe déjà.", 409);
     await db.insert(cities).values({ name, region, country: "Cameroun", popularity: 2, mapX: 50, mapY: 50 });
+    await trace(user.id, "city-add", name, region);
     return Response.json({ ok: true });
   }
 
@@ -38,10 +41,12 @@ export async function POST(request: Request) {
     const balance = await agencyBalance(id);
     if (amount > balance.available) return fail(`Montant supérieur au solde disponible (${balance.available.toLocaleString("fr-FR")} FCFA).`);
     await db.insert(payouts).values({ agencyId: id, amountFcfa: amount, reference, note, createdBy: user.id });
+    await trace(user.id, "payout-add", `agence ${id}`, `${amount} FCFA · ${reference}`);
     const [agency] = await db.select({ ownerId: agencies.ownerId, name: agencies.name }).from(agencies).where(eq(agencies.id, id)).limit(1);
     if (agency?.ownerId) await notifyUser({ userId: agency.ownerId, title: "Virement AfriVoyage envoyé", body: `${amount.toLocaleString("fr-FR")} FCFA versés à ${agency.name} (réf. ${reference}).`, kind: "reversement" });
     return Response.json({ ok: true });
   }
+  await trace(user.id, action, `${action.startsWith("partner") ? "partenaire" : action.startsWith("subscription") ? "abonnement" : "agence"} ${id}`, body.decision ? String(body.decision) + (note ? ` · ${note}` : "") : active ? "activé" : "suspendu");
   if (action === "agency-status") {
     const renewal = new Date(Date.now() + 30 * 86400000);
     await db

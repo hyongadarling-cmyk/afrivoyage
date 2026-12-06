@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { asc, desc, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { agencies, cities, partners } from "@/db/schema";
+import { adminLog, agencies, cities, partners } from "@/db/schema";
 import { AdminAct, CityForm, PayoutForm } from "@/components/AdminAct";
 import { allBalances } from "@/lib/settlement";
 import { AdminToggle } from "@/components/AdminToggle";
@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Administration — AfriVoyage", robots: { index: false } };
 
 type Row = Record<string, unknown>;
-const TABS: Array<[string, string]> = [["apercu", "Aperçu"], ["agences", "Agences"], ["partenaires", "Partenaires"], ["reservations", "Réservations"], ["finances", "Finances"], ["villes", "Villes"]];
+const TABS: Array<[string, string]> = [["apercu", "Aperçu"], ["agences", "Agences"], ["partenaires", "Partenaires"], ["reservations", "Réservations"], ["finances", "Finances"], ["villes", "Villes"], ["journal", "Journal"]];
 const card = "rounded-2xl border border-ink/10 bg-white p-4 shadow-sm";
 const pill = (text: string, tone: "ok" | "warn" | "bad" | "mute") => (
   <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${tone === "ok" ? "bg-forest/10 text-forest" : tone === "warn" ? "bg-orange/15 text-orange" : tone === "bad" ? "bg-danger/10 text-danger" : "bg-ink/5 text-ink-soft"}`}>{text}</span>
@@ -184,6 +184,17 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           ))}
           {!rows.length && <p className="text-sm text-ink-soft">Aucun abonnement.</p>}
         </div>
+      );
+    }
+    if (tab === "journal") {
+      const logs = await db.select().from(adminLog).orderBy(desc(adminLog.id)).limit(80);
+      return (
+        <ul className="divide-y divide-ink/10 rounded-2xl border border-ink/10 bg-white text-sm">
+          {logs.map((l) => (
+            <li key={l.id} className="p-3"><p className="font-bold text-ink">{l.action} · {l.target}</p><p className="text-xs text-ink-soft">{new Date(l.createdAt.getTime() + 3600000).toISOString().slice(0, 16).replace("T", " ")} · admin n°{l.adminId}{l.detail ? ` · ${l.detail}` : ""}</p></li>
+          ))}
+          {!logs.length && <li className="p-4 text-ink-soft">Aucune opération enregistrée pour le moment.</li>}
+        </ul>
       );
     }
     const cityRows = await db.select().from(cities).orderBy(asc(cities.region), asc(cities.name));

@@ -94,6 +94,7 @@ function menuSections(role: string | null, hasPartner: boolean, signedIn: boolea
     items: [
       { href: "/recherche", label: "Chercher un trajet" },
       { href: "/mes-voyages", label: "Mes billets" },
+      { href: "/fidelite", label: "Fidélité", hint: "Vos points Loyalty" },
       { href: "/messages", label: "Messages", hint: "Hôtels, restaurants, agences" },
       { href: "/notifications", label: "Alertes", hint: "Confirmations et rappels" },
       { href: "/agences", label: "Agences de voyage" },
