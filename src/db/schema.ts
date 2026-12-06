@@ -547,3 +547,13 @@ export const adminLog = pgTable("admin_log", {
   detail: varchar("detail", { length: 240 }),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
+
+/* Abonnements aux notifications push du navigateur (gratuit, remplace les SMS pour les messages courants) */
+export const pushSubscriptions = pgTable("push_subscriptions", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  endpoint: text("endpoint").notNull().unique(),
+  p256dh: text("p256dh").notNull(),
+  auth: text("auth").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});

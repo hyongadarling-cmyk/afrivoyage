@@ -3,6 +3,7 @@ import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { notifications } from "@/db/schema";
+import { PushToggle } from "@/components/PushToggle";
 import { currentUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +24,7 @@ export default async function NotificationsPage() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-6">
       <h1 className="font-display text-2xl font-extrabold text-ink">Alertes</h1>
+      <PushToggle />
       <ul className="mt-4 space-y-2">
         {rows.map((n) => (
           <li key={n.id} className="rounded-2xl border border-ink/10 bg-white p-4">

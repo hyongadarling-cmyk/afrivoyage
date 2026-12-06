@@ -1,5 +1,5 @@
 /* AfriVoyage — service worker (cache shell + mode hors ligne) */
-const CACHE = "afrivoyage-v4";
+const CACHE = "afrivoyage-v5";
 const SHELL = ["/", "/recherche", "/connexion", "/manifest.webmanifest", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
@@ -69,4 +69,19 @@ self.addEventListener("fetch", (event) => {
       return cached || network;
     }),
   );
+});
+
+/* Notifications push */
+self.addEventListener("push", (event) => {
+  let data = { title: "AfriVoyage", body: "", url: "/notifications" };
+  try { data = { ...data, ...event.data.json() }; } catch (e) { /* message vide */ }
+  event.waitUntil(self.registration.showNotification(data.title, { body: data.body, icon: "/icons/icon-192.png?v=2", badge: "/icons/icon-192.png?v=2", data: { url: data.url } }));
+});
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || "/notifications";
+  event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+    for (const c of list) { if ("focus" in c) { c.navigate(url); return c.focus(); } }
+    return self.clients.openWindow(url);
+  }));
 });

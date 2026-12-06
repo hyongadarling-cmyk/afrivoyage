@@ -1,5 +1,6 @@
 import { db } from "@/db";
 import { notifications } from "@/db/schema";
+import { sendPush } from "@/lib/push";
 
 /* SMS / WhatsApp : branchés sur Twilio dès que les variables d'environnement existent.
    Sans clés, seule la notification dans l'application est créée (aucun faux "SMS envoyé"). */
@@ -51,13 +52,14 @@ export async function sendMessage(phone: string | null | undefined, body: string
 /* Ne lève jamais d'erreur : une notification ratée ne doit pas bloquer une réservation. */
 export async function notifyUser(input: { userId: number; title: string; body: string; kind: string; phone?: string | null }): Promise<void> {
   try {
+    const pushed = await sendPush(input.userId, { title: input.title, body: input.body, url: input.kind === "message" ? "/messages" : "/notifications" }).catch(() => 0);
     const sent = await sendMessage(input.phone, `AfriVoyage — ${input.title}\n${input.body}`);
     await db.insert(notifications).values({
       userId: input.userId,
       title: input.title,
       body: input.body,
       kind: input.kind,
-      channel: sent.whatsapp ? "WhatsApp + push" : sent.sms ? "SMS + push" : "push",
+      channel: sent.whatsapp ? "WhatsApp + push" : sent.sms ? "SMS + push" : pushed ? "push (téléphone)" : "push",
     });
   } catch {
     /* ignoré volontairement */
