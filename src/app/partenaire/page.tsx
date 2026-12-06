@@ -3,6 +3,8 @@ import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { orders } from "@/db/schema";
+import { AvailabilityManager } from "@/components/AvailabilityManager";
+import { blockedOf } from "@/lib/availability";
 import { OfferManager } from "@/components/OfferManager";
 import { offersOfPartner } from "@/lib/offers";
 import { PartnerEditor, PartnerOrders, type PartnerOrderRow } from "@/components/PartnerEditor";
@@ -27,6 +29,7 @@ export default async function PartnerSpace() {
     return <div className="mx-auto max-w-md px-4 py-20 text-center text-sm text-ink-soft">Aucun hôtel ou restaurant n&apos;est lié à ce compte. Inscrivez-vous depuis la page Hôtels ou Restaurants.</div>;
   }
   const myOffers = await offersOfPartner(partner.id);
+  const blocked = await blockedOf(partner.id);
   const recent = await db.select().from(orders).where(eq(orders.partnerId, partner.id)).orderBy(desc(orders.createdAt)).limit(30);
   const rows: PartnerOrderRow[] = recent.map((o) => ({
     id: o.id,
@@ -50,6 +53,7 @@ export default async function PartnerSpace() {
         <p className="mt-1 text-sm text-ink-soft">Statut : <b>{status}</b> · <Link href={`/partenaires/${partner.slug}`} className="font-bold text-forest underline">Voir ma page</Link></p>
       </div>
       <PartnerEditor initial={{ kind: partner.kind, description: partner.description, openingHours: partner.openingHours, stopServed: partner.stopServed, address: partner.address, priceFromFcfa: partner.priceFromFcfa, capacity: partner.capacity, coverUrl: partner.coverUrl, logoUrl: partner.logoUrl, gallery: partner.gallery ?? [], offers: partner.offers ?? [] }} />
+      <AvailabilityManager rows={blocked} />
       <OfferManager rows={myOffers} published={partner.status === "actif"} />
       <section>
         <h2 className="mb-2 font-display text-lg font-extrabold text-ink">Demandes de réservation et commandes</h2>

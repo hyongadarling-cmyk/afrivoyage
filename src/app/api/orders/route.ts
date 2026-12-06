@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { events, notifications, orders, partners } from "@/db/schema";
 import { currentUser } from "@/lib/auth";
 import { BookingError } from "@/lib/booking";
+import { isBlocked } from "@/lib/availability";
 import { mealPrice } from "@/lib/menus";
 import { notifyUser } from "@/lib/notify";
 import { createOrder, partnerOrders } from "@/lib/partners";
@@ -65,6 +66,8 @@ export async function POST(request: Request) {
         throw new BookingError("Choisissez une date d'arrivée valide (dans les 12 prochains mois).");
       }
       if (partner.status !== "actif") throw new BookingError("Cet établissement n'accepte pas de réservation pour le moment.", 409);
+      const closed = await isBlocked(partner.id, checkIn, nights);
+      if (closed) throw new BookingError(`L'établissement n'accepte pas de demande sur cette période : ${closed}.`, 409);
       const amount = partner.priceFromFcfa * rooms;
       const result = await createOrder({
         userId: user.id,

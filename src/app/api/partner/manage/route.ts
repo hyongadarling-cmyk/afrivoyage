@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { orders, partners, type PartnerOffer } from "@/db/schema";
+import { blockedDates, orders, partners, type PartnerOffer } from "@/db/schema";
 import { notifyUser } from "@/lib/notify";
 import { currentUser } from "@/lib/auth";
 import { partnerOfOwner } from "@/lib/partners";
@@ -22,6 +22,20 @@ export async function POST(request: Request) {
   const partner = await partnerOfOwner(user.id);
   if (!partner) return Response.json({ error: "Aucun établissement lié à ce compte." }, { status: 403 });
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+  if (body.action === "block") {
+    const from = String(body.from ?? "");
+    const to = String(body.to || body.from || "");
+    const ok = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(new Date(`${d}T12:00:00Z`).getTime());
+    if (!ok(from) || !ok(to) || to < from) return Response.json({ error: "Dates invalides (la fin ne peut pas précéder le début)." }, { status: 400 });
+    if (new Date(`${to}T12:00:00Z`).getTime() - new Date(`${from}T12:00:00Z`).getTime() > 366 * 86400000) return Response.json({ error: "Période trop longue (un an maximum)." }, { status: 400 });
+    await db.insert(blockedDates).values({ partnerId: partner.id, fromDay: from, toDay: to, reason: String(body.reason ?? "").trim().slice(0, 120) || null });
+    return Response.json({ ok: true, message: "Période bloquée : plus de demande possible sur ces dates." });
+  }
+  if (body.action === "unblock") {
+    await db.delete(blockedDates).where(and(eq(blockedDates.id, Number(body.id)), eq(blockedDates.partnerId, partner.id)));
+    return Response.json({ ok: true, message: "Période rouverte." });
+  }
+
   /* Accepter ou refuser une demande : seule l'établissement concerné le peut */
   if (body.action === "order-decision") {
     const [order] = await db.select().from(orders).where(and(eq(orders.id, Number(body.orderId)), eq(orders.partnerId, partner.id))).limit(1);

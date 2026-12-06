@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { offers, partners } from "@/db/schema";
 import { currentUser } from "@/lib/auth";
+import { isBlocked } from "@/lib/availability";
 import { notifyUser } from "@/lib/notify";
 import { OFFER_TYPES, UNITS, getOffer, isOfferType } from "@/lib/offers";
 import { createOrder, partnerOfOwner } from "@/lib/partners";
@@ -54,6 +55,8 @@ export async function POST(request: Request) {
       const date = text(body.date, 10);
       const d = new Date(`${date}T12:00:00+01:00`);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(d.getTime()) || d.getTime() < Date.now() - 86400000 || d.getTime() > Date.now() + 366 * 86400000) return fail("Choisissez une date valide (dans les 12 prochains mois).");
+      const closed = await isBlocked(offer.partnerId, date, offer.unit === "nuit" ? Math.max(1, Math.min(Number(body.nights) || 1, 60)) : 1);
+      if (closed) return fail(`Indisponible sur cette période : ${closed}.`, 409);
       const people = Math.max(1, Math.min(Number(body.people) || 1, offer.capacity ?? 50));
       const notes = text(body.notes, 200);
       /* hébergement : « personnes » = nombre de nuits ; sinon nombre de personnes ou de trajets */

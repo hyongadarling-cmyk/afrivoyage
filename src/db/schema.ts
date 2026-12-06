@@ -1,4 +1,5 @@
 import {
+  date,
   boolean,
   integer,
   jsonb,
@@ -555,5 +556,15 @@ export const pushSubscriptions = pgTable("push_subscriptions", {
   endpoint: text("endpoint").notNull().unique(),
   p256dh: text("p256dh").notNull(),
   auth: text("auth").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+/* Jours où un établissement n'accepte pas de demande (complet, fermé, travaux…) */
+export const blockedDates = pgTable("blocked_dates", {
+  id: serial("id").primaryKey(),
+  partnerId: integer("partner_id").notNull(),
+  fromDay: date("from_day", { mode: "string" }).notNull(),
+  toDay: date("to_day", { mode: "string" }).notNull(),
+  reason: varchar("reason", { length: 120 }),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
