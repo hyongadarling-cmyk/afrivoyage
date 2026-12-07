@@ -1,4 +1,3 @@
-import webpush from "web-push";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { pushSubscriptions } from "@/db/schema";
@@ -8,16 +7,22 @@ export function pushEnabled(): boolean {
   return Boolean(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY);
 }
 
-let configured = false;
-function configure() {
-  if (configured) return;
-  webpush.setVapidDetails(process.env.VAPID_SUBJECT ?? "mailto:contact@afrivoyage.app", process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!, process.env.VAPID_PRIVATE_KEY!);
-  configured = true;
+type WebPush = typeof import("web-push");
+let client: WebPush | null = null;
+
+/* Chargement à la demande : le module est en CommonJS, l'import par défaut échoue au build avec Turbopack */
+async function getClient(): Promise<WebPush> {
+  if (client) return client;
+  const mod = (await import("web-push")) as unknown as { default?: WebPush } & WebPush;
+  const wp = (mod.default ?? mod) as WebPush;
+  wp.setVapidDetails(process.env.VAPID_SUBJECT ?? "mailto:contact@afrivoyage.app", process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!, process.env.VAPID_PRIVATE_KEY!);
+  client = wp;
+  return wp;
 }
 
 export async function sendPush(userId: number, payload: { title: string; body: string; url?: string }): Promise<number> {
   if (!pushEnabled()) return 0;
-  configure();
+  const webpush = await getClient();
   const subs = await db.select().from(pushSubscriptions).where(eq(pushSubscriptions.userId, userId)).limit(10);
   let sent = 0;
   await Promise.all(
