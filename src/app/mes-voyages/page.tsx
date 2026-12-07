@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { trips } from "@/db/schema";
+import { EnRouteCard } from "@/components/EnRouteCard";
 import { BookingActions } from "@/components/TravelerActions";
 import { Reveal } from "@/components/Reveal";
 import { Pill } from "@/components/Shared";
@@ -96,6 +97,8 @@ export default async function MyTripsPage() {
           </Link>
         </div>
       </header>
+
+      <div className="mb-6"><EnRouteCard userId={user.id} /></div>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card

@@ -33,6 +33,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pa
     .filter(Boolean);
   const securiteMin = Number(first(sp.securiteMin, "0")) || 0;
   const certifiees = first(sp.certifiees, "0") === "1";
+  const agence = first(sp.agence, "");
   const maxPrix = Number(first(sp.maxPrix, "35000")) || 35000;
 
   const [cities, ranking, coverage, allTrips] = await Promise.all([
@@ -49,6 +50,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pa
       amenities: confort,
       minSafety: securiteMin,
       certifiedOnly: certifiees,
+      agency: agence || undefined,
     }),
   ]);
   const zoneOptions = Array.from(

@@ -324,6 +324,7 @@ export type SearchInput = {
   amenities?: string[];
   minSafety?: number;
   certifiedOnly?: boolean;
+  agency?: string;
 };
 
 export async function searchTrips(input: SearchInput): Promise<TripResult[]> {
@@ -358,6 +359,7 @@ export async function searchTrips(input: SearchInput): Promise<TripResult[]> {
   }
   if (input.minSafety) conditions.push(gte(trips.safetyScore, input.minSafety));
   if (input.certifiedOnly) conditions.push(eq(agencies.certified, true));
+  if (input.agency) conditions.push(eq(agencies.slug, input.agency));
 
   const rows = await buildTypedQuery().where(and(...conditions)).orderBy(asc(trips.departAt));
 

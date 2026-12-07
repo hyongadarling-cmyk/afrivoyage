@@ -10,6 +10,8 @@ import { offersOfPartner } from "@/lib/offers";
 import { PartnerEditor, PartnerOrders, type PartnerOrderRow } from "@/components/PartnerEditor";
 import { currentUser } from "@/lib/auth";
 import { partnerOfOwner } from "@/lib/partners";
+import { partnerStats } from "@/lib/partnerStats";
+import { PartnerDashboard } from "@/components/PartnerDashboard";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Mon établissement — AfriVoyage", robots: { index: false } };
@@ -30,6 +32,7 @@ export default async function PartnerSpace() {
   }
   const myOffers = await offersOfPartner(partner.id);
   const blocked = await blockedOf(partner.id);
+  const stats = await partnerStats(partner.id);
   const recent = await db.select().from(orders).where(eq(orders.partnerId, partner.id)).orderBy(desc(orders.createdAt)).limit(30);
   const rows: PartnerOrderRow[] = recent.map((o) => ({
     id: o.id,
@@ -52,6 +55,7 @@ export default async function PartnerSpace() {
         <h1 className="font-display text-2xl font-extrabold text-ink">{partner.name}</h1>
         <p className="mt-1 text-sm text-ink-soft">Statut : <b>{status}</b> · <Link href={`/partenaires/${partner.slug}`} className="font-bold text-forest underline">Voir ma page</Link></p>
       </div>
+      <PartnerDashboard s={stats} rating={partner.rating} reviewCount={partner.reviewCount} kind={partner.kind} />
       <PartnerEditor initial={{ kind: partner.kind, description: partner.description, openingHours: partner.openingHours, stopServed: partner.stopServed, address: partner.address, priceFromFcfa: partner.priceFromFcfa, capacity: partner.capacity, coverUrl: partner.coverUrl, logoUrl: partner.logoUrl, gallery: partner.gallery ?? [], offers: partner.offers ?? [] }} />
       <AvailabilityManager rows={blocked} />
       <OfferManager rows={myOffers} published={partner.status === "actif"} />

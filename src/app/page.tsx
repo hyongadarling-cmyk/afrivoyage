@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { notifications } from "@/db/schema";
+import { EnRouteCard } from "@/components/EnRouteCard";
 import { HomeSearchBar } from "@/components/HomeSearchBar";
 import { SignupBanner } from "@/components/SignupBanner";
 import { currentUser } from "@/lib/auth";
@@ -77,6 +78,7 @@ export default async function HomePage() {
       </section>
 
       <div className="mx-auto max-w-5xl px-4">
+        {user && <div className="mt-4"><EnRouteCard userId={user.id} /></div>}
         {/* Personnel : salutation et prochain voyage */}
         {user && (
           <section className="mt-4">
