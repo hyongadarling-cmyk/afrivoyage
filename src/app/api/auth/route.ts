@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { DEMO } from "@/lib/demo";
 import { db } from "@/db";
 import { agencies, users } from "@/db/schema";
 import { createSession, destroySession, hashPassword, verifyPassword } from "@/lib/auth";
@@ -90,6 +91,10 @@ export async function POST(request: Request) {
       user: { id: user.id, name: user.name, email: user.email, role: user.role, agencyId },
       caution: role === "agency" ? "Caution numérique de 500 000 FCFA enregistrée : elle garantit les remboursements voyageurs." : undefined,
     });
+  }
+
+  if ((action === "oauth" || action === "otp-send" || action === "otp-verify") && !DEMO) {
+    return json({ error: "Cette connexion n'est pas encore activée. Utilisez votre e-mail et votre mot de passe." }, 403);
   }
 
   if (action === "oauth") {

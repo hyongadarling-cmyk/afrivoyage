@@ -1,5 +1,6 @@
 "use client";
 
+import { DEMO } from "@/lib/demo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -240,7 +241,7 @@ export function PaymentFlow({ summary, bookingId }: { summary: PaymentSummary; b
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           <label className="block sm:col-span-2">
             <span className="mb-1.5 block text-[11px] font-extrabold uppercase tracking-[0.14em] text-ink-soft">
-              {method === "card" ? "Numéro de carte (démo)" : "Numéro Mobile Money"}
+              {method === "card" ? "Numéro de carte" : "Numéro Mobile Money"}
             </span>
             <input
               value={method === "card" ? "4539 •••• •••• 7412" : phone}
@@ -271,6 +272,7 @@ export function PaymentFlow({ summary, bookingId }: { summary: PaymentSummary; b
             <LockIcon className="h-4 w-4" />
             Payer maintenant · {fcfa(summary.totalFcfa)}
           </button>
+          {DEMO && (
           <button
             type="button"
             onClick={() => pay(true)}
@@ -278,6 +280,7 @@ export function PaymentFlow({ summary, bookingId }: { summary: PaymentSummary; b
           >
             Simuler un échec opérateur
           </button>
+          )}
         </div>
 
         {stage === "error" && (

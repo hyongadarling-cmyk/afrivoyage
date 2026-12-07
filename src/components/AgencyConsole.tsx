@@ -1,5 +1,6 @@
 "use client";
 
+import { DEMO } from "@/lib/demo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -1072,7 +1073,7 @@ export function AgencyConsole({
                     >
                       {billingBusy === plan.key ? "Prélèvement…" : current ? "Repayer ce plan" : `Passer au plan ${plan.name}`}
                     </button>
-                    <button
+                    {DEMO && (<button
                       type="button"
                       disabled={busy || billingBusy === `${plan.key}-fail`}
                       onClick={async () => {
@@ -1083,7 +1084,7 @@ export function AgencyConsole({
                       className="rounded-full border border-ink/12 px-4 py-2 text-[11px] font-bold text-ink-soft transition hover:border-danger hover:text-danger disabled:opacity-60"
                     >
                       Simuler un échec de prélèvement
-                    </button>
+                    </button>)}
                   </div>
                 </div>
               );

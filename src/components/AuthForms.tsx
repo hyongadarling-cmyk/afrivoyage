@@ -1,5 +1,6 @@
 "use client";
 
+import { DEMO } from "@/lib/demo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -178,6 +179,7 @@ export function AuthForms({ mode = "login", next = "/mes-voyages" }: { mode?: st
         </div>
 
         <div className="mt-6">
+          {DEMO && (<>
           <div className="grid gap-2 sm:grid-cols-3">
             {PROVIDERS.map((item) => (
               <button
@@ -241,11 +243,13 @@ export function AuthForms({ mode = "login", next = "/mes-voyages" }: { mode?: st
             )}
           </div>
 
-          <div className="my-6 flex items-center gap-3">
+          </>)}
+
+          {DEMO && (<div className="my-6 flex items-center gap-3">
             <span className="h-px flex-1 bg-ink/12" />
             <span className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-ink-soft">ou avec e-mail</span>
             <span className="h-px flex-1 bg-ink/12" />
-          </div>
+          </div>)}
         </div>
 
         {notice && (
@@ -313,6 +317,7 @@ export function AuthForms({ mode = "login", next = "/mes-voyages" }: { mode?: st
           </button>
         </form>
 
+        {DEMO && (
         <div className="mt-6 rounded-2xl border border-dashed border-ink/20 bg-sand/50 p-4">
           <p className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-ink-soft">
             <LockIcon className="h-3.5 w-3.5 text-forest" /> Comptes de démonstration
@@ -337,6 +342,7 @@ export function AuthForms({ mode = "login", next = "/mes-voyages" }: { mode?: st
             Cliquez pour pré-remplir, puis validez. Mots de passe : demo1234 / agence1234.
           </p>
         </div>
+        )}
       </div>
 
       {provider && (
@@ -452,7 +458,7 @@ export function AuthForms({ mode = "login", next = "/mes-voyages" }: { mode?: st
             conduite.
           </p>
           <Link href="/agence" className="mt-3 inline-flex items-center gap-1.5 text-sm font-extrabold text-forest hover:text-orange">
-            Voir la console démo <ChevronIcon className="h-4 w-4" />
+            Espace agence <ChevronIcon className="h-4 w-4" />
           </Link>
         </div>
       </aside>

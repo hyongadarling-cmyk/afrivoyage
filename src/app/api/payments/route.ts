@@ -5,6 +5,7 @@ import { bookings, payments } from "@/db/schema";
 import { BookingError, failBookingPayment, payBooking, sendTip } from "@/lib/booking";
 import { cinetpayEnabled, initCinetpay } from "@/lib/cinetpay";
 import { refCode } from "@/lib/utils";
+import { DEMO } from "@/lib/demo";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,11 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   const kind = String(body.kind ?? "pay");
   const bookingId = Number(body.bookingId);
+
+  /* Jamais de paiement simulé en production : sans CinetPay, aucune réservation n'est confirmée */
+  if (!cinetpayEnabled() && !DEMO) {
+    return Response.json({ error: "Le paiement en ligne n'est pas encore activé. Votre réservation n'est pas débitée ; réessayez bientôt." }, { status: 503 });
+  }
 
   try {
     if (kind === "tip") {
