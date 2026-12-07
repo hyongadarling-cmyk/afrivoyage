@@ -104,7 +104,7 @@ export default async function AgencesPage({ searchParams }: { searchParams: Para
             const branches = coverage.get(agency.id) ?? [];
             const cities = Array.from(new Set(branches.map((b) => b.city)));
             return (
-              <article key={agency.id} id={agency.slug} className="scroll-mt-24 rounded-3xl border border-ink/10 bg-paper p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
+              <article key={agency.id} id={agency.slug} className="card-lift scroll-mt-24 rounded-3xl border border-ink/10 bg-paper p-5">
                 <div className="flex items-center gap-3">
                   <span
                     className="flex h-12 w-12 items-center justify-center rounded-xl font-display text-sm font-extrabold text-white"

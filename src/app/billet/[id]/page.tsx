@@ -48,7 +48,7 @@ export default async function TicketPage({ params }: { params: Promise<{ code: s
         </Link>
       </div>
 
-      <div className="relative overflow-hidden rounded-[32px] border border-ink/12 bg-paper shadow-[0_50px_100px_-60px_rgba(20,32,26,.85)]">
+      <div className="card-lift relative overflow-hidden rounded-[32px] border border-ink/12 bg-paper shadow-[0_50px_100px_-60px_rgba(20,32,26,.85)]">
         <div className="h-2 w-full" style={{ backgroundColor: agency.color }} />
 
         {cancelled && (

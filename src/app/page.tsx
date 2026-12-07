@@ -137,7 +137,7 @@ export default async function HomePage() {
             {popular.map((c) => {
               const price = priceByCity.get(c.name);
               return (
-                <Link key={c.id} href={`/recherche?to=${encodeURIComponent(c.name)}`} className="group relative h-44 w-36 shrink-0 overflow-hidden rounded-2xl bg-forest sm:h-56 sm:w-52">
+                <Link key={c.id} href={`/recherche?to=${encodeURIComponent(c.name)}`} className="card-lift group relative h-44 w-36 shrink-0 overflow-hidden rounded-2xl bg-forest sm:h-56 sm:w-52">
                   <img src={cityImage(c.name)} alt="" loading="lazy" className="h-full w-full object-cover transition group-hover:scale-105" />
                   <span className="absolute inset-0 bg-gradient-to-t from-ink/85 via-transparent to-transparent" />
                   <span className="absolute inset-x-3 bottom-3 text-white">
@@ -159,7 +159,7 @@ export default async function HomePage() {
               ["/images/etape-2.webp", "object-[50%_45%]", "2. Recevez votre billet QR", "Il reste dans l'application et s'ouvre sans chercher, même avec peu de réseau."],
               ["/images/etape-3.webp", "object-[78%_50%]", "3. Scannez et montez", "À la gare, le contrôleur scanne votre QR : plus de papier, plus de place vendue deux fois."],
             ].map(([src, pos, title, text]) => (
-              <article key={title} className="w-[78%] shrink-0 snap-center overflow-hidden rounded-3xl border border-ink/10 bg-white shadow-sm sm:w-[46%] lg:w-auto">
+              <article key={title} className="card-lift w-[78%] shrink-0 snap-center overflow-hidden rounded-3xl border border-ink/10 bg-white shadow-sm sm:w-[46%] lg:w-auto">
                 <img src={src} alt={title} loading="lazy" className={`aspect-[3/4] w-full object-cover ${pos}`} />
                 <div className="p-4"><p className="font-display text-base font-extrabold text-ink">{title}</p><p className="mt-1 text-sm leading-relaxed text-ink-soft">{text}</p></div>
               </article>
