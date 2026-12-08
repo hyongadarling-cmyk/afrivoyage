@@ -1,0 +1,145 @@
+import { eq, sql } from "drizzle-orm";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { db } from "@/db";
+import { agencies, branches, vehicles } from "@/db/schema";
+import { getAgencyProfile } from "@/lib/agencyProfile";
+import { currentUser } from "@/lib/auth";
+
+export const dynamic = "force-dynamic";
+
+const fcfa = (n: number) => `${n.toLocaleString("fr-FR")} FCFA`;
+const tel = (v: string) => v.replace(/[^\d+]/g, "");
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const [a] = await db.select({ name: agencies.name, tagline: agencies.tagline }).from(agencies).where(eq(agencies.slug, slug)).limit(1);
+  return { title: a ? `${a.name} — fiche agence` : "Agence", description: a?.tagline ?? undefined };
+}
+
+export default async function AgencyFichePage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const [a] = await db.select().from(agencies).where(eq(agencies.slug, slug)).limit(1);
+  if (!a) notFound();
+  const [p, guichets, fleet, routes, user] = await Promise.all([
+    getAgencyProfile(a.id),
+    db.select().from(branches).where(eq(branches.agencyId, a.id)).orderBy(branches.city, branches.zone),
+    db.select().from(vehicles).where(eq(vehicles.agencyId, a.id)),
+    db.execute(sql`select co.name as o, cd.name as d, min(t.price_fcfa) as price, count(*)::int as n from trips t join cities co on co.id = t.origin_city_id join cities cd on cd.id = t.dest_city_id where t.agency_id = ${a.id} and t.depart_at > now() and t.status <> 'cancelled' group by co.name, cd.name order by n desc limit 6`),
+    currentUser(),
+  ]);
+  const routeRows = routes.rows as Array<{ o: string; d: string; price: number; n: number }>;
+  const cities = Array.from(new Set(guichets.map((g) => g.city)));
+  const rated = a.reviewCount > 0;
+  const strengths = [
+    a.certified ? "Agence certifiée AfriVoyage" : null,
+    "Billet QR et réservation en ligne",
+    "Paiement par Mobile Money",
+    fleet.length ? `${fleet.length} véhicule${fleet.length > 1 ? "s" : ""} enregistré${fleet.length > 1 ? "s" : ""}` : null,
+    cities.length ? `Guichets à ${cities.slice(0, 4).join(", ")}` : null,
+    rated && a.safety >= 85 ? `Sécurité notée ${a.safety}/100` : null,
+  ].filter((x): x is string => Boolean(x));
+  const figures: Array<[string, string]> = [
+    rated ? [`${a.rating.toFixed(1)} / 5`, `${a.reviewCount} avis voyageurs`] : null,
+    fleet.length ? [String(fleet.length), "véhicules"] : null,
+    guichets.length ? [String(guichets.length), `guichet${guichets.length > 1 ? "s" : ""} · ${cities.length} ville${cities.length > 1 ? "s" : ""}`] : null,
+    p?.foundedYear ? [String(new Date().getFullYear() - p.foundedYear), `an${new Date().getFullYear() - p.foundedYear > 1 ? "s" : ""} d'expérience`] : null,
+  ].filter((x): x is [string, string] => Boolean(x));
+  const isOwner = user?.role === "agency" && user.agencyId === a.id;
+
+  return (
+    <main className="pb-24">
+      <section className="relative bg-forest text-white">
+        {a.coverUrl && <img src={a.coverUrl} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" />}
+        <div className="relative mx-auto flex max-w-4xl items-center gap-4 px-4 py-8">
+          <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-2xl bg-white shadow-lg">
+            {p?.logoUrl ? <img src={p.logoUrl} alt={`Logo ${a.name}`} className="h-full w-full object-contain" /> : <span className="font-display text-2xl font-extrabold" style={{ color: a.color }}>{a.initials}</span>}
+          </div>
+          <div className="min-w-0">
+            <h1 className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">{a.name}</h1>
+            {a.tagline && <p className="mt-1 text-sm text-white/80">{a.tagline}</p>}
+            <p className="mt-2 flex flex-wrap gap-2 text-[11px] font-extrabold">
+              {a.certified && <span className="rounded-full bg-gold px-2.5 py-1 text-ink">✓ Certifiée</span>}
+              {a.city && <span className="rounded-full bg-white/15 px-2.5 py-1">📍 {a.city}</span>}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-4xl space-y-5 px-4 py-6">
+        {isOwner && <Link href="/agence/profil" className="block rounded-xl bg-orange/15 p-3 text-center text-sm font-extrabold text-ink">Modifier ma fiche</Link>}
+
+        {a.description && (
+          <section className="rounded-2xl border border-ink/10 bg-white p-5">
+            <h2 className="font-display text-lg font-extrabold text-ink">Présentation</h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink-soft">{a.description}</p>
+            {p?.services?.length ? <div className="mt-3 flex flex-wrap gap-2">{p.services.map((s) => <span key={s} className="rounded-full bg-sand px-3 py-1 text-xs font-bold text-ink">{s}</span>)}</div> : null}
+          </section>
+        )}
+
+        <section className="rounded-2xl border border-ink/10 bg-white p-5">
+          <h2 className="font-display text-lg font-extrabold text-ink">Points forts</h2>
+          <ul className="mt-3 space-y-2 text-sm">{strengths.map((s) => <li key={s} className="flex gap-2"><span className="text-forest">✔</span>{s}</li>)}</ul>
+        </section>
+
+        {routeRows.length > 0 && (
+          <section>
+            <h2 className="font-display text-lg font-extrabold text-ink">Trajets phares</h2>
+            <div className="mt-3 grid gap-3 sm:grid-cols-3">
+              {routeRows.map((r) => (
+                <Link key={`${r.o}-${r.d}`} href={`/recherche?from=${encodeURIComponent(r.o)}&to=${encodeURIComponent(r.d)}&agence=${a.slug}`} className="card-lift rounded-2xl bg-forest p-4 text-white">
+                  <p className="font-display text-base font-extrabold">{r.o} → {r.d}</p>
+                  <p className="mt-1 text-lg font-extrabold text-gold">dès {fcfa(Number(r.price))}</p>
+                  <p className="text-[11px] text-white/70">{r.n} départ{r.n > 1 ? "s" : ""} à venir</p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {figures.length > 0 && (
+          <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {figures.map(([v, l]) => <div key={l} className="rounded-2xl border border-ink/10 bg-white p-4 text-center"><p className="font-display text-xl font-extrabold text-forest">{v}</p><p className="text-[11px] font-bold text-ink-soft">{l}</p></div>)}
+          </section>
+        )}
+
+        {fleet.length > 0 && (
+          <section className="rounded-2xl border border-ink/10 bg-white p-5">
+            <h2 className="font-display text-lg font-extrabold text-ink">Flotte</h2>
+            <ul className="mt-3 divide-y divide-ink/10 text-sm">
+              {fleet.map((v) => <li key={v.id} className="flex justify-between gap-3 py-2"><span className="font-bold">{v.label}</span><span className="text-ink-soft">{v.category} · {v.capacity} places</span></li>)}
+            </ul>
+          </section>
+        )}
+
+        {guichets.length > 0 && (
+          <section className="rounded-2xl border border-ink/10 bg-white p-5">
+            <h2 className="font-display text-lg font-extrabold text-ink">Où prendre mon billet</h2>
+            <div className="mt-3 space-y-2">
+              {guichets.map((g) => (
+                <div key={g.id} className="rounded-xl bg-sand/60 p-3 text-xs">
+                  <p className="font-extrabold text-ink">📍 {g.city} · {g.zone}</p>
+                  <p className="mt-0.5 text-ink-soft">{[g.address, g.hours, g.phone].filter(Boolean).join(" · ")}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section className="rounded-2xl border border-ink/10 bg-white p-5">
+          <h2 className="font-display text-lg font-extrabold text-ink">Contact</h2>
+          <ul className="mt-3 space-y-2 text-sm">
+            {p?.phone && <li>📞 <a className="font-bold text-forest underline" href={`tel:${tel(p.phone)}`}>{p.phone}</a></li>}
+            {p?.whatsapp && <li>💬 <a className="font-bold text-forest underline" href={`https://wa.me/${tel(p.whatsapp).replace("+", "")}`}>WhatsApp {p.whatsapp}</a></li>}
+            {p?.email && <li>✉️ <a className="font-bold text-forest underline" href={`mailto:${p.email}`}>{p.email}</a></li>}
+            {p?.website && <li>🌐 {p.website}</li>}
+            {p?.address && <li>🏢 {p.address}</li>}
+            {!p && <li className="text-ink-soft">Cette agence n&apos;a pas encore complété ses coordonnées.</li>}
+          </ul>
+        </section>
+
+        <Link href={`/recherche?agence=${a.slug}${a.city ? `&from=${encodeURIComponent(a.city)}` : ""}`} className="block rounded-full bg-orange py-3.5 text-center text-sm font-extrabold text-white">Voir les départs de {a.name}</Link>
+      </div>
+    </main>
+  );
+}

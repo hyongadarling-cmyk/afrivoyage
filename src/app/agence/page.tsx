@@ -4,6 +4,8 @@ import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { events } from "@/db/schema";
 import { currentUser } from "@/lib/auth";
+import Link from "next/link";
+import { getAgencyProfile, profileGaps } from "@/lib/agencyProfile";
 import { agencyConsole, listCities } from "@/lib/data";
 import { AGENCY_PLANS, agencySubscriptions } from "@/lib/partners";
 
@@ -19,6 +21,7 @@ export default async function AgencyPage({ searchParams }: { searchParams: Promi
   const { tab, section } = await searchParams;
   const user = await currentUser();
   const isAgency = user?.role === "agency" && Boolean(user.agencyId);
+  const gaps = isAgency && user?.agencyId ? profileGaps(await getAgencyProfile(user.agencyId), true) : [];
   if (!isAgency && user?.role !== "admin") {
     /* Les chiffres d'une agence ne sont visibles que par elle (ou par l'administrateur) */
     return (
@@ -63,6 +66,9 @@ export default async function AgencyPage({ searchParams }: { searchParams: Promi
         </p>
       </div>
 
+      {isAgency && gaps.length > 0 && (
+        <Link href="/agence/profil" className="mx-auto mb-4 block max-w-3xl rounded-2xl bg-orange/15 p-4 text-sm font-extrabold text-ink">Complétez votre fiche agence pour être visible des voyageurs : il manque {gaps.join(", ")}. →</Link>
+      )}
       <AgencyConsole
         key={`${tab ?? ""}-${section ?? ""}`}
         data={serialized}

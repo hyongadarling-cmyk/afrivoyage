@@ -66,6 +66,11 @@ export async function POST(request: Request) {
   if (hours !== undefined) patch.openingHours = hours || null;
   if (stop !== undefined) patch.stopServed = stop || null;
   if (address !== undefined) patch.address = address || null;
+  const phone = text("contactPhone", 40);
+  if (phone !== undefined) {
+    if (phone && !/^\+?[\d\s]{8,}$/.test(phone)) return Response.json({ error: "Téléphone invalide (ex. +237 6 99 00 11 22)." }, { status: 400 });
+    patch.contactPhone = phone || null;
+  }
 
   if (body.priceFromFcfa !== undefined) {
     const price = Math.round(Number(body.priceFromFcfa));
@@ -107,6 +112,10 @@ export async function POST(request: Request) {
     patch.offers = offers;
   }
   if (!Object.keys(patch).length) return Response.json({ error: "Rien à modifier." }, { status: 400 });
+  const merged = { ...partner, ...patch };
+  const missing = [!merged.logoUrl && "logo", !merged.coverUrl && "bannière", !merged.address && "adresse", !merged.contactPhone && "téléphone", !merged.openingHours && "horaires"].filter(Boolean);
+  if (missing.length) return Response.json({ error: `Fiche incomplète : renseignez ${missing.join(", ")}.` }, { status: 400 });
+
   await db.update(partners).set(patch).where(eq(partners.id, partner.id));
   return Response.json({ ok: true, message: "Modifications enregistrées." });
 }

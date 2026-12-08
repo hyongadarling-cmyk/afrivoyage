@@ -146,6 +146,7 @@ export default async function AgencesPage({ searchParams }: { searchParams: Para
                         <p className="mt-0.5 text-ink-soft">{[b.address, b.hours, b.phone].filter(Boolean).join(" · ")}</p>
                       </div>
                     ))}
+                    <Link href={`/agences/${agency.slug}`} className="mr-2 inline-flex rounded-full border border-forest px-4 py-2 text-xs font-extrabold text-forest">Voir la fiche</Link>
                     <Link href={`/recherche?from=${encodeURIComponent(ville)}&to=${encodeURIComponent(ville === "Douala" ? "Yaoundé" : "Douala")}&agence=${agency.slug}`} className="inline-flex rounded-full bg-orange px-4 py-2 text-xs font-extrabold text-white">Prendre un billet avec {agency.name}</Link>
                   </div>
                 ) : cities.length ? (
@@ -162,7 +163,7 @@ export default async function AgencesPage({ searchParams }: { searchParams: Para
                     ))}
                   </div>
                 ) : null}
-                <div className="mt-4"><ContactButton kind="agency" refId={agency.slug} label="Contacter l'agence" /></div>
+                <div className="mt-4 flex flex-wrap items-center gap-3"><Link href={`/agences/${agency.slug}`} className="text-xs font-extrabold text-forest underline">Voir la fiche</Link><ContactButton kind="agency" refId={agency.slug} label="Contacter l'agence" /></div>
               </article>
             );
           })}

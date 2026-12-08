@@ -71,6 +71,22 @@ export const agencies = pgTable("agencies", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+export const agencyProfiles = pgTable("agency_profiles", {
+  agencyId: integer("agency_id").primaryKey(),
+  logoUrl: text("logo_url"),
+  phone: varchar("phone", { length: 40 }),
+  whatsapp: varchar("whatsapp", { length: 40 }),
+  email: varchar("email", { length: 160 }),
+  address: varchar("address", { length: 220 }),
+  website: varchar("website", { length: 160 }),
+  foundedYear: integer("founded_year"),
+  services: jsonb("services")
+    .$type<string[]>()
+    .notNull()
+    .$defaultFn(() => []),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
 export const vehicles = pgTable("vehicles", {
   id: serial("id").primaryKey(),
   agencyId: integer("agency_id").notNull(),

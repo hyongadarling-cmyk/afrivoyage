@@ -56,7 +56,7 @@ export default async function PartnerSpace() {
         <p className="mt-1 text-sm text-ink-soft">Statut : <b>{status}</b> · <Link href={`/partenaires/${partner.slug}`} className="font-bold text-forest underline">Voir ma page</Link></p>
       </div>
       <PartnerDashboard s={stats} rating={partner.rating} reviewCount={partner.reviewCount} kind={partner.kind} />
-      <PartnerEditor initial={{ kind: partner.kind, description: partner.description, openingHours: partner.openingHours, stopServed: partner.stopServed, address: partner.address, priceFromFcfa: partner.priceFromFcfa, capacity: partner.capacity, coverUrl: partner.coverUrl, logoUrl: partner.logoUrl, gallery: partner.gallery ?? [], offers: partner.offers ?? [] }} />
+      <PartnerEditor initial={{ kind: partner.kind, description: partner.description, openingHours: partner.openingHours, stopServed: partner.stopServed, address: partner.address, contactPhone: partner.contactPhone, priceFromFcfa: partner.priceFromFcfa, capacity: partner.capacity, coverUrl: partner.coverUrl, logoUrl: partner.logoUrl, gallery: partner.gallery ?? [], offers: partner.offers ?? [] }} />
       <AvailabilityManager rows={blocked} />
       <OfferManager rows={myOffers} published={partner.status === "actif"} />
       <section>

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 type Offer = { name: string; priceFcfa: number; note?: string };
-export type EditablePartner = { kind: string; description: string | null; openingHours: string | null; stopServed: string | null; address: string | null; priceFromFcfa: number; capacity: number; coverUrl: string | null; logoUrl: string | null; gallery: string[]; offers: Offer[] };
+export type EditablePartner = { kind: string; description: string | null; openingHours: string | null; stopServed: string | null; address: string | null; contactPhone: string | null; priceFromFcfa: number; capacity: number; coverUrl: string | null; logoUrl: string | null; gallery: string[]; offers: Offer[] };
 
 const input = "h-11 w-full rounded-xl border border-ink/15 bg-white px-3 text-sm";
 
@@ -55,7 +55,7 @@ export function PartnerEditor({ initial }: { initial: EditablePartner }) {
   return (
     <div className="space-y-4">
       <div className="rounded-2xl border border-ink/12 bg-paper p-4">
-        <p className="font-extrabold text-ink">Bannière et logo</p>
+        <p className="font-extrabold text-ink">Bannière * et logo * <span className="text-[11px] font-normal text-ink-soft">(obligatoires)</span></p>
         <div className="mt-3 h-32 overflow-hidden rounded-xl bg-forest/20">{f.coverUrl && <img src={f.coverUrl} alt="" className="h-full w-full object-cover" />}</div>
         <input type="file" accept="image/*" onChange={(e) => pick("coverUrl", e.target.files?.[0])} className="mt-2 block w-full text-xs" />
         <div className="mt-3 flex items-center gap-3">
@@ -87,8 +87,9 @@ export function PartnerEditor({ initial }: { initial: EditablePartner }) {
       <div className="space-y-2 rounded-2xl border border-ink/12 bg-paper p-4">
         <p className="font-extrabold text-ink">Informations</p>
         <textarea value={f.description ?? ""} onChange={(e) => setF({ ...f, description: e.target.value })} placeholder="Présentation" className={`${input} h-24 py-2`} />
-        <input value={f.address ?? ""} onChange={(e) => setF({ ...f, address: e.target.value })} placeholder="Adresse" className={input} />
-        <input value={f.openingHours ?? ""} onChange={(e) => setF({ ...f, openingHours: e.target.value })} placeholder="Horaires (ex. 7h–22h)" className={input} />
+        <input value={f.address ?? ""} onChange={(e) => setF({ ...f, address: e.target.value })} placeholder="Adresse *" className={input} />
+        <input value={f.contactPhone ?? ""} onChange={(e) => setF({ ...f, contactPhone: e.target.value })} placeholder="Téléphone *  (+237 6 99 00 11 22)" className={input} />
+        <input value={f.openingHours ?? ""} onChange={(e) => setF({ ...f, openingHours: e.target.value })} placeholder="Horaires * (ex. 7h–22h)" className={input} />
         {!hotel && <input value={f.stopServed ?? ""} onChange={(e) => setF({ ...f, stopServed: e.target.value })} placeholder="Arrêt du bus desservi (ex. Éséka, gare routière)" className={input} />}
         <div className="grid grid-cols-2 gap-2">
           <label className="text-xs font-bold">{hotel ? "Prix de la nuit dès" : "Panier moyen"} (FCFA)<input type="number" value={f.priceFromFcfa} onChange={(e) => setF({ ...f, priceFromFcfa: Number(e.target.value) })} className={input} /></label>
