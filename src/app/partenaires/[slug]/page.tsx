@@ -1,3 +1,4 @@
+import { PARTNERS } from "@/lib/features";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -23,6 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function PartnerPage({ params }: { params: Promise<{ slug: string }> }) {
+  if (!PARTNERS) notFound();
   const partner = await getPartnerBySlug((await params).slug);
   if (!partner) notFound();
   const user = await currentUser();

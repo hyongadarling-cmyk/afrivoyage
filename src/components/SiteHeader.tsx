@@ -1,3 +1,4 @@
+import { PARTNERS } from "@/lib/features";
 import Link from "next/link";
 import { currentUser } from "@/lib/auth";
 import { MobileNav, UserMenu } from "@/components/UserMenu";
@@ -43,8 +44,8 @@ export async function SiteHeader() {
         <nav className="ml-auto hidden items-center gap-5 text-[13px] xl:flex">
           <ActiveLink href="/recherche">Trajets</ActiveLink>
           <ActiveLink href="/agences">Agences</ActiveLink>
-          <ActiveLink href="/hotels">Hôtels</ActiveLink>
-          <ActiveLink href="/restaurants">Restaurants</ActiveLink>
+          {PARTNERS && <ActiveLink href="/hotels">Hôtels</ActiveLink>}
+          {PARTNERS && <ActiveLink href="/restaurants">Restaurants</ActiveLink>}
           <ActiveLink href="/evenements">Événements</ActiveLink>
           <ActiveLink href="/securite">Sécurité</ActiveLink>
           <ActiveLink href="/assistant">AfriVoyage IA</ActiveLink>

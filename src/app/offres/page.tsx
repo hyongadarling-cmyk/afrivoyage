@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import { PARTNERS } from "@/lib/features";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { listCities } from "@/lib/data";
@@ -8,6 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Activités, circuits, logements et transports — AfriVoyage", description: "Excursions, voyages organisés, appartements meublés et transports proposés par des partenaires vérifiés." };
 
 export default async function OffersPage({ searchParams }: { searchParams: Promise<{ type?: string; city?: string; q?: string; partner?: string }> }) {
+  if (!PARTNERS) notFound();
   const sp = await searchParams;
   const type = isOfferType(sp.type) ? sp.type : undefined;
   const [rows, cities] = await Promise.all([listOffers({ type, city: sp.city, q: sp.q?.slice(0, 60), partnerSlug: sp.partner }), listCities()]);

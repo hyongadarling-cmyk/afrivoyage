@@ -1,3 +1,4 @@
+import { PARTNERS } from "@/lib/features";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { desc, eq, inArray } from "drizzle-orm";
@@ -28,7 +29,7 @@ export default async function FavoritesPage() {
       {!rows.length ? (
         <div className="mt-6 rounded-2xl border border-ink/10 bg-white p-6 text-center text-sm text-ink-soft">
           Aucun favori pour le moment. Touchez le cœur sur la fiche d&apos;un hôtel ou d&apos;un restaurant pour le retrouver ici.
-          <div className="mt-4 flex justify-center gap-2"><Link href="/hotels" className="rounded-full bg-forest px-4 py-2 text-xs font-extrabold text-white">Voir les hôtels</Link><Link href="/restaurants" className="rounded-full border border-ink/15 px-4 py-2 text-xs font-extrabold">Voir les restaurants</Link></div>
+          <div className="mt-4 flex justify-center gap-2">{PARTNERS ? <><Link href="/hotels" className="rounded-full bg-forest px-4 py-2 text-xs font-extrabold text-white">Voir les hôtels</Link><Link href="/restaurants" className="rounded-full border border-ink/15 px-4 py-2 text-xs font-extrabold">Voir les restaurants</Link></> : <Link href="/agences" className="rounded-full bg-forest px-4 py-2 text-xs font-extrabold text-white">Voir les agences</Link>}</div>
         </div>
       ) : (
         <ul className="mt-4 grid gap-3">

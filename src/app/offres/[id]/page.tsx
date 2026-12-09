@@ -1,3 +1,4 @@
+import { PARTNERS } from "@/lib/features";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -15,6 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 export default async function OfferPage({ params }: { params: Promise<{ id: string }> }) {
+  if (!PARTNERS) notFound();
   const offer = await getOffer(Number((await params).id));
   if (!offer) notFound();
   const user = await currentUser();

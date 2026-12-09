@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import { PARTNERS } from "@/lib/features";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PartnerMarket } from "@/components/PartnerMarket";
@@ -17,6 +19,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HotelsPage() {
+  if (!PARTNERS) notFound();
   const [hotels, cities, volumes, user] = await Promise.all([
     listPartners("hotel"),
     partnerCities(),

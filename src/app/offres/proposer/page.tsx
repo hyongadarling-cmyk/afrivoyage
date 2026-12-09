@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import { PARTNERS } from "@/lib/features";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { OrganizerForm } from "@/components/OrganizerForm";
@@ -8,6 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Proposer mes offres — AfriVoyage" };
 
 export default async function ProposePage() {
+  if (!PARTNERS) notFound();
   const user = await currentUser();
   const partner = user ? await partnerOfOwner(user.id) : null;
   return (

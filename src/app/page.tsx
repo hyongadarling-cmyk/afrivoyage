@@ -1,3 +1,4 @@
+import { PARTNERS } from "@/lib/features";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -17,10 +18,9 @@ import { sql } from "drizzle-orm";
 export const dynamic = "force-dynamic";
 
 const TILES: Array<{ emoji: string; title: string; sub: string; href?: string; tone: string }> = [
-  { emoji: "🛏️", title: "Hébergements", sub: "Hôtels & +", href: "/hotels", tone: "bg-sky/10" },
+  ...(PARTNERS ? [{ emoji: "🛏️", title: "Hébergements", sub: "Hôtels & +", href: "/hotels", tone: "bg-sky/10" }] : [{ emoji: "🏢", title: "Agences", sub: "Comparer et choisir", href: "/agences", tone: "bg-sky/10" }]),
   { emoji: "🚌", title: "Transports", sub: "Bus interurbains", href: "/recherche", tone: "bg-forest/10" },
-  { emoji: "🏝️", title: "Activités", sub: "Excursions", href: "/offres?type=activite", tone: "bg-orange/15" },
-  { emoji: "✈️", title: "Voyages organisés", sub: "Circuits", href: "/offres?type=circuit", tone: "bg-clay/70" },
+  ...(PARTNERS ? [{ emoji: "🏝️", title: "Activités", sub: "Excursions", href: "/offres?type=activite", tone: "bg-orange/15" }, { emoji: "✈️", title: "Voyages organisés", sub: "Circuits", href: "/offres?type=circuit", tone: "bg-clay/70" }] : [{ emoji: "🎫", title: "Mes billets", sub: "Billet QR", href: "/mes-voyages", tone: "bg-orange/15" }, { emoji: "🛡️", title: "Sécurité", sub: "Agences vérifiées", href: "/securite", tone: "bg-clay/70" }]),
 ];
 
 const TRUST = [
@@ -171,12 +171,17 @@ export default async function HomePage() {
         <section className="mt-8">
           <h2 className="font-display text-xl font-extrabold text-ink">Le voyage, de bout en bout</h2>
           <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {[
+            {(PARTNERS ? [
               ["/images/bus.webp", "Voyagez sereinement", "Bus interurbains", "/recherche"],
               ["/images/hotel.webp", "Dormez en confort", "Hôtels partenaires", "/hotels"],
               ["/images/restaurant.webp", "Mangez avec vue", "Restaurants aux arrêts", "/restaurants"],
               ["/images/cascade.webp", "Explorez", "Excursions et activités", "/offres?type=activite"],
-            ].map(([src, title, sub, href]) => (
+            ] : [
+              ["/images/bus.webp", "Voyagez sereinement", "Bus interurbains", "/recherche"],
+              ["/images/etape-1.webp", "Réservez chez vous", "Depuis votre téléphone", "/recherche"],
+              ["/images/etape-2.webp", "Votre billet QR", "Toujours dans votre poche", "/mes-voyages"],
+              ["/images/etape-3.webp", "Embarquez en un scan", "Contrôle rapide à bord", "/securite"],
+            ]).map(([src, title, sub, href]) => (
               <Link key={title} href={href} className="group relative aspect-[4/5] overflow-hidden rounded-3xl bg-forest">
                 <img src={src} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
                 <span className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent" />
@@ -198,7 +203,7 @@ export default async function HomePage() {
         </section>
 
         {/* À la une */}
-        {featured.length > 0 && (
+        {PARTNERS && featured.length > 0 && (
           <section className="mt-7">
             <div className="flex items-center justify-between">
               <h2 className="font-display text-xl font-extrabold text-ink">🏨 Hôtels à la une</h2>
@@ -239,9 +244,7 @@ export default async function HomePage() {
             <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
               {[
                 ["🚌", "Mon agence", "Vendre mes billets de bus", "/connexion?mode=agency"],
-                ["🏨", "Mon hôtel", "Recevoir des réservations", "/hotels#partenariat"],
-                ["🍽️", "Mon restaurant", "Commandes aux arrêts du bus", "/restaurants#partenariat"],
-                ["🧭", "Mes offres", "Activités, circuits, logements", "/offres/proposer"],
+                ...(PARTNERS ? [["🏨", "Mon hôtel", "Recevoir des réservations", "/hotels#partenariat"], ["🍽️", "Mon restaurant", "Commandes aux arrêts du bus", "/restaurants#partenariat"], ["🧭", "Mes offres", "Activités, circuits, logements", "/offres/proposer"]] : []),
               ].map(([emoji, title, sub, href]) => (
                 <Link key={title} href={href} className="rounded-2xl border border-ink/10 bg-white p-4 shadow-sm transition active:scale-95">
                   <span className="text-3xl" aria-hidden>{emoji}</span>

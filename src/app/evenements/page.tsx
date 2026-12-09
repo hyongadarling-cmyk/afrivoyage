@@ -1,3 +1,4 @@
+import { PARTNERS } from "@/lib/features";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PartnerMarket } from "@/components/PartnerMarket";
@@ -147,6 +148,7 @@ export default async function EventsPage() {
                   </li>
                 ))}
               </ul>
+              {PARTNERS && (
               <div className="mt-5 flex flex-wrap gap-3">
                 <Link href="/hotels#partenariat" className="rounded-full bg-forest px-5 py-2.5 font-display text-sm font-extrabold text-paper transition hover:bg-moss">
                   Partenariat hôtel
@@ -155,6 +157,7 @@ export default async function EventsPage() {
                   Partenariat restaurant
                 </Link>
               </div>
+              )}
             </div>
           </Reveal>
         </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { PARTNERS } from "@/lib/features";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -16,7 +17,7 @@ const BedIcon = () => <svg viewBox="0 0 24 24" className={ic} fill="none" stroke
 const HeartIcon = () => <svg viewBox="0 0 24 24" className={ic} fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12C19 16.5 12 21 12 21z" /></svg>;
 const MenuIcon = () => <svg viewBox="0 0 24 24" className={ic} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h10" /></svg>;
 
-const STAY: Item[] = [
+const STAY_ALL: Item[] = [
   { href: "/hotels", label: "Hôtels", hint: "Dormir à l'arrivée" },
   { href: "/restaurants", label: "Restaurants", hint: "Aux arrêts du bus" },
   { href: "/offres?type=hebergement", label: "Appartements & logements", hint: "Meublés, résidences" },
@@ -25,6 +26,7 @@ const STAY: Item[] = [
   { href: "/offres?type=transport", label: "Chauffeurs & locations", hint: "Transferts, voitures" },
   { href: "/evenements", label: "Événements", hint: "Concerts, fêtes, voyages" },
 ];
+const STAY: Item[] = PARTNERS ? STAY_ALL : STAY_ALL.filter((i) => i.href === "/evenements");
 
 function tabsFor(role: string | null): Tab[] {
   if (role === "agency") {
@@ -77,15 +79,13 @@ function menuSections(role: string | null, hasPartner: boolean, signedIn: boolea
       ],
     });
   }
-  if (hasPartner) sections.push({ title: "Mon établissement", items: [{ href: "/partenaire", label: "Modifier ma page, mes prix, mon menu", hint: "Bannière, chambres, commandes" }] });
+  if (hasPartner && PARTNERS) sections.push({ title: "Mon établissement", items: [{ href: "/partenaire", label: "Modifier ma page, mes prix, mon menu", hint: "Bannière, chambres, commandes" }] });
   if (role !== "agency" && !hasPartner) {
     sections.push({
       title: "Devenir partenaire",
       items: [
         { href: "/connexion?mode=agency", label: "Inscrire mon agence de voyage", hint: "Vendre vos billets de bus" },
-        { href: "/hotels#partenariat", label: "Inscrire mon hôtel" },
-        { href: "/restaurants#partenariat", label: "Inscrire mon restaurant" },
-        { href: "/offres/proposer", label: "Proposer mes activités, circuits, logements" },
+        ...(PARTNERS ? [{ href: "/hotels#partenariat", label: "Inscrire mon hôtel" }, { href: "/restaurants#partenariat", label: "Inscrire mon restaurant" }, { href: "/offres/proposer", label: "Proposer mes activités, circuits, logements" }] : []),
       ],
     });
   }
@@ -95,14 +95,14 @@ function menuSections(role: string | null, hasPartner: boolean, signedIn: boolea
       { href: "/recherche", label: "Chercher un trajet" },
       { href: "/mes-voyages", label: "Mes billets" },
       { href: "/fidelite", label: "Fidélité", hint: "Vos points Loyalty" },
-      { href: "/messages", label: "Messages", hint: "Hôtels, restaurants, agences" },
+      { href: "/messages", label: "Messages", hint: "Agences et voyageurs" },
       { href: "/notifications", label: "Alertes", hint: "Confirmations et rappels" },
       { href: "/agences", label: "Agences de voyage" },
       { href: "/securite", label: "Sécurité & SOS" },
       { href: "/assistant", label: "AfriVoyage IA" },
     ],
   });
-  sections.push({ title: "Séjour", items: STAY });
+  sections.push({ title: PARTNERS ? "Séjour" : "Événements", items: STAY });
   sections.push({
     title: "Compte et aide",
     items: [
@@ -137,7 +137,7 @@ export function BottomNav({ role, signedIn, hasPartner, unread = 0 }: { role: st
     return pathname === path && current.includes(query.split("&")[0]);
   };
   const stayActive = STAY.some((i) => pathname.startsWith(i.href));
-  const items = sheet === "stay" ? [{ title: "Séjour", items: STAY }] : sheet === "menu" ? menuSections(role, hasPartner, signedIn) : [];
+  const items = sheet === "stay" ? [{ title: PARTNERS ? "Séjour" : "Événements", items: STAY }] : sheet === "menu" ? menuSections(role, hasPartner, signedIn) : [];
 
   return (
     <>

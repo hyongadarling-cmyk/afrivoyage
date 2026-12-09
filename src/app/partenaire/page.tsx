@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import { PARTNERS } from "@/lib/features";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
@@ -17,6 +19,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Mon établissement — AfriVoyage", robots: { index: false } };
 
 export default async function PartnerSpace() {
+  if (!PARTNERS) notFound();
   const user = await currentUser();
   if (!user) {
     return (

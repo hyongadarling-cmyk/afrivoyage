@@ -1,8 +1,10 @@
+import { PARTNERS } from "@/lib/features";
 import Link from "next/link";
 import { enRouteFor } from "@/lib/enroute";
 import { fmtTime } from "@/lib/utils";
 
 export async function EnRouteCard({ userId }: { userId: number }) {
+  if (!PARTNERS) return null;
   const r = await enRouteFor(userId);
   if (!r) return null;
   const arriveInMin = Math.max(0, Math.round((r.arriveAt.getTime() - Date.now()) / 60000));

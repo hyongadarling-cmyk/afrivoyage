@@ -1,3 +1,4 @@
+import { PARTNERS } from "@/lib/features";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { currentUser } from "@/lib/auth";
@@ -41,7 +42,7 @@ export default async function MessagesPage() {
         {!rows.length && (
           <li className="rounded-2xl border border-ink/10 bg-white p-6 text-center text-sm text-ink-soft">
             Aucune discussion. Ouvrez la fiche d&apos;un hôtel, d&apos;un restaurant ou d&apos;une agence et touchez « Contacter ».
-            <div className="mt-4 flex justify-center gap-2"><Link href="/hotels" className="rounded-full bg-forest px-4 py-2 text-xs font-extrabold text-white">Hôtels</Link><Link href="/restaurants" className="rounded-full border border-ink/15 px-4 py-2 text-xs font-extrabold">Restaurants</Link><Link href="/agences" className="rounded-full border border-ink/15 px-4 py-2 text-xs font-extrabold">Agences</Link></div>
+            <div className="mt-4 flex justify-center gap-2">{PARTNERS && <><Link href="/hotels" className="rounded-full bg-forest px-4 py-2 text-xs font-extrabold text-white">Hôtels</Link><Link href="/restaurants" className="rounded-full border border-ink/15 px-4 py-2 text-xs font-extrabold">Restaurants</Link></>}<Link href="/agences" className="rounded-full bg-forest px-4 py-2 text-xs font-extrabold text-white">Agences</Link></div>
           </li>
         )}
       </ul>
