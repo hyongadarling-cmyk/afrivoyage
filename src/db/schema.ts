@@ -471,3 +471,19 @@ export const pushSubscriptions = pgTable("push_subscriptions", {
 });
 
 /* Jours où un établissement n'accepte pas de demande (complet, fermé, travaux…) */
+
+export const parcels = pgTable("parcels", {
+  id: serial("id").primaryKey(),
+  code: varchar("code", { length: 20 }).notNull().unique(),
+  agencyId: integer("agency_id").notNull(),
+  tripId: integer("trip_id"),
+  senderName: varchar("sender_name", { length: 120 }).notNull(),
+  senderPhone: varchar("sender_phone", { length: 40 }).notNull(),
+  receiverName: varchar("receiver_name", { length: 120 }).notNull(),
+  receiverPhone: varchar("receiver_phone", { length: 40 }).notNull(),
+  description: varchar("description", { length: 240 }).notNull(),
+  priceFcfa: integer("price_fcfa").notNull().default(0),
+  status: varchar("status", { length: 16 }).notNull().default("depose"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});

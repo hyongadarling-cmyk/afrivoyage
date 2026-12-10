@@ -472,6 +472,10 @@ export function SeatPicker({
             </span>
           </div>
 
+          <p className="mt-3 text-[11px] leading-relaxed text-sand/55">
+            Annulation : remboursement à 100 % jusqu&apos;à 24 h avant le départ, 70 % entre 24 h et 3 h, aucun remboursement ensuite.
+          </p>
+
           {error && (
             <p className="mt-4 flex items-start gap-2 rounded-xl border border-danger/40 bg-danger/15 p-3 text-xs font-semibold text-sand">
               <AlertIcon className="mt-0.5 h-4 w-4 shrink-0 text-danger" />

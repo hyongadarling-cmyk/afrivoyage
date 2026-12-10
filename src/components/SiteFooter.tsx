@@ -10,6 +10,7 @@ const COLUMNS = [
     links: [
       { href: "/recherche", label: "Rechercher un trajet" },
       { href: "/mes-voyages", label: "Mes billets & QR" },
+      { href: "/colis", label: "Suivre un colis" },
       { href: "/profil", label: "Profil & AfriRewards" },
       { href: "/assistant", label: "AfriVoyage IA" },
       { href: "/installer", label: "Installer / télécharger l'app" },
@@ -22,6 +23,8 @@ const COLUMNS = [
     title: "Agences",
     links: [
       { href: "/agence", label: "Console agence" },
+      { href: "/agence/manifeste", label: "Manifeste passagers" },
+      { href: "/agence/colis", label: "Colis par bus" },
       { href: "/agences#abonnements", label: "Abonnements & boost" },
       { href: "/connexion?mode=agency", label: "Inscrire mon agence" },
       { href: "/securite", label: "Alertes vitesse & fatigue" },
