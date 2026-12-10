@@ -1,0 +1,88 @@
+"use client";
+
+import "leaflet/dist/leaflet.css";
+import type { Map as LMap, CircleMarker } from "leaflet";
+import { useEffect, useRef, useState } from "react";
+
+export type MapMarker = { lat: number; lng: number; label: string; color?: string };
+type Live = { lat: number; lng: number; updatedAt: string };
+
+export function MapView({ markers, line, liveTripId, height = 260 }: { markers: MapMarker[]; line?: Array<[number, number]>; liveTripId?: number; height?: number }) {
+  const el = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<LMap | null>(null);
+  const LRef = useRef<typeof import("leaflet") | null>(null);
+  const liveRef = useRef<CircleMarker | null>(null);
+  const [ready, setReady] = useState(false);
+  const [live, setLive] = useState<Live | null>(null);
+  const [loaded, setLoaded] = useState(!liveTripId);
+  const key = JSON.stringify({ markers, line });
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const L = (await import("leaflet")).default as unknown as typeof import("leaflet");
+      if (cancelled || !el.current) return;
+      const map = L.map(el.current, { scrollWheelZoom: false, attributionControl: true });
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap" }).addTo(map);
+      const pts: Array<[number, number]> = [];
+      for (const m of markers) {
+        L.circleMarker([m.lat, m.lng], { radius: 8, color: "#fff", weight: 2, fillColor: m.color ?? "#0b6b3a", fillOpacity: 1 }).addTo(map).bindTooltip(m.label);
+        pts.push([m.lat, m.lng]);
+      }
+      if (line && line.length > 1) L.polyline(line, { color: "#0b4dbb", weight: 3, dashArray: "6 6" }).addTo(map);
+      const all = [...pts, ...(line ?? [])];
+      if (all.length > 1) map.fitBounds(all, { padding: [30, 30] });
+      else if (all.length === 1) map.setView(all[0], 13);
+      else map.setView([5.5, 12.2], 6);
+      mapRef.current = map;
+      LRef.current = L;
+      setReady(true);
+    })();
+    return () => {
+      cancelled = true;
+      mapRef.current?.remove();
+      mapRef.current = null;
+      liveRef.current = null;
+      setReady(false);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+
+  useEffect(() => {
+    if (!liveTripId) return;
+    let stop = false;
+    const tick = async () => {
+      try {
+        const r = await fetch(`/api/trips/${liveTripId}/position`, { cache: "no-store" });
+        const d = (await r.json()) as { live?: boolean } & Partial<Live>;
+        if (!stop) setLive(d.live && d.lat != null && d.lng != null && d.updatedAt ? { lat: d.lat, lng: d.lng, updatedAt: d.updatedAt } : null);
+      } catch { /* hors ligne : on garde la dernière position */ }
+      if (!stop) setLoaded(true);
+    };
+    tick();
+    const id = setInterval(tick, 12000);
+    return () => { stop = true; clearInterval(id); };
+  }, [liveTripId]);
+
+  useEffect(() => {
+    const map = mapRef.current, L = LRef.current;
+    if (!ready || !map || !L) return;
+    if (!live) { liveRef.current?.remove(); liveRef.current = null; return; }
+    if (!liveRef.current) {
+      liveRef.current = L.circleMarker([live.lat, live.lng], { radius: 11, color: "#fff", weight: 3, fillColor: "#f26a1b", fillOpacity: 1 }).addTo(map).bindTooltip("Le bus", { permanent: true, direction: "top" });
+      map.setView([live.lat, live.lng], Math.max(map.getZoom(), 9));
+    } else liveRef.current.setLatLng([live.lat, live.lng]);
+  }, [live, ready]);
+
+  const mins = live ? Math.max(0, Math.round((Date.now() - new Date(live.updatedAt).getTime()) / 60000)) : 0;
+  return (
+    <div>
+      <div ref={el} style={{ height }} className="z-0 w-full overflow-hidden rounded-2xl border border-ink/10 bg-sand/40" />
+      {liveTripId && loaded && (
+        <p className={`mt-2 text-xs font-bold ${live ? "text-forest" : "text-ink-soft"}`}>
+          {live ? `🟠 Bus localisé en direct (mis à jour il y a ${mins < 1 ? "moins d'1" : mins} min)` : "Position du bus non partagée pour l'instant."}
+        </p>
+      )}
+    </div>
+  );
+}

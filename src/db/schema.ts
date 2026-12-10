@@ -1,6 +1,7 @@
 import {
   date,
   boolean,
+  doublePrecision,
   integer,
   jsonb,
   pgTable,
@@ -485,5 +486,13 @@ export const parcels = pgTable("parcels", {
   priceFcfa: integer("price_fcfa").notNull().default(0),
   status: varchar("status", { length: 16 }).notNull().default("depose"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const tripPositions = pgTable("trip_positions", {
+  tripId: integer("trip_id").primaryKey(),
+  lat: doublePrecision("lat").notNull(),
+  lng: doublePrecision("lng").notNull(),
+  speedKmh: real("speed_kmh"),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

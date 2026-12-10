@@ -2,7 +2,9 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/db";
-import { agencies, branches, favorites, reviews, vehicles } from "@/db/schema";
+import { agencies, branches, favorites, neighborhoods, reviews, vehicles } from "@/db/schema";
+import { MapView } from "@/components/MapView";
+import { branchPos, directionsUrl } from "@/lib/geo";
 import { ContactButton } from "@/components/ContactButton";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { getAgencyProfile } from "@/lib/agencyProfile";
@@ -32,6 +34,8 @@ export default async function AgencyFichePage({ params }: { params: Promise<{ sl
     db.select().from(reviews).where(eq(reviews.agencyId, a.id)).orderBy(desc(reviews.createdAt)).limit(5),
   ]);
   const isFavorite = user ? (await db.select({ id: favorites.id }).from(favorites).where(and(eq(favorites.userId, user.id), eq(favorites.kind, "agency"), eq(favorites.ref, a.slug))).limit(1)).length > 0 : false;
+  const hoods = guichets.length ? await db.select().from(neighborhoods).catch(() => []) : [];
+  const mapPts = guichets.map((g) => ({ g, pos: branchPos(g, hoods) })).filter((x): x is { g: (typeof guichets)[number]; pos: { lat: number; lng: number } } => x.pos !== null);
   const routeRows = routes.rows as Array<{ o: string; d: string; price: number; n: number }>;
   const cities = Array.from(new Set(guichets.map((g) => g.city)));
   const rated = a.reviewCount > 0;
@@ -127,6 +131,16 @@ export default async function AgencyFichePage({ params }: { params: Promise<{ sl
                   <p className="mt-0.5 text-ink-soft">{[g.address, g.hours, g.phone].filter(Boolean).join(" · ")}</p>
                 </div>
               ))}
+            </div>
+          </section>
+        )}
+
+        {mapPts.length > 0 && (
+          <section className="rounded-2xl border border-ink/10 bg-white p-5">
+            <h2 className="font-display text-lg font-extrabold text-ink">Où nous trouver</h2>
+            <div className="mt-3"><MapView markers={mapPts.map((x) => ({ ...x.pos, label: `${x.g.name} · ${x.g.city}` }))} height={260} /></div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {mapPts.slice(0, 4).map((x) => <a key={x.g.id} href={directionsUrl(x.pos.lat, x.pos.lng)} target="_blank" rel="noopener noreferrer" className="rounded-full border border-forest px-3 py-1.5 text-xs font-extrabold text-forest">Itinéraire · {x.g.city}</a>)}
             </div>
           </section>
         )}

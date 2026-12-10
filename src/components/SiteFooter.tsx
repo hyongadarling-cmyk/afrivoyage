@@ -25,6 +25,7 @@ const COLUMNS = [
       { href: "/agence", label: "Console agence" },
       { href: "/agence/manifeste", label: "Manifeste passagers" },
       { href: "/agence/colis", label: "Colis par bus" },
+      { href: "/agence/suivi", label: "Suivi du bus en direct" },
       { href: "/agences#abonnements", label: "Abonnements & boost" },
       { href: "/connexion?mode=agency", label: "Inscrire mon agence" },
       { href: "/securite", label: "Alertes vitesse & fatigue" },

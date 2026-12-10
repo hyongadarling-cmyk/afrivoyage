@@ -19,7 +19,9 @@ import {
 } from "@/components/Icons";
 import { and, asc, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { branches } from "@/db/schema";
+import { branches, neighborhoods } from "@/db/schema";
+import { MapView, type MapMarker } from "@/components/MapView";
+import { branchPos, cityCoords, directionsUrl } from "@/lib/geo";
 import { agencyReviews, getTrip, getTripSeats } from "@/lib/data";
 import { currentUser } from "@/lib/auth";
 import { cn, durationLabel, fcfa, fmtDayLong, fmtTime, relativeDay, scoreColor } from "@/lib/utils";
@@ -42,10 +44,17 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
   if (!trip) notFound();
 
   const originBranches = await db
-    .select({ id: branches.id, name: branches.name, zone: branches.zone, kind: branches.kind, address: branches.address, hours: branches.hours, phone: branches.phone })
+    .select({ id: branches.id, name: branches.name, zone: branches.zone, city: branches.city, lat: branches.lat, lng: branches.lng, kind: branches.kind, address: branches.address, hours: branches.hours, phone: branches.phone })
     .from(branches)
     .where(and(eq(branches.agencyId, trip.agency.id), eq(branches.city, trip.origin)))
     .orderBy(desc(branches.isMain), asc(branches.zone));
+  const hoods = await db.select().from(neighborhoods).where(eq(neighborhoods.city, trip.origin)).catch(() => []);
+  const departPts = originBranches.map((b) => ({ b, pos: branchPos(b, hoods) })).filter((x): x is { b: (typeof originBranches)[number]; pos: { lat: number; lng: number } } => x.pos !== null);
+  const oc = cityCoords(trip.origin), dc = cityCoords(trip.destination);
+  const mapMarkers: MapMarker[] = [
+    ...(departPts.length ? departPts.map((x) => ({ ...x.pos, label: `Départ · ${x.b.name}` })) : oc ? [{ lat: oc[0], lng: oc[1], label: `Départ · ${trip.origin}` }] : []),
+    ...(dc ? [{ lat: dc[0], lng: dc[1], label: `Arrivée · ${trip.destination}`, color: "#f26a1b" }] : []),
+  ];
   const [seats, user, reviewRows] = await Promise.all([
     getTripSeats(trip.id),
     currentUser(),
@@ -247,6 +256,13 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
               <div className="mt-5">
                 <StopTimeline stops={trip.stops} />
               </div>
+              {mapMarkers.length > 0 && (
+                <div className="mt-6">
+                  <p className="mb-2 font-display text-sm font-extrabold">Carte du trajet</p>
+                  <MapView markers={mapMarkers} line={oc && dc ? [oc, dc] : undefined} liveTripId={trip.id} height={240} />
+                  {departPts[0] && <a href={directionsUrl(departPts[0].pos.lat, departPts[0].pos.lng)} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex rounded-full border border-forest px-4 py-2 text-xs font-extrabold text-forest">Itinéraire vers le point de départ</a>}
+                </div>
+              )}
               <div className="mt-6 rounded-2xl border border-dashed border-ink/20 bg-sand/50 p-4">
                 <p className="flex items-center gap-2 font-display text-sm font-extrabold">
                   <ClockIcon className="h-4 w-4 text-orange" /> Rappel automatique

@@ -69,6 +69,7 @@ export default async function AgencyPage({ searchParams }: { searchParams: Promi
       {isAgency && (
         <div className="mx-auto mb-4 flex max-w-3xl flex-wrap gap-2">
           <Link href="/agence/manifeste" className="rounded-full border border-forest px-4 py-2 text-xs font-extrabold text-forest">Manifeste passagers</Link>
+          <Link href="/agence/suivi" className="rounded-full border border-forest px-4 py-2 text-xs font-extrabold text-forest">Suivi du bus</Link>
           <Link href="/agence/colis" className="rounded-full border border-forest px-4 py-2 text-xs font-extrabold text-forest">Colis par bus</Link>
         </div>
       )}
