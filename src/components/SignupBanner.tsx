@@ -16,7 +16,7 @@ export function SignupBanner() {
   if (!shown) return null;
   return (
     <div className="sticky top-0 z-50 flex items-center gap-3 bg-orange px-4 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] text-ink shadow-md">
-      <p className="min-w-0 flex-1 text-xs font-bold leading-snug sm:text-sm">Inscrivez-vous gratuitement pour réserver, garder vos favoris et discuter avec les hôtels et agences.</p>
+      <p className="min-w-0 flex-1 text-xs font-bold leading-snug sm:text-sm">Inscrivez-vous gratuitement pour réserver, garder vos favoris et discuter avec les agences.</p>
       <Link href="/connexion?mode=signup" className="shrink-0 rounded-full bg-ink px-4 py-2 text-xs font-extrabold text-orange">S&apos;inscrire</Link>
       <button
         type="button"

@@ -190,9 +190,9 @@ const FAQ: Array<{ keys: RegExp; answer: string }> = [
       "**Zones du bus** — Le bus est découpé en trois zones (avant, milieu, arrière) avec le nombre exact de places libres en temps réel. Si une zone est complète, elle se ferme et propose une compensation (réduction ou embarquement prioritaire). Vous pouvez vous inscrire sur la liste d'attente d'une zone précise : SMS automatique dès qu'une place se libère.",
   },
   {
-    keys: /repas|manger|nutrition|arret|pipi|toilette/,
+    keys: /arret|pipi|toilette|manger|repas/,
     answer:
-      "**Arrêts & repas** — Chaque trajet affiche ses arrêts : heure estimée, durée, toilettes, restaurant, boutique, eau. Commandez votre repas avant le départ : le restaurant partenaire connaît le nombre de passagers et l'heure d'arrivée, votre plat est prêt. La plateforme prend une commission, le prix reste identique pour vous.",
+      "**Arrêts** — Chaque trajet affiche ses arrêts : heure estimée, durée, toilettes, boutique, eau. Prévoyez votre repas pour les arrêts prévus.",
   },
   {
     keys: /co-?voiturage|fusion|partage de recette|agence ensemble/,
@@ -415,7 +415,7 @@ export async function askAssistant(message: string, userId: number | null): Prom
   if (/merci|super|parfait|ok$|d'accord/.test(text)) {
     return {
       intent: "ack",
-      text: "Avec plaisir 🙌 Je reste là si vous voulez comparer un autre trajet, vérifier un score sécurité ou commander un repas pour un arrêt.",
+      text: "Avec plaisir 🙌 Je reste là si vous voulez comparer un autre trajet, vérifier un score sécurité ou consulter les arrêts d'un trajet.",
       suggestions: ["Chercher un autre trajet", "Mes réservations", "Comment fonctionne le SOS ?"],
     };
   }
@@ -424,10 +424,10 @@ export async function askAssistant(message: string, userId: number | null): Prom
   const sample = trending.slice(0, 3);
   return {
     intent: "fallback",
-    text: `Je peux vous aider sur : recherche de trajets, comparaison de prix et d'agences, choix de siège par zone, arrêts repas, sécurité, bagages, remboursement, AfriRewards et réservation.\n\nEssayez : « **Je dois être à Yaoundé avant 9h demain** ».\n\nEn ce moment les départs les plus consultés : ${sample
+    text: `Je peux vous aider sur : recherche de trajets, comparaison de prix et d'agences, choix de siège par zone, arrêts, sécurité, bagages, remboursement, AfriRewards et réservation.\n\nEssayez : « **Je dois être à Yaoundé avant 9h demain** ».\n\nEn ce moment les départs les plus consultés : ${sample
       .map((t) => `${t.origin} → ${t.destination} (${fmtTime(t.departAt)}, ${fcfa(t.priceFcfa)})`)
       .join(", ")}.`,
-    suggestions: ["Aller à Douala demain", "Trajet le plus sûr", "Repas à l'arrêt", "Annuler un billet"],
+    suggestions: ["Aller à Douala demain", "Trajet le plus sûr", "Arrêts du trajet", "Annuler un billet"],
     memory: memory.length ? memory : undefined,
   };
 }

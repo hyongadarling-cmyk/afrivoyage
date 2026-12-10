@@ -10,9 +10,6 @@ const COLUMNS = [
     links: [
       { href: "/recherche", label: "Rechercher un trajet" },
       { href: "/mes-voyages", label: "Mes billets & QR" },
-      { href: "/hotels", label: "Hôtels à destination" },
-      { href: "/restaurants", label: "Repas des arrêts" },
-      { href: "/evenements", label: "Événements & billetterie" },
       { href: "/profil", label: "Profil & AfriRewards" },
       { href: "/assistant", label: "AfriVoyage IA" },
       { href: "/installer", label: "Installer / télécharger l'app" },
@@ -22,14 +19,11 @@ const COLUMNS = [
     ],
   },
   {
-    title: "Agences & partenaires",
+    title: "Agences",
     links: [
       { href: "/agence", label: "Console agence" },
-      { href: "/partenaire", label: "Espace hôtel / restaurant" },
       { href: "/agences#abonnements", label: "Abonnements & boost" },
       { href: "/connexion?mode=agency", label: "Inscrire mon agence" },
-      { href: "/hotels#partenariat", label: "Devenir hôtel partenaire" },
-      { href: "/restaurants#partenariat", label: "Devenir restaurant partenaire" },
       { href: "/securite", label: "Alertes vitesse & fatigue" },
       { href: "/securite#fiche", label: "Fiche forces de l'ordre" },
     ],

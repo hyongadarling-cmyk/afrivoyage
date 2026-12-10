@@ -24,7 +24,7 @@ import {
   UsersIcon,
   WalletIcon,
 } from "@/components/Icons";
-import type { PlanOption } from "@/components/PartnerMarket";
+type PlanOption = { key: string; name: string; priceFcfa: number; period: string; commissionPct?: number; perks: string[]; highlight?: boolean };
 import { AgencySettings } from "@/components/AgencySettings";
 import { NetworkHub } from "@/components/NetworkHub";
 import { cn, durationLabel, fcfa, fmtDayShort, fmtTime, scoreColor, toInputDate } from "@/lib/utils";
@@ -144,16 +144,6 @@ export type ConsoleData = {
     lat: number | null;
     lng: number | null;
   }>;
-  events?: Array<{
-    id: number;
-    title: string;
-    city: string;
-    venue: string | null;
-    startsAt: string;
-    priceFcfa: number;
-    seatsTotal: number;
-    seatsSold: number;
-  }>;
 };
 
 const TABS = [
@@ -164,7 +154,6 @@ const TABS = [
   { key: "safety", label: "Sécurité chauffeurs", icon: ShieldIcon },
   { key: "trust", label: "Liste noire & avis", icon: LockIcon },
   { key: "billing", label: "Abonnement & boost", icon: WalletIcon },
-  { key: "events", label: "Événements", icon: BellIcon },
   { key: "tools", label: "Séries, guichet, dossier", icon: SparkIcon },
   { key: "branches", label: "Guichets & zones", icon: PinIcon },
   { key: "network", label: "Réseau & chat", icon: ChatIcon },
@@ -212,16 +201,6 @@ export function AgencyConsole({
       cancelled = true;
     };
   }, [branchForm.city, demo]);
-  const [eventForm, setEventForm] = useState({
-    title: "",
-    city: cities[0]?.name ?? "Douala",
-    venue: "",
-    date: toInputDate(new Date(Date.now() + 14 * 86400000)),
-    time: "19:00",
-    priceFcfa: "10000",
-    seatsTotal: "60",
-    description: "",
-  });
   const router = useRouter();
   const [feedback, setFeedback] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -429,11 +408,6 @@ export function AgencyConsole({
               </p>
               <p className="mt-1.5 text-sm text-sand/65">
                 Statut : {data.agency.subscriptionStatus ?? "aucun"} · boost recherche niveau {data.agency.boostLevel}
-              </p>
-              <p className="mt-4 text-xs leading-relaxed text-sand/55">
-                Le plan Pro ajoute les alertes de conduite en temps réel, le co-voiturage inter-agences et les statistiques
-                de demande par corridor. Le plan Réseau ajoute l'API partenaires et la publicité géolocalisée à
-                destination.
               </p>
               <button
                 type="button"
@@ -1148,161 +1122,6 @@ export function AgencyConsole({
         </div>
       )}
 
-      {/* ------------------------------ ÉVÉNEMENTS --------------------- */}
-      {tab === "events" && (
-        <div className="grid gap-6 lg:grid-cols-[.95fr_1.05fr] lg:items-start">
-          <form
-            className="rounded-[26px] border border-ink/12 bg-paper p-6"
-            onSubmit={async (event) => {
-              event.preventDefault();
-              if (eventForm.title.trim().length < 4) {
-                setFeedback({ tone: "error", text: "Donnez un titre d'événement (4 caractères minimum)." });
-                return;
-              }
-              const startsAt = new Date(`${eventForm.date}T${eventForm.time}:00`);
-              const result = await post({
-                action: "publish-event",
-                title: eventForm.title.trim(),
-                kind: "agence",
-                city: eventForm.city,
-                venue: eventForm.venue.trim() || `Gare ${data.agency.name}`,
-                startsAt: startsAt.toISOString(),
-                priceFcfa: Number(eventForm.priceFcfa),
-                seatsTotal: Number(eventForm.seatsTotal),
-                description:
-                  eventForm.description.trim() ||
-                  "Événement organisé par l'agence : billetterie payée dans AfriVoyage, places limitées.",
-              });
-              if (result) {
-                setFeedback({ tone: "ok", text: result.message ?? "Événement publié." });
-                setEventForm({ ...eventForm, title: "", description: "" });
-              }
-            }}
-          >
-            <h2 className="font-display text-lg font-extrabold">Publier un événement</h2>
-            <p className="mt-1.5 text-sm text-ink-soft">
-              Départ spécial, excursion avec navette, formation chauffeurs : la billetterie est encaissée dans l'app
-              (commission 8 %) et les places se remplissent en temps réel.
-            </p>
-            <div className="mt-5 grid gap-4">
-              <label className="block">
-                <span className="mb-1.5 block text-[11px] font-extrabold uppercase tracking-[0.14em] text-ink-soft">Titre</span>
-                <input
-                  value={eventForm.title}
-                  onChange={(event) => setEventForm({ ...eventForm, title: event.target.value })}
-                  placeholder="Nuit du Makossa à bord"
-                  className="h-11 w-full rounded-xl border border-ink/12 bg-sand/50 px-3 text-sm font-semibold outline-none focus:border-orange"
-                />
-              </label>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Select
-                  label="Ville"
-                  value={eventForm.city}
-                  onChange={(value) => setEventForm({ ...eventForm, city: value })}
-                  options={cities.map((city) => ({ value: city.name, label: city.name }))}
-                />
-                <label className="block">
-                  <span className="mb-1.5 block text-[11px] font-extrabold uppercase tracking-[0.14em] text-ink-soft">Lieu</span>
-                  <input
-                    value={eventForm.venue}
-                    onChange={(event) => setEventForm({ ...eventForm, venue: event.target.value })}
-                    placeholder="Gare Bonanjo"
-                    className="h-11 w-full rounded-xl border border-ink/12 bg-sand/50 px-3 text-sm font-semibold outline-none focus:border-orange"
-                  />
-                </label>
-                <label className="block">
-                  <span className="mb-1.5 block text-[11px] font-extrabold uppercase tracking-[0.14em] text-ink-soft">Date</span>
-                  <input
-                    type="date"
-                    value={eventForm.date}
-                    onChange={(event) => setEventForm({ ...eventForm, date: event.target.value })}
-                    className="h-11 w-full rounded-xl border border-ink/12 bg-sand/50 px-3 text-sm font-semibold outline-none focus:border-orange"
-                  />
-                </label>
-                <label className="block">
-                  <span className="mb-1.5 block text-[11px] font-extrabold uppercase tracking-[0.14em] text-ink-soft">Heure</span>
-                  <input
-                    type="time"
-                    value={eventForm.time}
-                    onChange={(event) => setEventForm({ ...eventForm, time: event.target.value })}
-                    className="h-11 w-full rounded-xl border border-ink/12 bg-sand/50 px-3 text-sm font-semibold outline-none focus:border-orange"
-                  />
-                </label>
-                <Select
-                  label="Prix du billet"
-                  value={eventForm.priceFcfa}
-                  onChange={(value) => setEventForm({ ...eventForm, priceFcfa: value })}
-                  options={[0, 2000, 5000, 10000, 18000, 35000].map((price) => ({
-                    value: String(price),
-                    label: price === 0 ? "Gratuit" : fcfa(price),
-                  }))}
-                />
-                <Select
-                  label="Places"
-                  value={eventForm.seatsTotal}
-                  onChange={(value) => setEventForm({ ...eventForm, seatsTotal: value })}
-                  options={[30, 50, 60, 100, 150, 300].map((seat) => ({ value: String(seat), label: `${seat} places` }))}
-                />
-              </div>
-              <label className="block">
-                <span className="mb-1.5 block text-[11px] font-extrabold uppercase tracking-[0.14em] text-ink-soft">Description</span>
-                <textarea
-                  rows={3}
-                  value={eventForm.description}
-                  onChange={(event) => setEventForm({ ...eventForm, description: event.target.value })}
-                  placeholder="Programme, ce qui est inclus, point de rendez-vous…"
-                  className="w-full rounded-xl border border-ink/12 bg-sand/50 p-3 text-sm font-semibold outline-none focus:border-orange"
-                />
-              </label>
-              <button
-                type="submit"
-                disabled={busy}
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-orange px-6 py-3 font-display text-sm font-extrabold text-paper transition hover:bg-ember disabled:opacity-60"
-              >
-                <BellIcon className="h-4 w-4" /> Publier l'événement
-              </button>
-            </div>
-          </form>
-
-          <div className="space-y-4">
-            {(data.events ?? []).map((item) => {
-              const fill = Math.round((item.seatsSold / Math.max(1, item.seatsTotal)) * 100);
-              return (
-                <div key={item.id} className="rounded-[24px] border border-ink/12 bg-paper p-5">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <h3 className="font-display text-base font-extrabold">{item.title}</h3>
-                      <p className="mt-1 text-xs font-semibold text-ink-soft">
-                        {fmtDayShort(item.startsAt)} {fmtTime(item.startsAt)} · {item.venue}, {item.city}
-                      </p>
-                    </div>
-                    <p className="font-display text-lg font-extrabold text-forest">
-                      {item.priceFcfa === 0 ? "Gratuit" : fcfa(item.priceFcfa)}
-                    </p>
-                  </div>
-                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-ink/10">
-                    <div className="h-full rounded-full bg-orange transition-all duration-1000" style={{ width: `${Math.max(4, fill)}%` }} />
-                  </div>
-                  <p className="mt-2 text-[11px] font-bold uppercase tracking-wide text-ink-soft">
-                    {item.seatsSold}/{item.seatsTotal} places vendues ({fill}%)
-                  </p>
-                </div>
-              );
-            })}
-            {(data.events ?? []).length === 0 && (
-              <div className="rounded-[24px] border border-dashed border-ink/20 bg-paper p-8 text-center text-sm text-ink-soft">
-                Aucun événement publié pour l'instant.
-              </div>
-            )}
-            <Link
-              href="/evenements"
-              className="inline-flex items-center gap-2 rounded-full border border-ink/15 bg-paper px-5 py-2.5 font-display text-xs font-extrabold transition hover:border-orange hover:text-ember"
-            >
-              Voir la page publique des événements <ChevronIcon className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-        </div>
-      )}
       {/* ------------------------------ GUICHETS & ZONES --------------- */}
       {tab === "branches" && (
         <div className="grid gap-6 lg:grid-cols-[.9fr_1.1fr] lg:items-start">

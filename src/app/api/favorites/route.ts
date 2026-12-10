@@ -9,7 +9,7 @@ export async function POST(request: Request) {
   const user = await currentUser();
   if (!user) return Response.json({ error: "Connectez-vous pour enregistrer des favoris." }, { status: 401 });
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
-  const kind = body.kind === "agency" ? "agency" : body.kind === "partner" ? "partner" : null;
+  const kind = body.kind === "agency" ? "agency" : null;
   const ref = String(body.ref ?? "").trim().slice(0, 160);
   if (!kind || !ref) return Response.json({ error: "Favori invalide." }, { status: 400 });
   const where = and(eq(favorites.userId, user.id), eq(favorites.kind, kind), eq(favorites.ref, ref));

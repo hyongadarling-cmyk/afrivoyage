@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export function AdminToggle({ action, id, active }: { action: "agency-status" | "partner-status"; id: number; active: boolean }) {
+export function AdminToggle({ action, id, active }: { action: "agency-status"; id: number; active: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   return (

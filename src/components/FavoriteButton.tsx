@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export function FavoriteButton({ kind, refId, initial }: { kind: "partner" | "agency"; refId: string; initial: boolean }) {
+export function FavoriteButton({ kind, refId, initial }: { kind: "agency"; refId: string; initial: boolean }) {
   const router = useRouter();
   const [on, setOn] = useState(initial);
   return (

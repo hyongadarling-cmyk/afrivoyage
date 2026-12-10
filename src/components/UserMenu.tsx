@@ -20,9 +20,6 @@ export type SessionUserLite = {
 const NAV = [
   { href: "/recherche", label: "Trajets" },
   { href: "/agences", label: "Agences & abonnements" },
-  { href: "/hotels", label: "Hôtels partenaires" },
-  { href: "/restaurants", label: "Restaurants des arrêts" },
-  { href: "/evenements", label: "Événements" },
   { href: "/securite", label: "Sécurité & SOS" },
   { href: "/assistant", label: "AfriVoyage IA" },
   { href: "/installer", label: "Installer l'app" },

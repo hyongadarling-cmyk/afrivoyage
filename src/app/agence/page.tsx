@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import { AgencyConsole, type ConsoleData } from "@/components/AgencyConsole";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { events } from "@/db/schema";
 import { currentUser } from "@/lib/auth";
 import Link from "next/link";
 import { getAgencyProfile, profileGaps } from "@/lib/agencyProfile";
 import { agencyConsole, listCities } from "@/lib/data";
-import { AGENCY_PLANS, agencySubscriptions } from "@/lib/partners";
+import { AGENCY_PLANS, agencySubscriptions } from "@/lib/subscriptions";
 
 export const dynamic = "force-dynamic";
 
@@ -35,16 +34,14 @@ export default async function AgencyPage({ searchParams }: { searchParams: Promi
     );
   }
   const agencyId = isAgency ? (user!.agencyId as number) : 1;
-  const [data, cities, subs, agencyEvents] = await Promise.all([
+  const [data, cities, subs] = await Promise.all([
     agencyConsole(agencyId),
     listCities(),
     agencySubscriptions(agencyId),
-    db.select().from(events).where(eq(events.agencyId, agencyId)).orderBy(desc(events.startsAt)),
   ]);
   const serialized = {
     ...(JSON.parse(JSON.stringify(data)) as ConsoleData),
     subscriptions: JSON.parse(JSON.stringify(subs)),
-    events: JSON.parse(JSON.stringify(agencyEvents)),
   } as ConsoleData;
 
   return (

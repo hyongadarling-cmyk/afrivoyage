@@ -17,7 +17,7 @@ import {
   sellAtCounter,
   type ImportRow,
 } from "@/lib/agency-tools";
-import { agencySubscriptions, publishEvent, subscribeAgency } from "@/lib/partners";
+import { agencySubscriptions, subscribeAgency } from "@/lib/subscriptions";
 
 export const dynamic = "force-dynamic";
 
@@ -170,25 +170,6 @@ export async function POST(request: Request) {
         plan: result.plan,
         message: `Abonnement ${result.plan.name} activé : boost recherche et avantages mis à jour immédiatement.`,
       });
-    }
-
-    if (action === "publish-event") {
-      const title = String(body.title ?? "").trim();
-      if (title.length < 4) return Response.json({ error: "Titre d'événement trop court." }, { status: 400 });
-      const startsAt = new Date(String(body.startsAt ?? new Date(Date.now() + 7 * 86400000).toISOString()));
-      if (Number.isNaN(startsAt.getTime())) return Response.json({ error: "Date d'événement invalide." }, { status: 400 });
-      const event = await publishEvent({
-        agencyId: user.agencyId,
-        title,
-        kind: String(body.kind ?? "agence"),
-        city: String(body.city ?? "Douala"),
-        venue: String(body.venue ?? "Gare principale"),
-        startsAt,
-        priceFcfa: Number(body.priceFcfa ?? 0),
-        seatsTotal: Number(body.seatsTotal ?? 50),
-        description: String(body.description ?? "Événement organisé par l'agence partenaire AfriVoyage."),
-      });
-      return Response.json({ ok: true, event, message: `Événement « ${event.title} » publié sur la page Événements.` });
     }
 
     if (action === "blacklist") {

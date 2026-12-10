@@ -363,26 +363,25 @@ export default async function SafetyPage({
         </div>
       </section>
 
-      {/* --------------------------- ARRÊTS & REPAS ------------------- */}
+      {/* --------------------------- ARRÊTS ------------------- */}
       <section id="arrets" className="mx-auto max-w-[1240px] px-4 py-16 sm:px-6 lg:py-20">
         <div className="grid gap-10 lg:grid-cols-[.95fr_1.05fr] lg:items-start">
           <Reveal>
             <div>
               <SectionTitle
-                eyebrow="Arrêts pipi & nutrition"
+                eyebrow="Arrêts du trajet"
                 title={
                   <>
-                    Les restaurants savent déjà{" "}
-                    <span className="text-orange">combien vous serez</span>
+                    Des arrêts prévus,{" "}
+                    <span className="text-orange">annoncés avant le départ</span>
                   </>
                 }
-                text="Chaque trajet affiche les arrêts prévus avec heure estimée, durée et ce qui est disponible : toilettes, restaurant, boutique, eau. Les partenaires le long des routes reçoivent à l'avance le nombre de passagers et l'heure d'arrivée — ils préparent en conséquence, l'arrêt reste court."
+                text="Chaque trajet affiche les arrêts prévus avec heure estimée, durée et ce qui est disponible : toilettes, boutique, eau. Vous savez à l'avance où et combien de temps le bus s'arrête."
               />
               <ul className="mt-7 space-y-3">
                 {[
-                  { icon: MealIcon, title: "Commande avant le départ", text: "Votre repas est prêt quand le bus se gare. Commission plateforme de 15 %, prix identique pour vous." },
-                  { icon: QrIcon, title: "Bordereau QR par commande", text: "Le restaurant scanne le bordereau : aucun malentendu sur qui a commandé quoi." },
-                  { icon: UsersIcon, title: "Comptage automatique", text: "Le partenaire connaît le nombre exact de passagers et de commandes, il ajuste ses quantités." },
+                  { icon: PinIcon, title: "Arrêts annoncés", text: "Les arrêts prévus sont visibles sur la fiche du trajet, avant même de réserver." },
+                  { icon: UsersIcon, title: "Durée connue", text: "Heure estimée et durée de chaque arrêt : le bus ne repart pas sans que chacun soit prévenu." },
                 ].map((item) => (
                   <li key={item.title} className="flex gap-4 rounded-2xl border border-ink/12 bg-paper p-4">
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-forest/10 text-forest">
@@ -571,12 +570,6 @@ export default async function SafetyPage({
               title: "Voyage groupé familles & scolaires",
               text: "Tarif réduit automatique dès 3 passagers, places côte à côte garanties dans la même zone, un seul paiement pour tout le groupe et un seul récapitulatif.",
               cta: { href: "/recherche", label: "Organiser un voyage groupé" },
-            },
-            {
-              icon: PinIcon,
-              title: "Publicité géolocalisée à destination",
-              text: "Hôtels, restaurants et attractions de la ville d'arrivée proposés au bon moment — pendant le trajet, pas avant. Une source de revenus qui n'augmente pas le prix du billet.",
-              cta: { href: "/assistant", label: "Demander à l'IA" },
             },
           ].map((item, index) => (
             <Reveal key={item.title} delay={index * 80}>

@@ -8,7 +8,6 @@ import {
   bookings,
   branches,
   cities,
-  mealOrders,
   notifications,
   payments,
   reviews,
@@ -38,7 +37,6 @@ export type TripResult = {
     etaMin: number;
     durationMin: number;
     amenities: string[];
-    restaurant?: string;
   }>;
   groupDiscountPct: number;
   coTripAgencyId: number | null;
@@ -498,13 +496,9 @@ export async function userBookings(userId: number) {
   const ticketRows = bookingIds.length
     ? await db.select().from(tickets).where(inArray(tickets.bookingId, bookingIds))
     : [];
-  const mealRows = bookingIds.length
-    ? await db.select().from(mealOrders).where(inArray(mealOrders.bookingId, bookingIds))
-    : [];
   return rows.map((row) => ({
     ...row,
     tickets: ticketRows.filter((t) => t.bookingId === row.booking.id),
-    meals: mealRows.filter((m) => m.bookingId === row.booking.id),
   }));
 }
 

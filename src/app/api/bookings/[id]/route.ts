@@ -1,5 +1,5 @@
 import { currentUser } from "@/lib/auth";
-import { BookingError, cancelBooking, orderMeal } from "@/lib/booking";
+import { BookingError, cancelBooking } from "@/lib/booking";
 
 export const dynamic = "force-dynamic";
 
@@ -17,22 +17,6 @@ export async function POST(request: Request, { params }: Ctx) {
     if (action === "cancel") {
       const result = await cancelBooking(bookingId, user.id);
       return Response.json({ ok: true, ...result });
-    }
-    if (action === "meal") {
-      const stopName = String(body.stopName ?? "");
-      const meal = String(body.meal ?? "");
-      const priceFcfa = Number(body.priceFcfa ?? 0);
-      if (!stopName || !meal || priceFcfa <= 0) {
-        return Response.json({ error: "Commande repas incomplète." }, { status: 400 });
-      }
-      const order = await orderMeal({
-        bookingId,
-        stopName,
-        restaurant: body.restaurant ? String(body.restaurant) : undefined,
-        meal,
-        priceFcfa,
-      });
-      return Response.json({ ok: true, order });
     }
     return Response.json({ error: "Action inconnue." }, { status: 400 });
   } catch (error) {

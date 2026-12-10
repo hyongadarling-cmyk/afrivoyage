@@ -46,7 +46,7 @@ export default async function ConnexionPage({
           <span>Afri<span className="text-orange">voyage</span></span>
         </a>
         <h1 className="mt-6 font-display text-3xl font-extrabold leading-tight">{mode === "signup" || mode === "agency" ? "Créez votre compte" : "Bon retour parmi nous"}</h1>
-        <p className="mt-2 text-sm text-white/80">Réservez, gardez vos billets QR et discutez avec les hôtels et agences.</p>
+        <p className="mt-2 text-sm text-white/80">Réservez, gardez vos billets QR et discutez avec les agences.</p>
       </div>
       <div className="mx-auto -mt-10 max-w-[1100px] px-4 pb-10 sm:px-6 lg:mt-0 lg:py-16">
         <AuthForms mode={mode ?? "login"} next={next ?? "/mes-voyages"} />

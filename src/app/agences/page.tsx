@@ -6,7 +6,7 @@ import { NearMe } from "@/components/NearMe";
 import { db } from "@/db";
 import { neighborhoods } from "@/db/schema";
 import { agencyCoverage, agencyRanking } from "@/lib/data";
-import { AGENCY_PLANS } from "@/lib/partners";
+import { AGENCY_PLANS } from "@/lib/subscriptions";
 import { fcfa } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";

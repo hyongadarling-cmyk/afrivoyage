@@ -4,8 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const SLIDES = [
-  { img: "/images/cascade.webp", alt: "Chute d'eau dans la forêt, au bord de l'océan", lines: ["Explorez.", "Voyagez.", "Découvrez."], text: "Bus, hôtels, restaurants et sorties : réservez votre voyage au Cameroun, simplement." },
-  { img: "/images/restaurant.webp", alt: "Terrasse de restaurant face à la mer au coucher du soleil", lines: ["Mangez.", "Dormez.", "Profitez."], text: "Hôtels et restaurants partenaires, à votre arrivée et aux arrêts du bus." },
+  { img: "/images/cascade.webp", alt: "Chute d'eau dans la forêt, au bord de l'océan", lines: ["Explorez.", "Voyagez.", "Découvrez."], text: "Réservez votre billet de bus au Cameroun, simplement." },
   { img: "/images/bus.webp", alt: "Autocar interurbain", lines: ["Choisissez.", "Réservez.", "Montez."], text: "Votre siège, votre billet QR, des agences vérifiées. Pas de mauvaise surprise à la gare." },
 ];
 

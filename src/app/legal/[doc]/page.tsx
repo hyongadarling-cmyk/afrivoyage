@@ -7,11 +7,11 @@ const DOCS: Record<string, Doc> = {
   conditions: {
     title: "Conditions d'utilisation",
     sections: [
-      ["Le service", "AfriVoyage met en relation des voyageurs avec des agences de transport interurbain, des hôtels et des restaurants. AfriVoyage n'exploite pas les bus : le contrat de transport est conclu entre le voyageur et l'agence."],
+      ["Le service", "AfriVoyage met en relation des voyageurs avec des agences de transport interurbain. AfriVoyage n'exploite pas les bus : le contrat de transport est conclu entre le voyageur et l'agence."],
       ["Compte", "Vous êtes responsable de l'exactitude de vos informations et de la confidentialité de votre mot de passe. Un billet est personnel : le nom du passager doit correspondre à sa pièce d'identité."],
       ["Réservation et paiement", "Un siège est réservé pendant 20 minutes ; sans paiement dans ce délai il est remis en vente. Le billet QR n'est valable qu'après confirmation du paiement."],
-      ["Agences et partenaires", "Les agences, hôtels et restaurants sont vérifiés avant publication (licence, immatriculation des bus). Ils restent responsables de leurs services, horaires et tarifs."],
-      ["Commission", "AfriVoyage perçoit une commission sur les billets vendus et sur les commandes des partenaires, indiquée avant tout paiement."],
+      ["Agences", "Les agences sont vérifiées avant publication (licence, immatriculation des bus). Elles restent responsables de leurs services, horaires et tarifs."],
+      ["Commission", "AfriVoyage perçoit une commission sur les billets vendus, indiquée avant tout paiement."],
       ["Responsabilité", "AfriVoyage ne peut être tenu responsable d'un retard, d'une annulation ou d'un incident de transport relevant de l'agence, mais facilite le suivi et les remboursements prévus par la politique de remboursement."],
     ],
   },

@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { trips } from "@/db/schema";
-import { EnRouteCard } from "@/components/EnRouteCard";
 import { BookingActions } from "@/components/TravelerActions";
 import { Reveal } from "@/components/Reveal";
 import { Pill } from "@/components/Shared";
@@ -53,7 +52,6 @@ export default async function MyTripsPage() {
     },
     ticketCode: row.tickets[0]?.code,
     ticketStatus: row.tickets[0]?.status,
-    meals: row.meals,
     departAt: row.departAt,
     arriveAt: row.arriveAt,
     agencyInitials: row.agencyInitials,
@@ -79,7 +77,7 @@ export default async function MyTripsPage() {
             Bonjour {user.name.split(" ")[0]} 👋
           </h1>
           <p className="mt-2 text-sm text-white/80">
-            Tous vos billets, réservations, repas commandés et alertes de sécurité au même endroit.
+            Tous vos billets, réservations et alertes de sécurité au même endroit.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -98,7 +96,6 @@ export default async function MyTripsPage() {
         </div>
       </header>
 
-      <div className="mb-6"><EnRouteCard userId={user.id} /></div>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card
@@ -213,11 +210,10 @@ type CardBooking = {
     arriveAt: string;
     agencyId: number;
     agencyName: string;
-    stops: Array<{ name: string; kind: string; etaMin: number; durationMin: number; amenities: string[]; restaurant?: string }>;
+    stops: Array<{ name: string; kind: string; etaMin: number; durationMin: number; amenities: string[] }>;
   };
   ticketCode?: string;
   ticketStatus?: string;
-  meals: Array<{ id: number; meal: string; stopName: string; priceFcfa: number; status: string }>;
   departAt: Date;
   arriveAt: Date;
   agencyInitials: string;
@@ -288,11 +284,6 @@ function BookingCard({ booking, index }: { booking: CardBooking; index: number }
               {booking.trip.agencyName} · {booking.vehicleLabel} · {booking.plate} · sièges{" "}
               <span className="font-bold text-ink">{booking.seats.join(", ")}</span> · {booking.passengerName}
             </p>
-            {booking.meals.length > 0 && (
-              <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-orange/10 px-2.5 py-1 text-[11px] font-bold text-ember">
-                🍽 {booking.meals.map((meal) => `${meal.meal} — ${meal.stopName}`).join(" · ")}
-              </p>
-            )}
           </div>
           <div className="text-right">
             <p className="font-display text-xl font-extrabold leading-none">{fcfa(booking.totalFcfa)}</p>

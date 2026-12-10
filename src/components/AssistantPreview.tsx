@@ -125,7 +125,7 @@ export function AssistantPreview() {
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2 border-t border-ink/8 pt-3">
-        {["Trajet le moins cher demain", "Score sécurité de Finex", "Politique de bagages", "Repas à l'arrêt"].map((chip) => (
+        {["Trajet le moins cher demain", "Score sécurité de Finex", "Politique de bagages", "Arrêts du trajet"].map((chip) => (
           <span
             key={chip}
             className="rounded-full border border-ink/10 bg-paper px-3 py-1.5 text-[11px] font-semibold text-ink-soft"

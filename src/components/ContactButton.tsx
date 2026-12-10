@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export function ContactButton({ kind, refId, className, label = "Contacter" }: { kind: "partner" | "agency"; refId: string; className?: string; label?: string }) {
+export function ContactButton({ kind, refId, className, label = "Contacter" }: { kind: "agency"; refId: string; className?: string; label?: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

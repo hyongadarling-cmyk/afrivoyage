@@ -24,8 +24,7 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   try {
     if (body.action === "start") {
-      const kind = body.kind === "agency" ? "agency" : "partner";
-      return Response.json({ ok: true, id: await startConversation(user.id, kind, String(body.ref ?? "")) });
+      return Response.json({ ok: true, id: await startConversation(user.id, String(body.ref ?? "")) });
     }
     const msg = await sendMessage(user.id, Number(body.conversationId), String(body.body ?? ""));
     return Response.json({ ok: true, message: { id: msg.id, mine: true, body: msg.body, at: msg.createdAt.toISOString() } });

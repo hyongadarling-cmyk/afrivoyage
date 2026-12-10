@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gt, ne, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { agencies, conversations, messages, partners } from "@/db/schema";
+import { agencies, conversations, messages } from "@/db/schema";
 import { notifyUser } from "@/lib/notify";
 
 export class ChatError extends Error {
@@ -11,12 +11,8 @@ export class ChatError extends Error {
 
 type Conv = typeof conversations.$inferSelect;
 
-/* Qui est de l'autre côté ? Le propriétaire de l'hôtel, du restaurant ou de l'agence. */
+/* Qui est de l'autre côté ? Le propriétaire de l'agence. */
 async function providerOf(conv: Conv): Promise<{ ownerId: number | null; name: string }> {
-  if (conv.partnerId) {
-    const [p] = await db.select({ ownerId: partners.ownerId, name: partners.name }).from(partners).where(eq(partners.id, conv.partnerId)).limit(1);
-    return { ownerId: p?.ownerId ?? null, name: p?.name ?? "Établissement" };
-  }
   const [a] = await db.select({ ownerId: agencies.ownerId, name: agencies.name }).from(agencies).where(eq(agencies.id, conv.agencyId ?? 0)).limit(1);
   return { ownerId: a?.ownerId ?? null, name: a?.name ?? "Agence" };
 }
@@ -35,29 +31,19 @@ export async function getConversationFor(userId: number, id: number) {
   return { conv, provider, asProvider, title };
 }
 
-export async function startConversation(userId: number, kind: "partner" | "agency", ref: string) {
-  let partnerId: number | null = null;
-  let agencyId: number | null = null;
-  if (kind === "partner") {
-    const [p] = await db.select({ id: partners.id, ownerId: partners.ownerId, status: partners.status }).from(partners).where(eq(partners.slug, ref)).limit(1);
-    if (!p || p.status !== "actif") throw new ChatError("Établissement introuvable.", 404);
-    if (p.ownerId === userId) throw new ChatError("C'est votre propre établissement.");
-    if (!p.ownerId) throw new ChatError("Cet établissement n'a pas encore de compte pour répondre.", 409);
-    partnerId = p.id;
-  } else {
-    const [a] = await db.select({ id: agencies.id, ownerId: agencies.ownerId }).from(agencies).where(eq(agencies.slug, ref)).limit(1);
-    if (!a) throw new ChatError("Agence introuvable.", 404);
-    if (a.ownerId === userId) throw new ChatError("C'est votre propre agence.");
-    if (!a.ownerId) throw new ChatError("Cette agence n'a pas encore de compte pour répondre.", 409);
-    agencyId = a.id;
-  }
+export async function startConversation(userId: number, ref: string) {
+  const [a] = await db.select({ id: agencies.id, ownerId: agencies.ownerId }).from(agencies).where(eq(agencies.slug, ref)).limit(1);
+  if (!a) throw new ChatError("Agence introuvable.", 404);
+  if (a.ownerId === userId) throw new ChatError("C'est votre propre agence.");
+  if (!a.ownerId) throw new ChatError("Cette agence n'a pas encore de compte pour répondre.", 409);
+  const agencyId = a.id;
   const [existing] = await db
     .select({ id: conversations.id })
     .from(conversations)
-    .where(and(eq(conversations.userId, userId), partnerId ? eq(conversations.partnerId, partnerId) : eq(conversations.agencyId, agencyId!)))
+    .where(and(eq(conversations.userId, userId), eq(conversations.agencyId, agencyId)))
     .limit(1);
   if (existing) return existing.id;
-  const [created] = await db.insert(conversations).values({ userId, partnerId, agencyId }).returning({ id: conversations.id });
+  const [created] = await db.insert(conversations).values({ userId, agencyId }).returning({ id: conversations.id });
   return created.id;
 }
 
@@ -89,14 +75,13 @@ export async function readMessages(userId: number, conversationId: number, after
 export async function inbox(userId: number) {
   const r = await db.execute(sql`
     select c.id, c.last_preview, c.last_message_at,
-      case when c.user_id = ${userId} then coalesce(p.name, a.name) else u.name end as title,
-      case when c.user_id = ${userId} then (case when p.id is not null then p.kind else 'agence' end) else 'client' end as role,
+      case when c.user_id = ${userId} then a.name else u.name end as title,
+      case when c.user_id = ${userId} then 'agence' else 'client' end as role,
       (select count(*) from messages m where m.conversation_id = c.id and m.sender_id <> ${userId} and m.read_at is null)::int as unread
     from conversations c
-    left join partners p on p.id = c.partner_id
-    left join agencies a on a.id = c.agency_id
+    join agencies a on a.id = c.agency_id
     join users u on u.id = c.user_id
-    where c.user_id = ${userId} or p.owner_id = ${userId} or a.owner_id = ${userId}
+    where c.user_id = ${userId} or a.owner_id = ${userId}
     order by c.last_message_at desc limit 60`);
   return r.rows as Array<{ id: number; last_preview: string; last_message_at: Date; title: string; role: string; unread: number }>;
 }

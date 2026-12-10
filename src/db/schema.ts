@@ -257,17 +257,6 @@ export const payments = pgTable("payments", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
-export const mealOrders = pgTable("meal_orders", {
-  id: serial("id").primaryKey(),
-  bookingId: integer("booking_id").notNull(),
-  stopName: varchar("stop_name", { length: 120 }).notNull(),
-  restaurant: varchar("restaurant", { length: 140 }),
-  meal: varchar("meal", { length: 140 }).notNull(),
-  priceFcfa: integer("price_fcfa").notNull(),
-  commissionFcfa: integer("commission_fcfa").notNull().default(0),
-  status: varchar("status", { length: 20 }).notNull().default("commande"),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-});
 
 /* ------------------------------------------------------------------ */
 /*  Confiance, sécurité, fidélité                                      */
@@ -334,67 +323,7 @@ export const blacklist = pgTable("blacklist", {
 
 export type PartnerOffer = { name: string; priceFcfa: number; note?: string };
 
-export const partners = pgTable("partners", {
-  id: serial("id").primaryKey(),
-  kind: varchar("kind", { length: 16 }).notNull(),
-  name: varchar("name", { length: 160 }).notNull(),
-  slug: varchar("slug", { length: 160 }).notNull().unique(),
-  city: varchar("city", { length: 90 }).notNull(),
-  address: varchar("address", { length: 220 }),
-  image: text("image"),
-  blurb: varchar("blurb", { length: 240 }),
-  description: text("description"),
-  rating: real("rating").notNull().default(4.4),
-  reviewCount: integer("review_count").notNull().default(0),
-  priceFromFcfa: integer("price_from_fcfa").notNull().default(0),
-  amenities: jsonb("amenities")
-    .$type<string[]>()
-    .notNull()
-    .$defaultFn(() => []),
-  commissionPct: integer("commission_pct").notNull().default(15),
-  contactName: varchar("contact_name", { length: 140 }),
-  contactPhone: varchar("contact_phone", { length: 40 }),
-  ownerId: integer("owner_id"),
-  agencyId: integer("agency_id"),
-  capacity: integer("capacity").notNull().default(0),
-  status: varchar("status", { length: 20 }).notNull().default("actif"),
-  plan: varchar("plan", { length: 20 }).notNull().default("essentiel"),
-  geoLat: real("geo_lat"),
-  geoLng: real("geo_lng"),
-  stopServed: varchar("stop_served", { length: 140 }),
-  coverUrl: text("cover_url"),
-  logoUrl: text("logo_url"),
-  openingHours: varchar("opening_hours", { length: 120 }),
-  gallery: jsonb("gallery")
-    .$type<string[]>()
-    .notNull()
-    .$defaultFn(() => []),
-  offers: jsonb("offers")
-    .$type<PartnerOffer[]>()
-    .notNull()
-    .$defaultFn(() => []),
-  verificationNote: varchar("verification_note", { length: 240 }),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-});
 
-export const events = pgTable("events", {
-  id: serial("id").primaryKey(),
-  title: varchar("title", { length: 200 }).notNull(),
-  kind: varchar("kind", { length: 24 }).notNull().default("culture"),
-  partnerId: integer("partner_id"),
-  agencyId: integer("agency_id"),
-  city: varchar("city", { length: 90 }).notNull(),
-  venue: varchar("venue", { length: 180 }),
-  startsAt: timestamp("starts_at").notNull(),
-  endsAt: timestamp("ends_at"),
-  priceFcfa: integer("price_fcfa").notNull().default(0),
-  seatsTotal: integer("seats_total").notNull().default(100),
-  seatsSold: integer("seats_sold").notNull().default(0),
-  image: text("image"),
-  description: text("description"),
-  published: boolean("published").notNull().default(true),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-});
 
 export const subscriptions = pgTable("subscriptions", {
   id: serial("id").primaryKey(),
@@ -414,23 +343,6 @@ export const subscriptions = pgTable("subscriptions", {
   renewsAt: timestamp("renews_at"),
 });
 
-export const orders = pgTable("orders", {
-  id: serial("id").primaryKey(),
-  ref: varchar("ref", { length: 24 }).notNull().unique(),
-  userId: integer("user_id").notNull(),
-  kind: varchar("kind", { length: 20 }).notNull(),
-  partnerId: integer("partner_id"),
-  eventId: integer("event_id"),
-  label: varchar("label", { length: 240 }).notNull(),
-  amount: integer("amount").notNull(),
-  commissionFcfa: integer("commission_fcfa").notNull().default(0),
-  quantity: integer("quantity").notNull().default(1),
-  status: varchar("status", { length: 20 }).notNull().default("confirme"),
-  method: varchar("method", { length: 20 }).notNull().default("mtn"),
-  transactionRef: varchar("transaction_ref", { length: 60 }),
-  meta: jsonb("meta").$type<Record<string, string | number>>(),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-});
 
 export const sosAlerts = pgTable("sos_alerts", {
   id: serial("id").primaryKey(),
@@ -526,23 +438,6 @@ export const messages = pgTable("messages", {
 });
 
 /* Catalogue d'offres : appartements, activités, circuits, transports hors bus interurbain */
-export const offers = pgTable("offers", {
-  id: serial("id").primaryKey(),
-  partnerId: integer("partner_id").notNull(),
-  type: varchar("type", { length: 16 }).notNull(),
-  title: varchar("title", { length: 140 }).notNull(),
-  description: text("description"),
-  city: varchar("city", { length: 90 }).notNull(),
-  priceFcfa: integer("price_fcfa").notNull(),
-  unit: varchar("unit", { length: 16 }).notNull().default("personne"),
-  duration: varchar("duration", { length: 60 }),
-  capacity: integer("capacity"),
-  included: text("included"),
-  excluded: text("excluded"),
-  cover: text("cover"),
-  status: varchar("status", { length: 12 }).notNull().default("actif"),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-});
 
 /* Points de fidélité : une ligne par gain, jamais modifiée (règles appliquées côté serveur) */
 export const loyaltyEvents = pgTable("loyalty_events", {
@@ -576,11 +471,3 @@ export const pushSubscriptions = pgTable("push_subscriptions", {
 });
 
 /* Jours où un établissement n'accepte pas de demande (complet, fermé, travaux…) */
-export const blockedDates = pgTable("blocked_dates", {
-  id: serial("id").primaryKey(),
-  partnerId: integer("partner_id").notNull(),
-  fromDay: date("from_day", { mode: "string" }).notNull(),
-  toDay: date("to_day", { mode: "string" }).notNull(),
-  reason: varchar("reason", { length: 120 }),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-});

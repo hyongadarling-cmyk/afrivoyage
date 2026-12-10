@@ -9,7 +9,6 @@ import {
   CameraIcon,
   CheckIcon,
   ChevronIcon,
-  MealIcon,
   PhoneIcon,
   QrIcon,
   StarIcon,
@@ -25,7 +24,7 @@ export type ActionTrip = {
   arriveAt: string;
   agencyId: number;
   agencyName: string;
-  stops: Array<{ name: string; kind: string; restaurant?: string }>;
+  stops: Array<{ name: string; kind: string }>;
 };
 
 export type ActionBooking = {
@@ -40,27 +39,18 @@ export type ActionBooking = {
   ticketCode?: string;
 };
 
-const MEALS = [
-  { label: "Poulet DG + bissap", price: 3500 },
-  { label: "Ndolé + plantain mûr", price: 3000 },
-  { label: "Brochettes + pain", price: 1500 },
-];
-
 const TIPS = [500, 1000, 2000, 5000];
 
-type Panel = null | "meal" | "tip" | "review" | "sos";
+type Panel = null | "tip" | "review" | "sos";
 
 export function BookingActions({ booking }: { booking: ActionBooking }) {
   const router = useRouter();
   const [panel, setPanel] = useState<Panel>(null);
-  const [mealStop, setMealStop] = useState(booking.trip.stops.find((s) => s.kind === "nutrition")?.name ?? "");
-  const [mealChoice, setMealChoice] = useState(MEALS[0].label);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const nutritionStops = booking.trip.stops.filter((s) => s.kind === "nutrition");
   const isPast = new Date(booking.trip.departAt).getTime() < Date.now();
   const isLive =
     !isPast && new Date(booking.trip.departAt).getTime() - Date.now() < 6 * 3600 * 1000 && booking.status === "confirmed";
@@ -129,9 +119,6 @@ export function BookingActions({ booking }: { booking: ActionBooking }) {
             <QrIcon className="h-4 w-4" /> Billet QR
           </Link>
         )}
-        {nutritionStops.length > 0 && booking.status === "confirmed" && !isPast && (
-          <ActionButton icon={<MealIcon className="h-4 w-4" />} label="Commander un repas" onClick={() => setPanel(panel === "meal" ? null : "meal")} />
-        )}
         {isLive && (
           <ActionButton icon={<BellIcon className="h-4 w-4" />} label="Arrêt urgent" tone="warn" onClick={() => setPanel(panel === "sos" ? null : "sos")} />
         )}
@@ -167,63 +154,6 @@ export function BookingActions({ booking }: { booking: ActionBooking }) {
           {message.tone === "ok" ? <CheckIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" /> : <AlertIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" />}
           {message.text}
         </p>
-      )}
-
-      {panel === "meal" && (
-        <div className="mt-4 rounded-2xl border border-orange/25 bg-orange/6 p-4">
-          <p className="font-display text-sm font-extrabold text-ember">Repas prêt à l'arrêt</p>
-          <p className="mt-1 text-xs text-ink-soft">
-            Le restaurant connaît l'heure d'arrivée du bus et le nombre de passagers. Commission plateforme 15 %, prix
-            identique pour vous.
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {nutritionStops.map((stop) => (
-              <button
-                key={stop.name}
-                type="button"
-                onClick={() => setMealStop(stop.name)}
-                className={cn(
-                  "rounded-full border px-3 py-1.5 text-xs font-bold transition",
-                  mealStop === stop.name ? "border-orange bg-orange text-paper" : "border-ink/12 bg-paper text-ink-soft",
-                )}
-              >
-                {stop.name}
-              </button>
-            ))}
-          </div>
-          <div className="mt-3 grid gap-2">
-            {MEALS.map((meal) => (
-              <button
-                key={meal.label}
-                type="button"
-                onClick={() => setMealChoice(meal.label)}
-                className={cn(
-                  "flex items-center justify-between rounded-xl border px-3 py-2 text-xs font-bold transition",
-                  mealChoice === meal.label ? "border-forest bg-forest text-paper" : "border-ink/12 bg-paper text-ink-soft",
-                )}
-              >
-                <span>{meal.label}</span>
-                <span>{fcfa(meal.price)}</span>
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            disabled={busy || !mealStop}
-            onClick={() => {
-              const meal = MEALS.find((m) => m.label === mealChoice)!;
-              const stop = nutritionStops.find((s) => s.name === mealStop);
-              post(
-                `/api/bookings/${booking.id}`,
-                { action: "meal", stopName: mealStop, restaurant: stop?.restaurant ?? mealStop, meal: meal.label, priceFcfa: meal.price },
-                `Repas commandé : ${meal.label} à ${mealStop}. Il sera prêt à l'arrêt.`,
-              );
-            }}
-            className="mt-4 inline-flex items-center gap-2 rounded-full bg-orange px-5 py-2.5 font-display text-xs font-extrabold text-paper transition hover:bg-ember disabled:opacity-50"
-          >
-            Confirmer la commande <ChevronIcon className="h-3.5 w-3.5" />
-          </button>
-        </div>
       )}
 
       {panel === "tip" && (

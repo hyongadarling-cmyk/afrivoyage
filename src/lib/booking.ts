@@ -6,7 +6,6 @@ import {
   bookings,
   loyaltyEvents,
   blacklist,
-  mealOrders,
   notifications,
   payments,
   seats,
@@ -450,35 +449,6 @@ export async function raiseSos(input: { userId: number; bookingId?: number; kind
     channel: "SMS + push",
   });
   return { alert, recipients };
-}
-
-export async function orderMeal(input: { bookingId: number; stopName: string; restaurant?: string; meal: string; priceFcfa: number }) {
-  await ensureSeeded();
-  const commission = Math.round(input.priceFcfa * 0.15);
-  const [order] = await db
-    .insert(mealOrders)
-    .values({
-      bookingId: input.bookingId,
-      stopName: input.stopName,
-      restaurant: input.restaurant ?? null,
-      meal: input.meal,
-      priceFcfa: input.priceFcfa,
-      commissionFcfa: commission,
-      status: "commande transmise",
-    })
-    .returning();
-  const [booking] = await db.select().from(bookings).where(eq(bookings.id, input.bookingId)).limit(1);
-  if (booking) {
-    await db.update(bookings).set({ mealFcfa: booking.mealFcfa + input.priceFcfa }).where(eq(bookings.id, booking.id));
-    await db.insert(notifications).values({
-      userId: booking.userId,
-      title: `Repas réservé à ${input.stopName}`,
-      body: `${input.meal} — ${fcfa(input.priceFcfa)}. Le restaurant connaît déjà l'heure d'arrivée du bus et le nombre de passagers.`,
-      kind: "repas",
-      channel: "SMS",
-    });
-  }
-  return order;
 }
 
 export async function sendTip(input: { bookingId: number; amount: number; method: string }) {

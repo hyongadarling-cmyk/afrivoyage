@@ -1,26 +1,24 @@
-import { PARTNERS } from "@/lib/features";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { notifications } from "@/db/schema";
-import { EnRouteCard } from "@/components/EnRouteCard";
 import { HomeSearchBar } from "@/components/HomeSearchBar";
 import { SignupBanner } from "@/components/SignupBanner";
 import { currentUser } from "@/lib/auth";
 import { listCities } from "@/lib/data";
 import { cityImage } from "@/lib/media";
-import { listPartners } from "@/lib/partners";
 import { fcfa, fmtDayShort, fmtTime } from "@/lib/utils";
 import { sql } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
 const TILES: Array<{ emoji: string; title: string; sub: string; href?: string; tone: string }> = [
-  ...(PARTNERS ? [{ emoji: "🛏️", title: "Hébergements", sub: "Hôtels & +", href: "/hotels", tone: "bg-sky/10" }] : [{ emoji: "🏢", title: "Agences", sub: "Comparer et choisir", href: "/agences", tone: "bg-sky/10" }]),
+  { emoji: "🏢", title: "Agences", sub: "Comparer et choisir", href: "/agences", tone: "bg-sky/10" },
   { emoji: "🚌", title: "Transports", sub: "Bus interurbains", href: "/recherche", tone: "bg-forest/10" },
-  ...(PARTNERS ? [{ emoji: "🏝️", title: "Activités", sub: "Excursions", href: "/offres?type=activite", tone: "bg-orange/15" }, { emoji: "✈️", title: "Voyages organisés", sub: "Circuits", href: "/offres?type=circuit", tone: "bg-clay/70" }] : [{ emoji: "🎫", title: "Mes billets", sub: "Billet QR", href: "/mes-voyages", tone: "bg-orange/15" }, { emoji: "🛡️", title: "Sécurité", sub: "Agences vérifiées", href: "/securite", tone: "bg-clay/70" }]),
+  { emoji: "🎫", title: "Mes billets", sub: "Billet QR", href: "/mes-voyages", tone: "bg-orange/15" },
+  { emoji: "🛡️", title: "Sécurité", sub: "Agences vérifiées", href: "/securite", tone: "bg-clay/70" },
 ];
 
 const TRUST = [
@@ -37,16 +35,14 @@ export default async function HomePage() {
   const nextTrip = user
     ? ((await db.execute(sql`select co.name as o, cd.name as d, t.depart_at, b.ref, (select string_agg(seat_label, ', ') from tickets k where k.booking_id = b.id and k.status = 'valid') as seats from bookings b join trips t on t.id = b.trip_id join cities co on co.id = t.origin_city_id join cities cd on cd.id = t.dest_city_id where b.user_id = ${user.id} and b.status = 'confirmed' and t.status = 'scheduled' and t.depart_at > now() order by t.depart_at limit 1`)).rows[0] as { o: string; d: string; depart_at: Date; ref: string; seats: string | null } | undefined)
     : undefined;
-  const [cities, partnerRows, minPrices, unread] = await Promise.all([
+  const [cities, minPrices, unread] = await Promise.all([
     listCities(),
-    listPartners(),
     db.execute(sql`select c.name, min(t.price_fcfa)::int as price from trips t join cities c on c.id = t.dest_city_id join agencies a on a.id = t.agency_id where t.status = 'scheduled' and t.depart_at > now() and a.verification_status = 'verifie' and a.subscription_status <> 'suspendu' group by c.name`),
     user ? db.select({ id: notifications.id }).from(notifications).where(and(eq(notifications.userId, user.id), eq(notifications.read, false))).limit(99) : Promise.resolve([]),
   ]);
   const priceByCity = new Map((minPrices.rows as Array<{ name: string; price: number }>).map((r) => [r.name, r.price]));
   const names = cities.map((c) => c.name);
   const popular = cities.slice(0, 6);
-  const featured = partnerRows.filter((p) => p.kind === "hotel").slice(0, 3);
   const initials = user ? user.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase() : "";
 
   return (
@@ -78,7 +74,6 @@ export default async function HomePage() {
       </section>
 
       <div className="mx-auto max-w-5xl px-4">
-        {user && <div className="mt-4"><EnRouteCard userId={user.id} /></div>}
         {/* Personnel : salutation et prochain voyage */}
         {user && (
           <section className="mt-4">
@@ -171,17 +166,12 @@ export default async function HomePage() {
         <section className="mt-8">
           <h2 className="font-display text-xl font-extrabold text-ink">Le voyage, de bout en bout</h2>
           <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {(PARTNERS ? [
-              ["/images/bus.webp", "Voyagez sereinement", "Bus interurbains", "/recherche"],
-              ["/images/hotel.webp", "Dormez en confort", "Hôtels partenaires", "/hotels"],
-              ["/images/restaurant.webp", "Mangez avec vue", "Restaurants aux arrêts", "/restaurants"],
-              ["/images/cascade.webp", "Explorez", "Excursions et activités", "/offres?type=activite"],
-            ] : [
+            {[
               ["/images/bus.webp", "Voyagez sereinement", "Bus interurbains", "/recherche"],
               ["/images/etape-1.webp", "Réservez chez vous", "Depuis votre téléphone", "/recherche"],
               ["/images/etape-2.webp", "Votre billet QR", "Toujours dans votre poche", "/mes-voyages"],
               ["/images/etape-3.webp", "Embarquez en un scan", "Contrôle rapide à bord", "/securite"],
-            ]).map(([src, title, sub, href]) => (
+            ].map(([src, title, sub, href]) => (
               <Link key={title} href={href} className="group relative aspect-[4/5] overflow-hidden rounded-3xl bg-forest">
                 <img src={src} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
                 <span className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent" />
@@ -202,34 +192,6 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* À la une */}
-        {PARTNERS && featured.length > 0 && (
-          <section className="mt-7">
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-xl font-extrabold text-ink">🏨 Hôtels à la une</h2>
-              <Link href="/hotels" className="text-sm font-extrabold text-forest">Voir tout →</Link>
-            </div>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {featured.map((p) => (
-                <Link key={p.id} href={`/partenaires/${p.slug}`} className="flex gap-3 rounded-2xl border border-ink/10 bg-white p-2 shadow-sm">
-                  <img src={p.image ?? "/images/hotel.webp"} alt="" loading="lazy" className="h-28 w-28 shrink-0 rounded-xl object-cover" />
-                  <span className="flex min-w-0 flex-1 flex-col justify-between py-1">
-                    <span>
-                      <span className="block truncate font-display text-base font-extrabold text-ink">{p.name}</span>
-                      <span className="block truncate text-xs text-ink-soft">📍 {p.city}{p.address ? `, ${p.address}` : ""}</span>
-                      <span className="block text-xs font-bold text-ink">★ {p.rating.toFixed(1)} <span className="font-medium text-ink-soft">({p.reviewCount} avis)</span></span>
-                    </span>
-                    <span className="flex items-end justify-between gap-2">
-                      <span className="font-display text-lg font-extrabold text-danger">{fcfa(p.priceFromFcfa)}<span className="text-[11px] font-semibold text-ink-soft"> / nuit</span></span>
-                      <span className="rounded-full bg-forest px-4 py-2 text-xs font-extrabold text-white">Réserver →</span>
-                    </span>
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
-
         {/* Raccourcis professionnels, bien visibles */}
         {user?.role === "admin" && (
           <Link href="/admin" className="mt-7 flex items-center justify-between rounded-2xl bg-ink px-5 py-4 text-white"><span className="font-display font-extrabold">⚙️ Administration</span><span className="text-orange">Ouvrir →</span></Link>
@@ -239,12 +201,11 @@ export default async function HomePage() {
         )}
         {user?.role !== "agency" && (
           <section className="mt-7">
-            <h2 className="font-display text-xl font-extrabold text-ink">🤝 Devenir partenaire</h2>
-            <p className="mt-1 text-sm text-ink-soft">Gratuit à l&apos;inscription. Chaque profil est vérifié avant publication.</p>
+            <h2 className="font-display text-xl font-extrabold text-ink">🚌 Vous gérez une agence ?</h2>
+            <p className="mt-1 text-sm text-ink-soft">Inscrivez votre agence : chaque profil est vérifié avant publication.</p>
             <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
               {[
                 ["🚌", "Mon agence", "Vendre mes billets de bus", "/connexion?mode=agency"],
-                ...(PARTNERS ? [["🏨", "Mon hôtel", "Recevoir des réservations", "/hotels#partenariat"], ["🍽️", "Mon restaurant", "Commandes aux arrêts du bus", "/restaurants#partenariat"], ["🧭", "Mes offres", "Activités, circuits, logements", "/offres/proposer"]] : []),
               ].map(([emoji, title, sub, href]) => (
                 <Link key={title} href={href} className="rounded-2xl border border-ink/10 bg-white p-4 shadow-sm transition active:scale-95">
                   <span className="text-3xl" aria-hidden>{emoji}</span>

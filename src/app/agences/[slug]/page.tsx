@@ -1,8 +1,9 @@
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/db";
-import { agencies, branches, vehicles } from "@/db/schema";
+import { agencies, branches, favorites, vehicles } from "@/db/schema";
+import { FavoriteButton } from "@/components/FavoriteButton";
 import { getAgencyProfile } from "@/lib/agencyProfile";
 import { currentUser } from "@/lib/auth";
 
@@ -28,6 +29,7 @@ export default async function AgencyFichePage({ params }: { params: Promise<{ sl
     db.execute(sql`select co.name as o, cd.name as d, min(t.price_fcfa) as price, count(*)::int as n from trips t join cities co on co.id = t.origin_city_id join cities cd on cd.id = t.dest_city_id where t.agency_id = ${a.id} and t.depart_at > now() and t.status <> 'cancelled' group by co.name, cd.name order by n desc limit 6`),
     currentUser(),
   ]);
+  const isFavorite = user ? (await db.select({ id: favorites.id }).from(favorites).where(and(eq(favorites.userId, user.id), eq(favorites.kind, "agency"), eq(favorites.ref, a.slug))).limit(1)).length > 0 : false;
   const routeRows = routes.rows as Array<{ o: string; d: string; price: number; n: number }>;
   const cities = Array.from(new Set(guichets.map((g) => g.city)));
   const rated = a.reviewCount > 0;
@@ -55,7 +57,7 @@ export default async function AgencyFichePage({ params }: { params: Promise<{ sl
           <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-2xl bg-white shadow-lg">
             {p?.logoUrl ? <img src={p.logoUrl} alt={`Logo ${a.name}`} className="h-full w-full object-contain" /> : <span className="font-display text-2xl font-extrabold" style={{ color: a.color }}>{a.initials}</span>}
           </div>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <h1 className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">{a.name}</h1>
             {a.tagline && <p className="mt-1 text-sm text-white/80">{a.tagline}</p>}
             <p className="mt-2 flex flex-wrap gap-2 text-[11px] font-extrabold">
@@ -63,6 +65,7 @@ export default async function AgencyFichePage({ params }: { params: Promise<{ sl
               {a.city && <span className="rounded-full bg-white/15 px-2.5 py-1">📍 {a.city}</span>}
             </p>
           </div>
+          <FavoriteButton kind="agency" refId={a.slug} initial={isFavorite} />
         </div>
       </section>
 

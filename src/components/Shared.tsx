@@ -386,11 +386,6 @@ export function StopTimeline({ stops }: { stops: TripResult["stops"] }) {
               </span>
             ))}
           </div>
-          {stop.kind === "nutrition" && (
-            <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-orange/10 px-2 py-1 text-[11px] font-semibold text-ember">
-              <PinIcon className="h-3 w-3" /> Restaurant prévenu du nombre de passagers — commande possible depuis l'app
-            </p>
-          )}
         </li>
       ))}
     </ol>

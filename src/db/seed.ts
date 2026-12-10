@@ -6,9 +6,6 @@ import {
   bookings,
   branches,
   cities,
-  events,
-  mealOrders,
-  partners,
   notifications,
   payments,
   reviews,
@@ -712,15 +709,6 @@ async function runSeed() {
     smsReceipt:
       "AfriVoyage: votre paiement MTN MoMo de 12 500 FCFA est confirmé. Réservation AV-DEMO0001. Bon voyage !",
   });
-  await db.insert(mealOrders).values({
-    bookingId: demoBooking.id,
-    stopName: "Relais routier d'Édéa",
-    restaurant: "Chez Mama Nguena",
-    meal: "Poulet DG + jus de bissap",
-    priceFcfa: 3500,
-    commissionFcfa: 525,
-    status: "commande transmise",
-  });
 
   /* ---------------------------- reviews -------------------------- */
   const reviewSeed = [
@@ -876,229 +864,16 @@ async function runSeed() {
     });
   }
 
-  /* ------------------------- partenaires --------------------------- */
-  const hotelSeed = [
-    { name: "Kribi Beach Lodge", city: "Kribi", price: 45000, rating: 4.7, reviews: 214, image: px(6821435), blurb: "Les pieds dans l'eau, à 6 minutes des chutes de la Lobé", amenities: ["wifi", "clim", "petitDejeuner", "parking", "plage", "navette"], plan: "partenaire", capacity: 42 },
-    { name: "Aurore Suites Bonanjo", city: "Douala", price: 65000, rating: 4.8, reviews: 388, image: px(7974839), blurb: "Suites d'affaires au cœur de Bonanjo, navette gare incluse", amenities: ["wifi", "clim", "petitDejeuner", "salle", "navette"], plan: "premium", capacity: 60 },
-    { name: "Les Collines de Dschang", city: "Dschang", price: 32000, rating: 4.5, reviews: 96, image: px(297985), blurb: "Air frais de l'Ouest, jardin et cuisine bamoun", amenities: ["wifi", "clim", "restaurant", "parking"], plan: "partenaire", capacity: 28 },
-    { name: "Yaoundé Palace Mvan", city: "Yaoundé", price: 55000, rating: 4.4, reviews: 173, image: px(1714976), blurb: "À 400 m de la gare Mvan, idéal correspondances de nuit", amenities: ["wifi", "clim", "petitDejeuner", "salle"], plan: "partenaire", capacity: 74 },
-    { name: "Buéa Mountain View", city: "Buéa", price: 28000, rating: 4.6, reviews: 88, image: px(2259226), blurb: "Vue sur le mont Cameroun, départ des randonnées", amenities: ["wifi", "restaurant", "parking", "guide"], plan: "partenaire", capacity: 22 },
-    { name: "Camp Bénoué Garoua", city: "Garoua", price: 22000, rating: 4.1, reviews: 41, image: px(258154), blurb: "Paillotes au bord de la Bénoué, étape du grand Nord", amenities: ["restaurant", "parking", "clim"], plan: "essentiel", capacity: 18 },
-  ];
-  const restoSeed = [
-    { name: "Chez Mama Nguena", city: "Bafoussam", stop: "Relais routier de Bangangté", price: 3500, rating: 4.8, reviews: 402, image: px(16627892), blurb: "Poulet DG, ndolé et jus de bissap servis en 12 minutes chrono", plan: "partenaire", capacity: 90 },
-    { name: "Le Poisson Braisé d'Édéa", city: "Édéa", stop: "Relais routier d'Édéa", price: 3000, rating: 4.6, reviews: 288, image: px(8352777), blurb: "Tilapia grillé au charbon, bâton de manioc et piment frais", plan: "partenaire", capacity: 120 },
-    { name: "Buka Food Court", city: "Douala", stop: null, price: 4500, rating: 4.5, reviews: 156, image: px(5041489), blurb: "Food court de la gare : eruwu, kokoro, fruits de mer", plan: "partenaire", capacity: 150 },
-    { name: "Ndolé Palace", city: "Yaoundé", stop: null, price: 4000, rating: 4.7, reviews: 231, image: px(20067063), blurb: "Cuisine béti revisitée, salle climatisée et terrasse", plan: "partenaire", capacity: 80 },
-    { name: "Grill de la Falaise", city: "Kribi", stop: "Escale technique de Kribi", price: 5000, rating: 4.4, reviews: 119, image: px(29852479), blurb: "Poissons de mer grillés face à l'Atlantique", plan: "partenaire", capacity: 60 },
-    { name: "Tiko Express Buffet", city: "Tiko", stop: "Escale technique de Tiko", price: 2500, rating: 4.2, reviews: 74, image: px(5041489), blurb: "Buffet rapide pour arrêts de 20 minutes, service à la chaîne", plan: "essentiel", capacity: 100 },
-  ];
-
-  const partnerRows = await db
-    .insert(partners)
-    .values([
-      ...hotelSeed.map((hotel) => ({
-        kind: "hotel",
-        name: hotel.name,
-        slug: hotel.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-        city: hotel.city,
-        address: `${hotel.city} centre, Cameroun`,
-        image: hotel.image,
-        blurb: hotel.blurb,
-        description: `${hotel.name} accueille les voyageurs AfriVoyage à destination. Réservation payée dans l'application, commission partenaire ${hotel.plan === "geo" ? 10 : hotel.plan === "route" ? 12 : 15} %, confirmation immédiate par SMS.`,
-        rating: hotel.rating,
-        reviewCount: hotel.reviews,
-        priceFromFcfa: hotel.price,
-        amenities: hotel.amenities,
-        commissionPct: 5,
-        contactName: `Direction ${hotel.name}`,
-        contactPhone: `+237 6 ${between(50, 99)} ${between(10, 99)} ${between(10, 99)} ${between(10, 99)}`,
-        capacity: hotel.capacity,
-        status: "actif",
-        plan: hotel.plan === "premium" ? "geo" : hotel.plan === "essentiel" ? "vitrine" : hotel.plan,
-        geoLat: 3.5 + Math.random() * 1.2,
-        geoLng: 9.6 + Math.random() * 2,
-      })),
-      ...restoSeed.map((resto) => ({
-        kind: "restaurant",
-        name: resto.name,
-        slug: resto.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-        city: resto.city,
-        address: `${resto.city}, bord de route nationale`,
-        image: resto.image,
-        blurb: resto.blurb,
-        description: `${resto.name} reçoit le nombre exact de passagers et l'heure d'arrivée du bus avant chaque arrêt. Les commandes passées dans l'app sont prêtes à la descente, service en moins de 15 minutes.`,
-        rating: resto.rating,
-        reviewCount: resto.reviews,
-        priceFromFcfa: resto.price,
-        amenities: ["restaurant", "toilettes", "eau", "wifi", "boutique"],
-        commissionPct: 5,
-        contactName: `Gérance ${resto.name}`,
-        contactPhone: `+237 6 ${between(50, 99)} ${between(10, 99)} ${between(10, 99)} ${between(10, 99)}`,
-        capacity: resto.capacity,
-        status: "actif",
-        plan: resto.plan === "essentiel" ? "vitrine" : resto.plan,
-        stopServed: resto.stop ?? undefined,
-      })),
-    ])
-    .returning({ id: partners.id, name: partners.name, kind: partners.kind });
-
-  const partnerId = (name: string) => partnerRows.find((row) => row.name === name)?.id ?? null;
-
-  /* abonnements partenaires */
-  await db.insert(subscriptions).values(
-    partnerRows.map((row, index) => ({
-      ownerKind: "partner",
-      ownerId: row.id,
-      ownerName: row.name,
-      plan: index % 3 === 0 ? "geo" : index % 3 === 1 ? "route" : "vitrine",
-      amount: index % 3 === 0 ? 45000 : index % 3 === 1 ? 25000 : 10000,
-      status: "active",
-      method: index % 2 === 0 ? "mtn" : "orange",
-      transactionRef: `SUB-PT-${2000 + index}`,
-      perks: ["Fiche partenaire", "Paiement dans l'app", "Reçu SMS automatique"],
-      renewsAt: new Date(Date.now() + (10 + index) * 86400000),
-      startedAt: new Date(Date.now() - (20 + index) * 86400000),
-    })),
-  );
-
-  /* ---------------------------- événements ------------------------- */
-  const day = (offset: number, hour: number) => {
-    const date = new Date();
-    date.setDate(date.getDate() + offset);
-    date.setHours(hour, 0, 0, 0);
-    return date;
-  };
-  await db.insert(events).values([
-    {
-      title: "Nuit du Makossa à bord — départ spécial",
-      kind: "agence",
-      agencyId: agencyIds[0],
-      city: "Douala",
-      venue: "Gare General Express, Bonanjo",
-      startsAt: day(4, 21),
-      endsAt: day(5, 3),
-      priceFcfa: 18000,
-      seatsTotal: 60,
-      seatsSold: 41,
-      image: px(4218027),
-      description:
-        "Départ spécial Douala → Yaoundé avec orchestre à bord, collation offerte et arrivée en musique. Billet de bus + événement payés en une seule fois.",
-    },
-    {
-      title: "Portes ouvertes Finex : conduite défensive",
-      kind: "agence",
-      agencyId: agencyIds[1],
-      city: "Bafoussam",
-      venue: "Dépôt Finex Voyages",
-      startsAt: day(9, 9),
-      endsAt: day(9, 15),
-      priceFcfa: 0,
-      seatsTotal: 200,
-      seatsSold: 132,
-      image: px(34612274),
-      description:
-        "Journée gratuite : démonstration du limiteur de vitesse par zone, caméra anti-somnolence, atelier premiers secours. Ouvert aux voyageurs et aux chauffeurs partenaires.",
-    },
-    {
-      title: "Dîner poisson braisé au bord de la Lobé",
-      kind: "restaurant",
-      partnerId: partnerId("Le Poisson Braisé d'Édéa"),
-      city: "Kribi",
-      venue: "Plage de la Lobé",
-      startsAt: day(6, 19),
-      endsAt: day(6, 23),
-      priceFcfa: 12000,
-      seatsTotal: 80,
-      seatsSold: 55,
-      image: px(8352777),
-      description: "Menu tilapia grillé + bissap, transport retour inclus depuis la gare de Kribi. Commande payée dans l'app.",
-    },
-    {
-      title: "Week-end plage & navette AfriVoyage",
-      kind: "hotel",
-      partnerId: partnerId("Kribi Beach Lodge"),
-      city: "Kribi",
-      venue: "Kribi Beach Lodge",
-      startsAt: day(12, 16),
-      endsAt: day(14, 12),
-      priceFcfa: 68000,
-      seatsTotal: 40,
-      seatsSold: 27,
-      image: px(6821435),
-      description: "Deux nuits en chambre double, petit-déjeuner, navette depuis la gare de Douala et excursion aux chutes.",
-    },
-    {
-      title: "Concert live Mballa Jazz",
-      kind: "hotel",
-      partnerId: partnerId("Aurore Suites Bonanjo"),
-      city: "Douala",
-      venue: "Rooftop Aurore Suites",
-      startsAt: day(3, 20),
-      endsAt: day(4, 1),
-      priceFcfa: 20000,
-      seatsTotal: 150,
-      seatsSold: 118,
-      image: px(5192291),
-      description: "Quartet jazz camerounais, dîner tapas et vue sur l'estuaire. Billetterie payée en Mobile Money.",
-    },
-    {
-      title: "Marché artisanal du grand Nord",
-      kind: "hotel",
-      partnerId: partnerId("Camp Bénoué Garoua"),
-      city: "Garoua",
-      venue: "Camp Bénoué",
-      startsAt: day(7, 10),
-      endsAt: day(7, 18),
-      priceFcfa: 2000,
-      seatsTotal: 300,
-      seatsSold: 96,
-      image: px(34015049),
-      description: "Artisanat, tissage et cuisine du Nord. Navette depuis la gare Étoile du Nord toutes les deux heures.",
-    },
-    {
-      title: "Brunch des voyageurs fréquents",
-      kind: "restaurant",
-      partnerId: partnerId("Ndolé Palace"),
-      city: "Yaoundé",
-      venue: "Ndolé Palace, Bastos",
-      startsAt: day(2, 11),
-      endsAt: day(2, 14),
-      priceFcfa: 8000,
-      seatsTotal: 50,
-      seatsSold: 38,
-      image: px(20067063),
-      description: "Réservé aux membres AfriRewards : brunch, remise de points bonus et atelier sécurité routière.",
-    },
-    {
-      title: "Formation sécurité des chauffeurs partenaires",
-      kind: "agence",
-      agencyId: agencyIds[2],
-      city: "Yaoundé",
-      venue: "Centre Aurore Premium",
-      startsAt: day(15, 8),
-      endsAt: day(15, 17),
-      priceFcfa: 5000,
-      seatsTotal: 30,
-      seatsSold: 12,
-      image: px(18889487),
-      description: "Session certifiante : détection de fatigue, conduite en zone dangereuse, gestion d'incident et premiers secours.",
-    },
-  ]);
 }
 
 let seedingPromise: Promise<void> | null = null;
 
 async function datasetIsComplete(): Promise<boolean> {
   const [agencyRow] = await db.select({ value: sql<number>`count(*)::int` }).from(agencies);
-  const [partnerRow] = await db.select({ value: sql<number>`count(*)::int` }).from(partners);
-  const [eventRow] = await db.select({ value: sql<number>`count(*)::int` }).from(events);
   const [tripRow] = await db.select({ value: sql<number>`count(*)::int` }).from(trips);
   const [branchRow] = await db.select({ value: sql<number>`count(*)::int` }).from(branches);
   return (
     (agencyRow?.value ?? 0) > 0 &&
-    (partnerRow?.value ?? 0) > 0 &&
-    (eventRow?.value ?? 0) > 0 &&
     (tripRow?.value ?? 0) > 0 &&
     (branchRow?.value ?? 0) > 0
   );
@@ -1107,8 +882,8 @@ async function datasetIsComplete(): Promise<boolean> {
 async function resetDataset() {
   await db.execute(sql`
     TRUNCATE TABLE users, agencies, vehicles, cities, trips, seats, bookings, tickets, payments,
-      meal_orders, reviews, notifications, waitlist, safety_events, blacklist, sos_alerts,
-      partners, events, subscriptions, orders, branches
+      reviews, notifications, waitlist, safety_events, blacklist, sos_alerts,
+      subscriptions, branches
     RESTART IDENTITY CASCADE
   `);
 }

@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { adminLog, agencies, cities, partners, payouts, subscriptions } from "@/db/schema";
+import { adminLog, agencies, cities, payouts, subscriptions } from "@/db/schema";
 import { notifyUser } from "@/lib/notify";
 import { agencyBalance } from "@/lib/settlement";
 import { currentUser } from "@/lib/auth";
@@ -46,7 +46,7 @@ export async function POST(request: Request) {
     if (agency?.ownerId) await notifyUser({ userId: agency.ownerId, title: "Virement AfriVoyage envoyé", body: `${amount.toLocaleString("fr-FR")} FCFA versés à ${agency.name} (réf. ${reference}).`, kind: "reversement" });
     return Response.json({ ok: true });
   }
-  await trace(user.id, action, `${action.startsWith("partner") ? "partenaire" : action.startsWith("subscription") ? "abonnement" : "agence"} ${id}`, body.decision ? String(body.decision) + (note ? ` · ${note}` : "") : active ? "activé" : "suspendu");
+  await trace(user.id, action, `${action.startsWith("subscription") ? "abonnement" : "agence"} ${id}`, body.decision ? String(body.decision) + (note ? ` · ${note}` : "") : active ? "activé" : "suspendu");
   if (action === "agency-status") {
     const renewal = new Date(Date.now() + 30 * 86400000);
     await db
@@ -62,16 +62,6 @@ export async function POST(request: Request) {
       .update(agencies)
       .set(approved ? { verificationStatus: "verifie", certified: true, verifiedAt: new Date(), verificationNote: null } : { verificationStatus: "refuse", verificationNote: note })
       .where(eq(agencies.id, id));
-    return Response.json({ ok: true });
-  }
-  if (action === "partner-status") {
-    await db.update(partners).set({ status: active ? "actif" : "suspendu" }).where(eq(partners.id, id));
-    return Response.json({ ok: true });
-  }
-  if (action === "partner-verify") {
-    const approved = body.decision === "actif";
-    if (!approved && !note) return fail("Indiquez le motif du refus.");
-    await db.update(partners).set(approved ? { status: "actif", verificationNote: null } : { status: "refuse", verificationNote: note }).where(eq(partners.id, id));
     return Response.json({ ok: true });
   }
   if (action === "subscription-activate") {

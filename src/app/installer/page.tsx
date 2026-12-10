@@ -7,7 +7,6 @@ import { Reveal } from "@/components/Reveal";
 import { SectionTitle } from "@/components/Shared";
 import { AfriMark, BellIcon, CheckIcon, LockIcon, PhoneIcon, QrIcon, ShieldIcon, WalletIcon } from "@/components/Icons";
 import { platformStats } from "@/lib/data";
-import { networkVolumes } from "@/lib/partners";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +28,7 @@ export default async function InstallPage() {
     errorCorrectionLevel: "M",
     color: { dark: "#14201a", light: "#ffffff" },
   });
-  const [stats, volumes] = await Promise.all([platformStats(), networkVolumes()]);
+  const stats = await platformStats();
 
   return (
     <div>
@@ -90,7 +89,7 @@ export default async function InstallPage() {
               {[
                 { value: `${stats.agencies}`, label: "agences" },
                 { value: `${stats.trips}`, label: "départs" },
-                { value: `${volumes.hotels + volumes.restaurants}`, label: "partenaires" },
+                { value: `${stats.tickets}`, label: "billets" },
               ].map((item) => (
                 <div key={item.label} className="rounded-2xl border border-sand/14 bg-sand/6 p-4 text-center">
                   <p className="font-display text-2xl font-extrabold text-paper">{item.value}</p>
@@ -176,7 +175,7 @@ export default async function InstallPage() {
                   { icon: WalletIcon, title: "Paiement Mobile Money", text: "MTN MoMo, Orange Money et carte, avec reçu SMS." },
                   { icon: BellIcon, title: "Rappels & alertes", text: "Rappel 24 h avant le départ, place libérée en liste d'attente, arrivée en ville." },
                   { icon: ShieldIcon, title: "Bouton SOS discret", text: "Position GPS envoyée aux secours et à votre contact de confiance." },
-                  { icon: PhoneIcon, title: "Raccourcis d'icône", text: "Appui long sur l'icône : recherche, billets, IA, console agence, hôtels." },
+                  { icon: PhoneIcon, title: "Raccourcis d'icône", text: "Appui long sur l'icône : recherche, billets, IA, console agence." },
                   { icon: LockIcon, title: "Session conservée", text: "Vous restez connecté d'une ouverture à l'autre, comme une application native." },
                 ].map((item) => (
                   <li key={item.title} className="flex gap-3 rounded-2xl border border-ink/10 bg-sand/40 p-4">

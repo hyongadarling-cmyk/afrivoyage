@@ -115,39 +115,6 @@ export function AgencyLogo({ slug, className, color = "#14201a", initials = "AV"
   }
 }
 
-export function PartnerLogo({
-  kind,
-  className,
-  color = "#116530",
-}: {
-  kind: string;
-  className?: string;
-  color?: string;
-}) {
-  if (kind === "hotel") {
-    return (
-      <Frame className={className} color={color} rounded="rounded-xl">
-        <path d="M12 40V16l12-7 12 7v24" fill="none" stroke={ink} strokeWidth="2.4" strokeLinejoin="round" />
-        <path d="M18 40v-8h5v8M27 20h4v4h-4z" fill="none" stroke={ink} strokeWidth="2" strokeLinejoin="round" />
-        <circle cx="24" cy="24" r="2" fill={ink} />
-      </Frame>
-    );
-  }
-  if (kind === "restaurant") {
-    return (
-      <Frame className={className} color={color} rounded="rounded-xl">
-        <path d="M17 9v12a3 3 0 0 0 6 0V9M20 21v18" fill="none" stroke={ink} strokeWidth="2.4" strokeLinecap="round" />
-        <path d="M31 9c-2 3-3 6-3 9 0 2.6 1.3 4 3 4.4V39" fill="none" stroke={ink} strokeWidth="2.4" strokeLinecap="round" />
-      </Frame>
-    );
-  }
-  return (
-    <Frame className={className} color={color} rounded="rounded-xl">
-      <path d="M9 18h30v5a3 3 0 0 0 0 6v5H9v-5a3 3 0 0 0 0-6z" fill="none" stroke={ink} strokeWidth="2.4" strokeLinejoin="round" />
-      <path d="M20 18v20" stroke={ink} strokeWidth="2" strokeDasharray="3 3" />
-    </Frame>
-  );
-}
 
 export function ProviderMark({ provider, className }: { provider: string; className?: string }) {
   const common = { viewBox: "0 0 24 24", className: cn("h-5 w-5", className), "aria-hidden": true as const };

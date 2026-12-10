@@ -10,7 +10,6 @@ import {
   CheckIcon,
   ChevronIcon,
   LockIcon,
-  MealIcon,
   ShieldIcon,
   UsersIcon,
 } from "@/components/Icons";
@@ -38,13 +37,6 @@ export type PickerUser = {
   trustedContactPhone: string | null;
   selfieRef: string | null;
 } | null;
-
-const MEALS = [
-  { label: "Poulet DG + bissap", price: 3500 },
-  { label: "Ndolé + plantain mûr", price: 3000 },
-  { label: "Brochettes + pain", price: 1500 },
-  { label: "Eru + water fufu", price: 3500 },
-];
 
 export type BoardingBranch = { id: number; name: string; zone: string; kind: string; address: string | null; hours: string; phone: string | null };
 
@@ -75,8 +67,6 @@ export function SeatPicker({
     user?.trustedContactName ? `${user.trustedContactName} · ${user.trustedContactPhone ?? ""}` : "",
   );
   const [selfie, setSelfie] = useState(Boolean(user?.selfieRef));
-  const [mealStop, setMealStop] = useState("");
-  const [mealChoice, setMealChoice] = useState("");
   const [zoneFilter, setZoneFilter] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -98,9 +88,8 @@ export function SeatPicker({
 
   const unitPrice = group && selected.length >= 3 ? Math.round((trip.priceFcfa * (100 - trip.groupDiscountPct)) / 100 / 500) * 500 : trip.priceFcfa;
   const frequentDiscount = user?.frequentMember ? Math.round(unitPrice * 0.1 * selected.length) : 0;
-  const meal = MEALS.find((m) => m.label === mealChoice);
   const insuranceTotal = insurance ? trip.insuranceFcfa * selected.length : 0;
-  const subtotal = unitPrice * selected.length - frequentDiscount + insuranceTotal + (meal ? meal.price : 0);
+  const subtotal = unitPrice * selected.length - frequentDiscount + insuranceTotal;
   const roundTripTotal = roundTrip ? subtotal * 2 : subtotal;
 
   function toggle(label: string) {
@@ -179,24 +168,9 @@ export function SeatPicker({
       setError(data.error ?? "Réservation impossible.");
       return;
     }
-    if (meal && mealStop) {
-      await fetch(`/api/bookings/${data.booking.id}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "meal",
-          stopName: mealStop,
-          restaurant: trip.stops.find((s) => s.name === mealStop)?.restaurant ?? mealStop,
-          meal: meal.label,
-          priceFcfa: meal.price,
-        }),
-      });
-    }
     setBusy(false);
     router.push(`/paiement/${data.booking.id}`);
   }
-
-  const nutritionStops = trip.stops.filter((stop) => stop.kind === "nutrition");
 
   if (!user) {
     return (
@@ -473,55 +447,6 @@ export function SeatPicker({
             )}
           </div>
 
-          {nutritionStops.length > 0 && (
-            <div className="mt-5 rounded-2xl border border-orange/25 bg-orange/6 p-4">
-              <p className="flex items-center gap-2 font-display text-sm font-extrabold text-ember">
-                <MealIcon className="h-4 w-4" /> Commander un repas pour l'arrêt
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-ink-soft">
-                Le restaurant partenaire connaît déjà l'heure d'arrivée du bus et le nombre de passagers : votre plat est
-                prêt, l'arrêt reste court.
-              </p>
-              <div className="mt-3 grid gap-2">
-                {nutritionStops.map((stop) => (
-                  <button
-                    key={stop.name}
-                    type="button"
-                    onClick={() => setMealStop(mealStop === stop.name ? "" : stop.name)}
-                    className={cn(
-                      "flex items-center justify-between rounded-xl border px-3 py-2 text-left text-xs font-bold transition",
-                      mealStop === stop.name
-                        ? "border-orange bg-paper text-ember"
-                        : "border-ink/12 bg-paper/70 text-ink-soft hover:border-orange/50",
-                    )}
-                  >
-                    <span>{stop.name}</span>
-                    <span>T+{Math.floor(stop.etaMin / 60)}h{String(stop.etaMin % 60).padStart(2, "0")} · {stop.durationMin} min</span>
-                  </button>
-                ))}
-              </div>
-              {mealStop && (
-                <div className="mt-3 grid gap-2">
-                  {MEALS.map((item) => (
-                    <button
-                      key={item.label}
-                      type="button"
-                      onClick={() => setMealChoice(mealChoice === item.label ? "" : item.label)}
-                      className={cn(
-                        "flex items-center justify-between rounded-xl border px-3 py-2 text-xs font-bold transition",
-                        mealChoice === item.label
-                          ? "border-forest bg-forest text-paper"
-                          : "border-ink/12 bg-paper text-ink-soft hover:border-forest/50",
-                      )}
-                    >
-                      <span>{item.label}</span>
-                      <span>{fcfa(item.price)}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
         </div>
 
         {/* ------------------------------ summary ------------------------ */}
@@ -532,7 +457,6 @@ export function SeatPicker({
             {frequentDiscount > 0 && <Row label="Réduction Voyageur fréquent (−10 %)" value={`− ${fcfa(frequentDiscount)}`} tone="gold" />}
             {group && selected.length >= 3 && <Row label={`Voyage groupé (−${trip.groupDiscountPct} %)`} value="inclus" tone="gold" />}
             {insurance && selected.length > 0 && <Row label={`Assurance × ${selected.length}`} value={fcfa(insuranceTotal)} />}
-            {meal && <Row label={`Repas · ${meal.label}`} value={fcfa(meal.price)} />}
             {roundTrip && <Row label="Aller-retour (×2)" value={fcfa(roundTripTotal - subtotal)} />}
           </dl>
           <div className="mt-4 flex items-end justify-between border-t border-sand/15 pt-4">
