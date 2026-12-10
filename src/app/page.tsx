@@ -15,7 +15,7 @@ import { sql } from "drizzle-orm";
 export const dynamic = "force-dynamic";
 
 const TILES: Array<{ emoji: string; title: string; sub: string; href?: string; tone: string }> = [
-  { emoji: "🏢", title: "Agences", sub: "Comparer et choisir", href: "/agences", tone: "bg-sky/10" },
+  { emoji: "🏢", title: "Agences", sub: "Voir sur la carte", href: "/agences/carte", tone: "bg-sky/10" },
   { emoji: "🚌", title: "Transports", sub: "Bus interurbains", href: "/recherche", tone: "bg-forest/10" },
   { emoji: "🎫", title: "Mes billets", sub: "Billet QR", href: "/mes-voyages", tone: "bg-orange/15" },
   { emoji: "🛡️", title: "Sécurité", sub: "Agences vérifiées", href: "/securite", tone: "bg-clay/70" },
@@ -103,6 +103,12 @@ export default async function HomePage() {
             <Link href="/destinations" className="mt-4 inline-flex h-11 items-center gap-2 rounded-full bg-orange px-5 text-sm font-extrabold text-ink">Explorer les destinations <span aria-hidden>→</span></Link>
           </div>
         </section>
+
+        {/* Voir une agence */}
+        <form action="/agences/carte" className="mt-4 flex gap-2">
+          <input name="q" placeholder="🔎 Voir une agence : nom ou ville" className="h-12 min-w-0 flex-1 rounded-full border border-ink/15 bg-white px-5 text-sm font-semibold shadow-sm" />
+          <button className="h-12 shrink-0 rounded-full bg-forest px-5 text-sm font-extrabold text-white">Voir</button>
+        </form>
 
         {/* Accès rapides */}
         <section className="mt-5 grid grid-cols-4 gap-2 sm:gap-4">

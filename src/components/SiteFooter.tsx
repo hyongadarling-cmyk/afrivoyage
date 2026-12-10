@@ -11,6 +11,7 @@ const COLUMNS = [
       { href: "/recherche", label: "Rechercher un trajet" },
       { href: "/mes-voyages", label: "Mes billets & QR" },
       { href: "/colis", label: "Suivre un colis" },
+      { href: "/agences/carte", label: "Agences sur la carte" },
       { href: "/profil", label: "Profil & AfriRewards" },
       { href: "/assistant", label: "AfriVoyage IA" },
       { href: "/installer", label: "Installer / télécharger l'app" },

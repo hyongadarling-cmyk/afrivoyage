@@ -1,10 +1,15 @@
-import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { users } from "@/db/schema";
 
-const SECRET = process.env.SESSION_SECRET ?? "afrivoyage-cm-2026-session-secret";
+/* Sans SESSION_SECRET en production, on dérive un secret propre à la base de données plutôt qu'un secret public. */
+const SECRET =
+  process.env.SESSION_SECRET ??
+  (process.env.NODE_ENV === "production" && process.env.DATABASE_URL
+    ? createHash("sha256").update(`afrivoyage-session:${process.env.DATABASE_URL}`).digest("hex")
+    : "afrivoyage-cm-2026-session-secret");
 const COOKIE = "av_session";
 
 export function hashPassword(password: string): string {
