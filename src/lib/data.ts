@@ -611,6 +611,15 @@ export async function agencyConsole(agencyId: number) {
     .filter((r) => r.booking.status === "confirmed" || r.booking.status === "completed")
     .reduce((sum, r) => sum + r.booking.totalFcfa - r.booking.commissionFcfa, 0);
   const commission = reservationRows.reduce((sum, r) => sum + r.booking.commissionFcfa, 0);
+  const monthStart = (offset: number) => { const d = new Date(); d.setDate(1); d.setHours(0, 0, 0, 0); d.setMonth(d.getMonth() - offset); return d; };
+  const monthly = [5, 4, 3, 2, 1, 0].map((offset) => {
+    const from = monthStart(offset).getTime();
+    const to = monthStart(offset - 1).getTime();
+    const net = reservationRows
+      .filter((r) => (r.booking.status === "confirmed" || r.booking.status === "completed") && r.booking.createdAt.getTime() >= from && r.booking.createdAt.getTime() < to)
+      .reduce((sum, r) => sum + r.booking.totalFcfa - r.booking.commissionFcfa, 0);
+    return { month: new Date(from).toISOString(), net };
+  });
   const capacity = agencyTrips.reduce((sum, t) => sum + (zones.get(t.trip.id) ? Object.values(zones.get(t.trip.id)!).reduce((z, v) => z + v.total, 0) : 0), 0);
 
   return {
@@ -636,6 +645,8 @@ export async function agencyConsole(agencyId: number) {
       pending: reservationRows.filter((r) => r.booking.status === "pending").length,
       cancelled: reservationRows.filter((r) => r.booking.status === "cancelled").length,
       checkins: reservationRows.length,
+      departures: agencyTrips.length,
+      monthly,
     },
   };
 }

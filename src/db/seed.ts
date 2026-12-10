@@ -893,6 +893,9 @@ export function ensureSeeded(): Promise<void> {
     seedingPromise = (async () => {
       const complete = await datasetIsComplete().catch(() => false);
       if (!complete) {
+        // Garde-fou : une base qui contient déjà des comptes est une vraie base, on ne la vide jamais.
+        const [userRow] = await db.select({ value: sql<number>`count(*)::int` }).from(users).catch(() => [{ value: 0 }]);
+        if ((userRow?.value ?? 0) > 0) return;
         await resetDataset().catch(() => undefined);
         await runSeed();
       }

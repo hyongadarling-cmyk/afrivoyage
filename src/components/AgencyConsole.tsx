@@ -118,6 +118,8 @@ export type ConsoleData = {
     confirmed: number;
     pending: number;
     cancelled: number;
+    departures: number;
+    monthly: Array<{ month: string; net: number }>;
   };
   subscriptions?: Array<{
     id: number;
@@ -367,36 +369,33 @@ export function AgencyConsole({
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Kpi icon={<WalletIcon className="h-5 w-5" />} value={fcfa(data.stats.revenue)} label="Recettes nettes" hint="Après commission plateforme" />
             <Kpi icon={<UsersIcon className="h-5 w-5" />} value={String(data.stats.soldTickets)} label="Tickets vendus" hint={`${data.stats.confirmed} confirmés · ${data.stats.pending} en attente`} />
-            <Kpi icon={<GaugeIcon className="h-5 w-5" />} value={`${data.stats.fillRate}%`} label="Taux de remplissage" hint={`${data.stats.soldTickets}/${data.stats.capacity} places sur 40 départs`} tone />
+            <Kpi icon={<GaugeIcon className="h-5 w-5" />} value={`${data.stats.fillRate}%`} label="Taux de remplissage" hint={`${data.stats.soldTickets}/${data.stats.capacity} places sur ${data.stats.departures} départ${data.stats.departures > 1 ? "s" : ""}`} tone />
             <Kpi icon={<TrophyIcon className="h-5 w-5" />} value={fcfa(data.stats.commission)} label="Commission AfriVoyage" hint="5 % du volume, reversée à la plateforme" />
           </div>
 
           <div className="grid gap-4 lg:grid-cols-[1.4fr_.6fr]">
             <div className="rounded-[26px] border border-ink/12 bg-paper p-6">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="font-display text-lg font-extrabold">Recettes & remplissage</h2>
-                <p className="text-xs font-semibold text-ink-soft">6 derniers mois · base {fcfa(data.stats.revenue)}</p>
+                <h2 className="font-display text-lg font-extrabold">Recettes nettes par mois</h2>
+                <p className="text-xs font-semibold text-ink-soft">6 derniers mois · après commission</p>
               </div>
-              <div className="mt-5 flex h-40 items-end gap-3">
-                {[0.42, 0.58, 0.51, 0.74, 0.86, 1].map((factor, index) => {
-                  const label = new Date();
-                  label.setMonth(label.getMonth() - (5 - index));
-                  return (
-                    <div key={index} className="flex flex-1 flex-col items-center gap-2">
-                      <div className="flex w-full flex-1 items-end">
-                        <div
-                          className="w-full rounded-t-lg bg-gradient-to-t from-forest to-orange transition-all duration-1000"
-                          style={{ height: `${Math.max(8, factor * 100)}%` }}
-                          title={`${fcfa(Math.round(data.stats.revenue * factor))}`}
-                        />
+              {(() => {
+                const months = data.stats.monthly ?? [];
+                const top = Math.max(1, ...months.map((m) => m.net));
+                if (!months.some((m) => m.net > 0)) return <p className="mt-6 rounded-2xl bg-sand/60 p-5 text-sm text-ink-soft">Aucune vente confirmée sur les 6 derniers mois. Vos recettes apparaîtront ici dès les premiers billets.</p>;
+                return (
+                  <div className="mt-5 flex h-40 items-end gap-3">
+                    {months.map((m) => (
+                      <div key={m.month} className="flex flex-1 flex-col items-center gap-2">
+                        <div className="flex w-full flex-1 items-end">
+                          <div className="w-full rounded-t-lg bg-gradient-to-t from-forest to-orange" style={{ height: `${Math.max(m.net > 0 ? 8 : 2, (m.net / top) * 100)}%` }} title={fcfa(m.net)} />
+                        </div>
+                        <span className="text-[10px] font-bold uppercase tracking-wide text-ink-soft">{new Date(m.month).toLocaleDateString("fr-FR", { month: "short" })}</span>
                       </div>
-                      <span className="text-[10px] font-bold uppercase tracking-wide text-ink-soft">
-                        {label.toLocaleDateString("fr-FR", { month: "short" })}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
+                    ))}
+                  </div>
+                );
+              })()}
             </div>
 
             <div className="rounded-[26px] border border-ink/12 bg-ink p-6 text-sand">
@@ -404,7 +403,7 @@ export function AgencyConsole({
                 <SparkIcon className="h-4 w-4" /> Abonnement en cours
               </p>
               <p className="mt-3 font-display text-2xl font-extrabold capitalize text-paper">
-                {data.agency.subscriptionPlan ?? "essentiel"}
+                {data.agency.subscriptionPlan ?? "aucun"}
               </p>
               <p className="mt-1.5 text-sm text-sand/65">
                 Statut : {data.agency.subscriptionStatus ?? "aucun"} · boost recherche niveau {data.agency.boostLevel}
@@ -967,7 +966,7 @@ export function AgencyConsole({
               <div className="rounded-2xl border border-forest/25 bg-forest/8 px-4 py-3 text-right">
                 <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-ink-soft">Plan actuel</p>
                 <p className="mt-1 font-display text-lg font-extrabold capitalize text-forest">
-                  {data.agency.subscriptionPlan ?? "essentiel"}
+                  {data.agency.subscriptionPlan ?? "aucun"}
                 </p>
                 <p className="text-[11px] font-semibold text-ink-soft">
                   statut : {data.agency.subscriptionStatus ?? "aucun"}

@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Agences de voyage & abonnements — AfriVoyage",
   description:
-    "Classement mensuel des agences de transport : ponctualité, sécurité et satisfaction. Abonnements Essentiel, Pro et Réseau pour les agences.",
+    "Classement mensuel des agences de transport : ponctualité, sécurité et satisfaction. Abonnement pour les agences de voyage.",
 };
 
 type Params = Promise<Record<string, string | string[] | undefined>>;
@@ -172,9 +172,9 @@ export default async function AgencesPage({ searchParams }: { searchParams: Para
 
       <section id="abonnements" className="scroll-mt-24 border-t border-ink/10 bg-sand/40">
         <div className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6">
-          <h2 className="font-display text-3xl font-extrabold text-ink">Abonnements pour les agences</h2>
+          <h2 className="font-display text-3xl font-extrabold text-ink">Vous gérez une agence de voyage ?</h2>
           <p className="mt-2 max-w-2xl text-sm text-ink/70">Publiez vos trajets, validez les billets par QR et gagnez en visibilité.</p>
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
+          <div className="mx-auto mt-8 grid max-w-md gap-5">
             {AGENCY_PLANS.map((plan) => (
               <div
                 key={plan.key}
@@ -190,9 +190,10 @@ export default async function AgencesPage({ searchParams }: { searchParams: Para
                     <li key={perk}>• {perk}</li>
                   ))}
                 </ul>
-                <Link href="/agence" className="mt-5 inline-flex rounded-full bg-forest px-4 py-2 text-xs font-extrabold text-white">
-                  Gérer mon agence
-                </Link>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  <Link href="/connexion?mode=agency&next=/agence" className="inline-flex rounded-full bg-orange px-4 py-2 text-xs font-extrabold text-white">Inscrire mon agence</Link>
+                  <Link href="/agence" className="inline-flex rounded-full border border-forest px-4 py-2 text-xs font-extrabold text-forest">Gérer mon agence</Link>
+                </div>
               </div>
             ))}
           </div>

@@ -1,8 +1,9 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/db";
-import { agencies, branches, favorites, vehicles } from "@/db/schema";
+import { agencies, branches, favorites, reviews, vehicles } from "@/db/schema";
+import { ContactButton } from "@/components/ContactButton";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { getAgencyProfile } from "@/lib/agencyProfile";
 import { currentUser } from "@/lib/auth";
@@ -22,12 +23,13 @@ export default async function AgencyFichePage({ params }: { params: Promise<{ sl
   const { slug } = await params;
   const [a] = await db.select().from(agencies).where(eq(agencies.slug, slug)).limit(1);
   if (!a) notFound();
-  const [p, guichets, fleet, routes, user] = await Promise.all([
+  const [p, guichets, fleet, routes, user, latestReviews] = await Promise.all([
     getAgencyProfile(a.id),
     db.select().from(branches).where(eq(branches.agencyId, a.id)).orderBy(branches.city, branches.zone),
     db.select().from(vehicles).where(eq(vehicles.agencyId, a.id)),
     db.execute(sql`select co.name as o, cd.name as d, min(t.price_fcfa) as price, count(*)::int as n from trips t join cities co on co.id = t.origin_city_id join cities cd on cd.id = t.dest_city_id where t.agency_id = ${a.id} and t.depart_at > now() and t.status <> 'cancelled' group by co.name, cd.name order by n desc limit 6`),
     currentUser(),
+    db.select().from(reviews).where(eq(reviews.agencyId, a.id)).orderBy(desc(reviews.createdAt)).limit(5),
   ]);
   const isFavorite = user ? (await db.select({ id: favorites.id }).from(favorites).where(and(eq(favorites.userId, user.id), eq(favorites.kind, "agency"), eq(favorites.ref, a.slug))).limit(1)).length > 0 : false;
   const routeRows = routes.rows as Array<{ o: string; d: string; price: number; n: number }>;
@@ -129,6 +131,20 @@ export default async function AgencyFichePage({ params }: { params: Promise<{ sl
           </section>
         )}
 
+        {latestReviews.length > 0 && (
+          <section className="rounded-2xl border border-ink/10 bg-white p-5">
+            <h2 className="font-display text-lg font-extrabold text-ink">Avis des voyageurs</h2>
+            <ul className="mt-3 divide-y divide-ink/10">
+              {latestReviews.map((r) => (
+                <li key={r.id} className="py-3 text-sm">
+                  <p className="flex items-center justify-between gap-2"><span className="font-extrabold text-ink">{r.authorName}</span><span className="text-xs font-extrabold text-gold">{"★".repeat(Math.max(1, Math.min(5, r.rating)))}<span className="text-ink/20">{"★".repeat(5 - Math.max(1, Math.min(5, r.rating)))}</span></span></p>
+                  {r.comment && <p className="mt-1 text-ink-soft">{r.comment}</p>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <section className="rounded-2xl border border-ink/10 bg-white p-5">
           <h2 className="font-display text-lg font-extrabold text-ink">Contact</h2>
           <ul className="mt-3 space-y-2 text-sm">
@@ -139,6 +155,7 @@ export default async function AgencyFichePage({ params }: { params: Promise<{ sl
             {p?.address && <li>🏢 {p.address}</li>}
             {!p && <li className="text-ink-soft">Cette agence n&apos;a pas encore complété ses coordonnées.</li>}
           </ul>
+          {!isOwner && <div className="mt-4"><ContactButton kind="agency" refId={a.slug} label="Écrire à l'agence" /></div>}
         </section>
 
         <Link href={`/recherche?agence=${a.slug}${a.city ? `&from=${encodeURIComponent(a.city)}` : ""}`} className="block rounded-full bg-orange py-3.5 text-center text-sm font-extrabold text-white">Voir les départs de {a.name}</Link>
