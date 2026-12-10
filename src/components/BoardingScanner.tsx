@@ -112,24 +112,43 @@ export function BoardingScanner() {
     let timer: ReturnType<typeof setInterval> | undefined;
     (async () => {
       const Detector = (window as unknown as { BarcodeDetector?: new (o: { formats: string[] }) => { detect: (v: HTMLVideoElement) => Promise<Array<{ rawValue: string }>> } }).BarcodeDetector;
-      if (!Detector) {
-        setError("Ce navigateur ne lit pas les QR : utilisez Chrome sur Android, ou la saisie du code.");
-        return setCamera(false);
-      }
       try {
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
           await videoRef.current.play();
         }
-        const detector = new Detector({ formats: ["qr_code"] });
+        let detect: () => Promise<string | null>;
+        if (Detector) {
+          const detector = new Detector({ formats: ["qr_code"] });
+          detect = async () => {
+            if (!videoRef.current) return null;
+            const found = await detector.detect(videoRef.current).catch(() => []);
+            return found[0]?.rawValue ?? null;
+          };
+        } else {
+          /* iPhone, Firefox, ordinateurs : lecture du QR image par image avec jsQR */
+          const jsQR = (await import("jsqr")).default;
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d", { willReadFrequently: true });
+          detect = async () => {
+            const v = videoRef.current;
+            if (!v || !v.videoWidth || !ctx) return null;
+            const width = Math.min(640, v.videoWidth);
+            const height = Math.round((v.videoHeight * width) / v.videoWidth);
+            canvas.width = width;
+            canvas.height = height;
+            ctx.drawImage(v, 0, 0, width, height);
+            const img = ctx.getImageData(0, 0, width, height);
+            return jsQR(img.data, width, height, { inversionAttempts: "dontInvert" })?.data ?? null;
+          };
+        }
         timer = setInterval(async () => {
-          if (!videoRef.current) return;
-          const found = await detector.detect(videoRef.current).catch(() => []);
-          if (found[0]) check(found[0].rawValue);
-        }, 400);
+          const code = await detect();
+          if (code) check(code);
+        }, 350);
       } catch {
-        setError("Caméra refusée ou indisponible.");
+        setError("Caméra refusée ou indisponible : autorisez la caméra dans le navigateur (cadenas de la barre d'adresse), ou saisissez le code du billet.");
         setCamera(false);
       }
     })();
