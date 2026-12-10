@@ -40,7 +40,7 @@ export function AgencyProfileForm({ initial }: { initial: ProfileInit }) {
     const r = await fetch("/api/agency/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, services: f.services.split(",").map((s) => s.trim()).filter(Boolean) }) });
     const d = (await r.json().catch(() => ({}))) as { error?: string; message?: string };
     setBusy(false);
-    setMsg({ ok: r.ok, text: d.error ?? d.message ?? "" });
+    setMsg({ ok: r.ok, text: d.error ?? d.message ?? (r.ok ? "" : `Erreur ${r.status}. Réessayez ou contactez le support.`) });
     if (r.ok) router.refresh();
   };
   const L = ({ t, req }: { t: string; req?: boolean }) => <span className="text-xs font-bold text-ink">{t}{req ? <b className="text-danger"> *</b> : null}</span>;

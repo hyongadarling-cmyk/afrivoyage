@@ -25,7 +25,7 @@ export async function POST(request: Request) {
   const city = txt("city", 90);
   if (logo === undefined || cover === undefined) return Response.json({ error: "Image invalide (JPEG, PNG ou WebP, taille réduite)." }, { status: 400 });
   if (!logo) return Response.json({ error: "Le logo est obligatoire." }, { status: 400 });
-  if (!/^\+?[\d\s]{8,}$/.test(phone)) return Response.json({ error: "Téléphone invalide (ex. +237 6 99 00 11 22)." }, { status: 400 });
+  if (!/^\+?[\d\s().-]{8,}$/.test(phone) || phone.replace(/\D/g, "").length < 8) return Response.json({ error: "Téléphone invalide (ex. +237 6 99 00 11 22)." }, { status: 400 });
   if (address.length < 5) return Response.json({ error: "L'adresse du siège est obligatoire." }, { status: 400 });
   if (city.length < 2) return Response.json({ error: "La ville est obligatoire." }, { status: 400 });
   const email = txt("email", 160);
@@ -46,9 +46,20 @@ export async function POST(request: Request) {
   };
   try {
     await db.insert(agencyProfiles).values(values).onConflictDoUpdate({ target: agencyProfiles.agencyId, set: values });
-  } catch {
-    return Response.json({ error: "La fiche ne peut pas être enregistrée : la table des fiches agence n'est pas encore créée dans la base (voir le fichier SQL du projet)." }, { status: 503 });
+  } catch (e) {
+    const err = e as { code?: string; message?: string; cause?: { code?: string; message?: string } };
+    const code = err.cause?.code ?? err.code ?? "";
+    const detail = String(err.cause?.message ?? err.message ?? "").slice(0, 160);
+    console.error("agency profile save failed", code, detail);
+    const hint = code === "42P01" ? "La table agency_profiles n'existe pas dans cette base." : code === "42501" ? "L'application n'a pas le droit d'écrire dans agency_profiles (droits ou règles RLS Supabase)." : "Erreur base de données.";
+    return Response.json({ error: `${hint} [${code || "?"}] ${detail}` }, { status: 503 });
   }
-  await db.update(agencies).set({ city, tagline: txt("tagline", 220) || null, description: txt("description", 1200) || null, ...(cover !== null ? { coverUrl: cover } : {}) }).where(eq(agencies.id, user.agencyId));
+  try {
+    await db.update(agencies).set({ city, tagline: txt("tagline", 220) || null, description: txt("description", 1200) || null, ...(cover !== null ? { coverUrl: cover } : {}) }).where(eq(agencies.id, user.agencyId));
+  } catch (e) {
+    const err = e as { code?: string; message?: string; cause?: { code?: string; message?: string } };
+    console.error("agency update failed", err.cause?.code ?? err.code, err.message);
+    return Response.json({ error: `Fiche enregistrée mais la ville/description n'a pas pu être mise à jour. [${err.cause?.code ?? err.code ?? "?"}] ${String(err.cause?.message ?? err.message ?? "").slice(0, 120)}` }, { status: 500 });
+  }
   return Response.json({ ok: true, message: "Fiche enregistrée." });
 }
