@@ -19,7 +19,7 @@ export default async function FavoritesPage() {
       </div>
     );
   }
-  const refs = (await db.select({ ref: favorites.ref }).from(favorites).where(eq(favorites.userId, user.id)).orderBy(desc(favorites.createdAt)).limit(100)).map((r) => r.ref);
+  const refs = (await db.select({ ref: favorites.ref }).from(favorites).where(eq(favorites.userId, user.id)).orderBy(desc(favorites.createdAt)).limit(100).catch(() => [])).map((r) => r.ref);
   const rows = refs.length ? await db.select().from(agencies).where(inArray(agencies.slug, refs)) : [];
   return (
     <div className="mx-auto max-w-3xl px-4 py-6">

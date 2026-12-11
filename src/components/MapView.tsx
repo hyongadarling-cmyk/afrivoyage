@@ -3,9 +3,9 @@
 import "leaflet/dist/leaflet.css";
 import type { Map as LMap, CircleMarker } from "leaflet";
 import { useEffect, useRef, useState } from "react";
-import { addMapTools, type Hood } from "@/lib/mapTools";
+import { addMapTools, agencyPin, type Hood } from "@/lib/mapTools";
 
-export type MapMarker = { lat: number; lng: number; label: string; color?: string };
+export type MapMarker = { lat: number; lng: number; label: string; color?: string; main?: boolean };
 type Live = { lat: number; lng: number; updatedAt: string };
 
 export function MapView({ markers, line, liveTripId, height = 260, hoods }: { markers: MapMarker[]; line?: Array<[number, number]>; liveTripId?: number; height?: number; hoods?: Hood[] }) {
@@ -28,7 +28,7 @@ export function MapView({ markers, line, liveTripId, height = 260, hoods }: { ma
       cleanupTools = addMapTools(L, map, el.current, hoods);
       const pts: Array<[number, number]> = [];
       for (const m of markers) {
-        L.circleMarker([m.lat, m.lng], { radius: 8, color: "#fff", weight: 2, fillColor: m.color ?? "#0b6b3a", fillOpacity: 1 }).addTo(map).bindTooltip(m.label);
+        agencyPin(L, m.lat, m.lng, { main: m.main, color: m.color }).addTo(map).bindTooltip(m.label);
         pts.push([m.lat, m.lng]);
       }
       if (line && line.length > 1) L.polyline(line, { color: "#0b4dbb", weight: 3, dashArray: "6 6" }).addTo(map);

@@ -6,9 +6,18 @@ export type Hood = { name: string; city?: string; lat: number; lng: number };
 /* Outils communs à toutes les cartes : plan/satellite, échelle, plein écran, ma position, quartiers au zoom. */
 export function addMapTools(L: Leaflet, map: LMap, container: HTMLElement, hoods: Hood[] = []): () => void {
   const plan = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" });
-  const sat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: "Imagery © Esri" });
-  plan.addTo(map);
+  /* Satellite « hybride » : photo aérienne + routes + noms de lieux, pour rester lisible */
+  const esri = (path: string, extra: object = {}) => L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/${path}/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 19, maxNativeZoom: 18, ...extra });
+  const sat = L.layerGroup([
+    esri("World_Imagery", { attribution: "Imagery © Esri" }),
+    esri("Reference/World_Transportation", { opacity: 0.95 }),
+    esri("Reference/World_Boundaries_and_Places"),
+  ]);
+  let stored: string | null = null;
+  try { stored = localStorage.getItem("avMapLayer"); } catch { /* stockage indisponible */ }
+  (stored === "Satellite" ? sat : plan).addTo(map);
   L.control.layers({ Plan: plan, Satellite: sat }, undefined, { position: "topright" }).addTo(map);
+  map.on("baselayerchange", (e: { name: string }) => { try { localStorage.setItem("avMapLayer", e.name); } catch { /* ignoré */ } });
   L.control.scale({ imperial: false, position: "bottomleft" }).addTo(map);
 
   /* Plein écran */
@@ -78,4 +87,20 @@ export function addMapTools(L: Leaflet, map: LMap, container: HTMLElement, hoods
   drawHoods();
 
   return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; map.off("zoomend moveend", drawHoods); };
+}
+
+/* Repère d'agence : étoile dorée pour l'agence mère, point vert pour une sous-agence, orange si sélectionnée. */
+export function agencyPin(L: Leaflet, lat: number, lng: number, o: { main?: boolean; active?: boolean; color?: string }) {
+  if (o.main) {
+    const size = o.active ? 36 : 30;
+    return L.marker([lat, lng], {
+      icon: L.divIcon({
+        className: "",
+        iconSize: [size, size],
+        iconAnchor: [size / 2, size / 2],
+        html: `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${o.active ? "#f26a1b" : "#f5b400"};border:3px solid #fff;display:grid;place-items:center;font-size:${size - 14}px;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.45)">★</div>`,
+      }),
+    });
+  }
+  return L.circleMarker([lat, lng], { radius: o.active ? 11 : 8, color: "#fff", weight: 2, fillColor: o.active ? "#f26a1b" : o.color ?? "#0b6b3a", fillOpacity: 1 });
 }

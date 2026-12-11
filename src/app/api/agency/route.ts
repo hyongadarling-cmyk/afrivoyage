@@ -204,6 +204,11 @@ export async function POST(request: Request) {
         .where(and(eq(branches.agencyId, user.agencyId), eq(branches.city, city), eq(branches.zone, zone)))
         .limit(1);
       if (existing.length) return Response.json({ error: `Un guichet existe déjà à ${zone} (${city}).` }, { status: 409 });
+      const lat = Number(body.lat), lng = Number(body.lng);
+      const validLat = Number.isFinite(lat) && Number.isFinite(lng) && lat >= 1 && lat <= 14 && lng >= 8 && lng <= 17;
+      const [anyBranch] = await db.select({ id: branches.id }).from(branches).where(eq(branches.agencyId, user.agencyId)).limit(1);
+      const wantMain = body.isMain === true || !anyBranch;
+      if (wantMain) await db.update(branches).set({ isMain: false }).where(eq(branches.agencyId, user.agencyId));
       const [created] = await db
         .insert(branches)
         .values({
@@ -216,8 +221,9 @@ export async function POST(request: Request) {
           phone: String(body.phone ?? ""),
           hours: String(body.hours ?? "05:00 – 21:00"),
           counters: Number(body.counters ?? 2),
-          lat: body.lat ? Number(body.lat) : null,
-          lng: body.lng ? Number(body.lng) : null,
+          lat: validLat ? lat : null,
+          lng: validLat ? lng : null,
+          isMain: wantMain,
         })
         .returning();
       return Response.json({
@@ -225,6 +231,22 @@ export async function POST(request: Request) {
         branch: created,
         message: `Guichet « ${created.name} » ouvert : il devient un point d'embarquement sélectionnable pour vos départs.`,
       });
+    }
+
+    if (action === "set-main") {
+      const [target] = await db.select({ id: branches.id }).from(branches).where(and(eq(branches.id, Number(body.branchId)), eq(branches.agencyId, user.agencyId))).limit(1);
+      if (!target) return Response.json({ error: "Guichet introuvable." }, { status: 404 });
+      await db.update(branches).set({ isMain: false }).where(eq(branches.agencyId, user.agencyId));
+      await db.update(branches).set({ isMain: true }).where(eq(branches.id, target.id));
+      return Response.json({ ok: true, message: "Agence mère mise à jour : les autres points deviennent des sous-agences." });
+    }
+
+    if (action === "set-position") {
+      const lat = Number(body.lat), lng = Number(body.lng);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < 1 || lat > 14 || lng < 8 || lng > 17) return Response.json({ error: "Position hors du Cameroun ou invalide." }, { status: 400 });
+      const done = await db.update(branches).set({ lat, lng }).where(and(eq(branches.id, Number(body.branchId)), eq(branches.agencyId, user.agencyId))).returning({ id: branches.id });
+      if (!done.length) return Response.json({ error: "Guichet introuvable." }, { status: 404 });
+      return Response.json({ ok: true, message: "Position GPS enregistrée : le point apparaît sur la carte." });
     }
 
     if (action === "resolve-alert") {

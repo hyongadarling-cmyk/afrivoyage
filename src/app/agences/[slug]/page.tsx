@@ -36,6 +36,7 @@ export default async function AgencyFichePage({ params }: { params: Promise<{ sl
   const isFavorite = user ? (await db.select({ id: favorites.id }).from(favorites).where(and(eq(favorites.userId, user.id), eq(favorites.kind, "agency"), eq(favorites.ref, a.slug))).limit(1)).length > 0 : false;
   const hoods = guichets.length ? await db.select().from(neighborhoods).catch(() => []) : [];
   const mapPts = guichets.map((g) => ({ g, pos: branchPos(g, hoods) })).filter((x): x is { g: (typeof guichets)[number]; pos: { lat: number; lng: number } } => x.pos !== null);
+  const motherId = ([...guichets].sort((x, y) => x.id - y.id).find((g) => g.isMain) ?? [...guichets].sort((x, y) => x.id - y.id)[0])?.id;
   const cityFallback = mapPts.length === 0 && a.city ? cityCoords(a.city) : null;
   const routeRows = routes.rows as Array<{ o: string; d: string; price: number; n: number }>;
   const cities = Array.from(new Set(guichets.map((g) => g.city)));
@@ -122,27 +123,44 @@ export default async function AgencyFichePage({ params }: { params: Promise<{ sl
           </section>
         )}
 
-        {guichets.length > 0 && (
-          <section className="rounded-2xl border border-ink/10 bg-white p-5">
-            <h2 className="font-display text-lg font-extrabold text-ink">Où prendre mon billet</h2>
-            <div className="mt-3 space-y-2">
-              {guichets.map((g) => (
-                <div key={g.id} className="rounded-xl bg-sand/60 p-3 text-xs">
-                  <p className="font-extrabold text-ink">📍 {g.city} · {g.zone}</p>
-                  <p className="mt-0.5 text-ink-soft">{[g.address, g.hours, g.phone].filter(Boolean).join(" · ")}</p>
+        {guichets.length > 0 && (() => {
+          const sorted = [...guichets].sort((x, y) => x.id - y.id);
+          const mother = sorted.find((g) => g.isMain) ?? sorted[0];
+          const subs = sorted.filter((g) => g.id !== mother.id);
+          const byCity = new Map<string, typeof subs>();
+          subs.forEach((g) => byCity.set(g.city, [...(byCity.get(g.city) ?? []), g]));
+          return (
+            <section className="rounded-2xl border border-ink/10 bg-white p-5">
+              <h2 className="font-display text-lg font-extrabold text-ink">Où prendre mon billet</h2>
+              <div className="mt-3 rounded-xl border border-gold/60 bg-gold/10 p-3 text-xs">
+                <p className="font-extrabold text-ink"><span className="mr-1.5 rounded-full bg-gold px-2 py-0.5 text-[10px] uppercase">★ Agence mère</span>{mother.city} · {mother.zone}</p>
+                <p className="mt-1 text-ink-soft">{[mother.address, mother.hours, mother.phone].filter(Boolean).join(" · ")}</p>
+              </div>
+              {subs.length > 0 && <p className="mt-4 text-[11px] font-extrabold uppercase tracking-wide text-ink-soft">{subs.length} sous-agence{subs.length > 1 ? "s" : ""} · {byCity.size} ville{byCity.size > 1 ? "s" : ""}</p>}
+              {[...byCity.entries()].map(([city, rows]) => (
+                <div key={city} className="mt-2">
+                  <p className="text-xs font-extrabold text-ink">{city}</p>
+                  <div className="mt-1 space-y-2">
+                    {rows.map((g) => (
+                      <div key={g.id} className="rounded-xl bg-sand/60 p-3 text-xs">
+                        <p className="font-extrabold text-ink">📍 {g.zone}</p>
+                        <p className="mt-0.5 text-ink-soft">{[g.address, g.hours, g.phone].filter(Boolean).join(" · ")}</p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               ))}
-            </div>
-          </section>
-        )}
+            </section>
+          );
+        })()}
 
         {(mapPts.length > 0 || cityFallback) && (
           <section className="rounded-2xl border border-ink/10 bg-white p-5">
             <h2 className="font-display text-lg font-extrabold text-ink">Où nous trouver</h2>
-            <div className="mt-3"><MapView markers={mapPts.length ? mapPts.map((x) => ({ ...x.pos, label: `${x.g.name} · ${x.g.city}` })) : cityFallback ? [{ lat: cityFallback[0], lng: cityFallback[1], label: `${a.name} · ${a.city}` }] : []} height={260} hoods={hoods.filter((h) => h.lat != null && h.lng != null).map((h) => ({ name: h.name, lat: h.lat as number, lng: h.lng as number }))} /></div>
+            <div className="mt-3"><MapView markers={mapPts.length ? mapPts.map((x) => ({ ...x.pos, main: x.g.id === motherId, label: `${x.g.id === motherId ? "Agence mère" : "Sous-agence"} · ${x.g.zone}, ${x.g.city}` })) : cityFallback ? [{ lat: cityFallback[0], lng: cityFallback[1], label: `${a.name} · ${a.city}` }] : []} height={260} hoods={hoods.filter((h) => h.lat != null && h.lng != null).map((h) => ({ name: h.name, lat: h.lat as number, lng: h.lng as number }))} /></div>
             {mapPts.length === 0 && <p className="mt-2 text-xs text-ink-soft">Position approximative (centre-ville) : l&apos;agence n&apos;a pas encore indiqué son emplacement exact.</p>}
             <div className="mt-3 flex flex-wrap gap-2">
-              {mapPts.slice(0, 4).map((x) => <a key={x.g.id} href={directionsUrl(x.pos.lat, x.pos.lng)} target="_blank" rel="noopener noreferrer" className="rounded-full border border-forest px-3 py-1.5 text-xs font-extrabold text-forest">Itinéraire · {x.g.city}</a>)}
+              {mapPts.slice(0, 4).map((x) => <a key={x.g.id} href={directionsUrl(x.pos.lat, x.pos.lng)} target="_blank" rel="noopener noreferrer" className="rounded-full border border-forest px-3 py-1.5 text-xs font-extrabold text-forest">Itinéraire · {x.g.id === motherId ? "agence mère" : x.g.zone}</a>)}
             </div>
           </section>
         )}

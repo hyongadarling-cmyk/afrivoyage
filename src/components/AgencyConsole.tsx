@@ -186,6 +186,9 @@ export function AgencyConsole({
     city: cities[0]?.name ?? "Douala",
     zone: "",
     kind: "guichet",
+    lat: "",
+    lng: "",
+    isMain: false,
     address: "",
     phone: "",
     hours: "05:00 – 21:00",
@@ -1141,16 +1144,19 @@ export function AgencyConsole({
                 phone: branchForm.phone.trim(),
                 hours: branchForm.hours,
                 counters: Number(branchForm.counters),
+                lat: branchForm.lat,
+                lng: branchForm.lng,
+                isMain: branchForm.isMain,
               });
               if (result) {
                 setFeedback({ tone: "ok", text: result.message ?? "Guichet ajouté." });
-                setBranchForm({ ...branchForm, zone: "", address: "", phone: "" });
+                setBranchForm({ ...branchForm, zone: "", address: "", phone: "", lat: "", lng: "", isMain: false });
               }
             }}
           >
             <h2 className="font-display text-lg font-extrabold">Ouvrir un guichet</h2>
             <p className="mt-1.5 text-sm text-ink-soft">
-              Une agence est identifiable par <strong>ville + zone</strong>. Chaque guichet publié devient un point
+              L&apos;<strong>agence mère</strong> est votre siège ; chaque autre point (quartier, ville) est une <strong>sous-agence</strong> rattachée à elle. Un point est identifié par <strong>ville + zone</strong>. Chaque guichet publié devient un point
               d'embarquement : il apparaît sur la fiche du trajet, sur le billet QR et sur la fiche forces de l'ordre.
             </p>
             <div className="mt-5 grid gap-4">
@@ -1217,6 +1223,27 @@ export function AgencyConsole({
                   />
                 </label>
               </div>
+              <label className="flex items-start gap-2.5 rounded-xl bg-sand/60 p-3 text-sm font-semibold">
+                <input type="checkbox" checked={branchForm.isMain} onChange={(event) => setBranchForm({ ...branchForm, isMain: event.target.checked })} className="mt-0.5 h-4 w-4" />
+                <span>C&apos;est l&apos;<strong>agence mère</strong> (siège). Les autres points de votre réseau restent des sous-agences, rattachées à elle.</span>
+              </label>
+              <div className="rounded-xl bg-sand/60 p-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!("geolocation" in navigator)) return setFeedback({ tone: "error", text: "La localisation n'est pas disponible sur cet appareil." });
+                    navigator.geolocation.getCurrentPosition(
+                      (pos) => { setBranchForm((f) => ({ ...f, lat: String(pos.coords.latitude), lng: String(pos.coords.longitude) })); setFeedback({ tone: "ok", text: "Position GPS prise : elle sera enregistrée avec ce guichet." }); },
+                      () => setFeedback({ tone: "error", text: "Autorisez la localisation dans le navigateur, puis réessayez." }),
+                      { enableHighAccuracy: true, timeout: 20000 },
+                    );
+                  }}
+                  className="rounded-full border border-forest px-4 py-2 text-xs font-extrabold text-forest"
+                >
+                  📍 Utiliser ma position actuelle
+                </button>
+                <p className="mt-1.5 text-[11px] text-ink-soft">{branchForm.lat ? "Position GPS prête." : "Placez-vous devant le guichet : les voyageurs le verront sur la carte."}</p>
+              </div>
               <button
                 type="submit"
                 disabled={busy}
@@ -1261,7 +1288,7 @@ export function AgencyConsole({
                           <li key={branch.id} className="rounded-2xl border border-ink/10 bg-sand/40 p-3.5">
                             <p className="font-display text-sm font-extrabold">
                               {branch.zone}
-                              {branch.isMain && <span className="ml-2 text-[10px] font-bold uppercase tracking-wide text-forest">siège</span>}
+                              {branch.isMain ? <span className="ml-2 rounded-full bg-gold/30 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-ink">★ agence mère</span> : <span className="ml-2 text-[10px] font-bold uppercase tracking-wide text-ink-soft">sous-agence</span>}
                             </p>
                             <p className="mt-1 text-[11px] text-ink-soft">{branch.name}</p>
                             <p className="mt-1 text-[11px] text-ink-soft">{branch.address}</p>
@@ -1284,6 +1311,23 @@ export function AgencyConsole({
                                   GPS ↗
                                 </a>
                               )}
+                              {!branch.isMain && (
+                                <button type="button" onClick={async () => { const r = await post({ action: "set-main", branchId: branch.id }); if (r) setFeedback({ tone: "ok", text: r.message ?? "Agence mère mise à jour." }); }} className="text-[11px] font-extrabold text-forest hover:text-orange">★ Définir comme agence mère</button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (!("geolocation" in navigator)) return setFeedback({ tone: "error", text: "La localisation n'est pas disponible sur cet appareil." });
+                                  navigator.geolocation.getCurrentPosition(
+                                    async (pos) => { const r = await post({ action: "set-position", branchId: branch.id, lat: pos.coords.latitude, lng: pos.coords.longitude }); if (r) setFeedback({ tone: "ok", text: r.message ?? "Position enregistrée." }); },
+                                    () => setFeedback({ tone: "error", text: "Autorisez la localisation dans le navigateur, puis réessayez." }),
+                                    { enableHighAccuracy: true, timeout: 20000 },
+                                  );
+                                }}
+                                className="text-[11px] font-extrabold text-forest hover:text-orange"
+                              >
+                                📍 {branch.lat ? "Mettre à jour la position" : "Localiser ici"}
+                              </button>
                             </div>
                           </li>
                         ))}
