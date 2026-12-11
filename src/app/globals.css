@@ -196,3 +196,6 @@ img { content-visibility: auto; }
 
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+.hood-label { background: rgba(255,255,255,.85); border: 0; box-shadow: none; color: #334155; font-size: 10px; font-weight: 700; padding: 0 4px; }
+.hood-label::before { display: none; }

@@ -5,6 +5,7 @@ import type { Map as LMap, LayerGroup } from "leaflet";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { directionsUrl, normName } from "@/lib/geo";
+import { addMapTools, type Hood } from "@/lib/mapTools";
 
 export type ExplorerAgency = {
   slug: string; name: string; rating: number; reviews: number; rank: number | null; cities: string[]; approx: boolean;
@@ -18,7 +19,7 @@ function dist(a: Me, b: Me) {
   return 6371 * 2 * Math.asin(Math.sqrt(h));
 }
 
-export function AgencyExplorer({ agencies, initialQuery = "" }: { agencies: ExplorerAgency[]; initialQuery?: string }) {
+export function AgencyExplorer({ agencies, initialQuery = "", hoods = [] }: { agencies: ExplorerAgency[]; initialQuery?: string; hoods?: Hood[] }) {
   const el = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LMap | null>(null);
   const layerRef = useRef<LayerGroup | null>(null);
@@ -46,18 +47,19 @@ export function AgencyExplorer({ agencies, initialQuery = "" }: { agencies: Expl
 
   useEffect(() => {
     let cancelled = false;
+    let cleanupTools: (() => void) | undefined;
     (async () => {
       const L = (await import("leaflet")).default as unknown as typeof import("leaflet");
       if (cancelled || !el.current) return;
-      const map = L.map(el.current, { scrollWheelZoom: true }).setView([5.5, 12.2], 6);
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap" }).addTo(map);
+      const map = L.map(el.current, { scrollWheelZoom: true, maxZoom: 19 }).setView([5.5, 12.2], 6);
+      cleanupTools = addMapTools(L, map, el.current, hoods);
       layerRef.current = L.layerGroup().addTo(map);
       meLayer.current = L.layerGroup().addTo(map);
       mapRef.current = map;
       LRef.current = L;
       setReady(true);
     })();
-    return () => { cancelled = true; mapRef.current?.remove(); mapRef.current = null; setReady(false); };
+    return () => { cancelled = true; cleanupTools?.(); mapRef.current?.remove(); mapRef.current = null; setReady(false); };
   }, []);
 
   useEffect(() => {
@@ -77,7 +79,7 @@ export function AgencyExplorer({ agencies, initialQuery = "" }: { agencies: Expl
     }
     if (selected) {
       const a = list.find((x) => x.slug === selected);
-      if (a?.points[0]) map.setView([a.points[0].lat, a.points[0].lng], Math.max(map.getZoom(), 11));
+      if (a?.points[0]) map.setView([a.points[0].lat, a.points[0].lng], Math.max(map.getZoom(), 14));
     } else if (pts.length > 1) map.fitBounds(pts, { padding: [30, 30], maxZoom: 12 });
     else if (pts.length === 1) map.setView(pts[0], 12);
     // eslint-disable-next-line react-hooks/exhaustive-deps

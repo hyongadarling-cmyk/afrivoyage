@@ -3,11 +3,12 @@
 import "leaflet/dist/leaflet.css";
 import type { Map as LMap, CircleMarker } from "leaflet";
 import { useEffect, useRef, useState } from "react";
+import { addMapTools, type Hood } from "@/lib/mapTools";
 
 export type MapMarker = { lat: number; lng: number; label: string; color?: string };
 type Live = { lat: number; lng: number; updatedAt: string };
 
-export function MapView({ markers, line, liveTripId, height = 260 }: { markers: MapMarker[]; line?: Array<[number, number]>; liveTripId?: number; height?: number }) {
+export function MapView({ markers, line, liveTripId, height = 260, hoods }: { markers: MapMarker[]; line?: Array<[number, number]>; liveTripId?: number; height?: number; hoods?: Hood[] }) {
   const el = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LMap | null>(null);
   const LRef = useRef<typeof import("leaflet") | null>(null);
@@ -15,15 +16,16 @@ export function MapView({ markers, line, liveTripId, height = 260 }: { markers: 
   const [ready, setReady] = useState(false);
   const [live, setLive] = useState<Live | null>(null);
   const [loaded, setLoaded] = useState(!liveTripId);
-  const key = JSON.stringify({ markers, line });
+  const key = JSON.stringify({ markers, line, h: hoods?.length ?? 0 });
 
   useEffect(() => {
     let cancelled = false;
+    let cleanupTools: (() => void) | undefined;
     (async () => {
       const L = (await import("leaflet")).default as unknown as typeof import("leaflet");
       if (cancelled || !el.current) return;
-      const map = L.map(el.current, { scrollWheelZoom: false, attributionControl: true });
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap" }).addTo(map);
+      const map = L.map(el.current, { scrollWheelZoom: false, attributionControl: true, maxZoom: 19 });
+      cleanupTools = addMapTools(L, map, el.current, hoods);
       const pts: Array<[number, number]> = [];
       for (const m of markers) {
         L.circleMarker([m.lat, m.lng], { radius: 8, color: "#fff", weight: 2, fillColor: m.color ?? "#0b6b3a", fillOpacity: 1 }).addTo(map).bindTooltip(m.label);
@@ -32,7 +34,7 @@ export function MapView({ markers, line, liveTripId, height = 260 }: { markers: 
       if (line && line.length > 1) L.polyline(line, { color: "#0b4dbb", weight: 3, dashArray: "6 6" }).addTo(map);
       const all = [...pts, ...(line ?? [])];
       if (all.length > 1) map.fitBounds(all, { padding: [30, 30] });
-      else if (all.length === 1) map.setView(all[0], 13);
+      else if (all.length === 1) map.setView(all[0], 15);
       else map.setView([5.5, 12.2], 6);
       mapRef.current = map;
       LRef.current = L;
@@ -40,6 +42,7 @@ export function MapView({ markers, line, liveTripId, height = 260 }: { markers: 
     })();
     return () => {
       cancelled = true;
+      cleanupTools?.();
       mapRef.current?.remove();
       mapRef.current = null;
       liveRef.current = null;

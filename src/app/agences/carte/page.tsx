@@ -29,7 +29,7 @@ export default async function AgencyMapPage({ searchParams }: { searchParams: Pr
         <h1 className="font-display text-2xl font-extrabold text-ink">Voir une agence</h1>
         <p className="text-sm text-ink-soft">Cherchez une agence, touchez-la sur la carte ou dans la liste, puis ouvrez sa fiche.</p>
       </div>
-      <AgencyExplorer agencies={items} initialQuery={q} />
+      <AgencyExplorer agencies={items} initialQuery={q} hoods={hoods.filter((h) => h.lat != null && h.lng != null).map((h) => ({ name: h.name, city: h.city, lat: h.lat as number, lng: h.lng as number }))} />
     </div>
   );
 }

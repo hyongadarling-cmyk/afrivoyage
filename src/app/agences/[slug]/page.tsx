@@ -139,7 +139,7 @@ export default async function AgencyFichePage({ params }: { params: Promise<{ sl
         {(mapPts.length > 0 || cityFallback) && (
           <section className="rounded-2xl border border-ink/10 bg-white p-5">
             <h2 className="font-display text-lg font-extrabold text-ink">Où nous trouver</h2>
-            <div className="mt-3"><MapView markers={mapPts.length ? mapPts.map((x) => ({ ...x.pos, label: `${x.g.name} · ${x.g.city}` })) : cityFallback ? [{ lat: cityFallback[0], lng: cityFallback[1], label: `${a.name} · ${a.city}` }] : []} height={260} /></div>
+            <div className="mt-3"><MapView markers={mapPts.length ? mapPts.map((x) => ({ ...x.pos, label: `${x.g.name} · ${x.g.city}` })) : cityFallback ? [{ lat: cityFallback[0], lng: cityFallback[1], label: `${a.name} · ${a.city}` }] : []} height={260} hoods={hoods.filter((h) => h.lat != null && h.lng != null).map((h) => ({ name: h.name, lat: h.lat as number, lng: h.lng as number }))} /></div>
             {mapPts.length === 0 && <p className="mt-2 text-xs text-ink-soft">Position approximative (centre-ville) : l&apos;agence n&apos;a pas encore indiqué son emplacement exact.</p>}
             <div className="mt-3 flex flex-wrap gap-2">
               {mapPts.slice(0, 4).map((x) => <a key={x.g.id} href={directionsUrl(x.pos.lat, x.pos.lng)} target="_blank" rel="noopener noreferrer" className="rounded-full border border-forest px-3 py-1.5 text-xs font-extrabold text-forest">Itinéraire · {x.g.city}</a>)}
