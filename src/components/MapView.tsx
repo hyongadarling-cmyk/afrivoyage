@@ -3,12 +3,13 @@
 import "leaflet/dist/leaflet.css";
 import type { Map as LMap, CircleMarker } from "leaflet";
 import { useEffect, useRef, useState } from "react";
-import { addMapTools, agencyPin, type Hood } from "@/lib/mapTools";
+import { addMapTools, agencyPin, drawRoad, fetchRoadRoute, fmtRoute, type Hood } from "@/lib/mapTools";
 
 export type MapMarker = { lat: number; lng: number; label: string; color?: string; main?: boolean };
 type Live = { lat: number; lng: number; updatedAt: string };
 
-export function MapView({ markers, line, liveTripId, height = 260, hoods }: { markers: MapMarker[]; line?: Array<[number, number]>; liveTripId?: number; height?: number; hoods?: Hood[] }) {
+export function MapView({ markers, line, liveTripId, height = 260, hoods, road }: { markers: MapMarker[]; line?: Array<[number, number]>; liveTripId?: number; height?: number; hoods?: Hood[]; road?: boolean }) {
+  const [routeInfo, setRouteInfo] = useState("");
   const el = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LMap | null>(null);
   const LRef = useRef<typeof import("leaflet") | null>(null);
@@ -31,7 +32,7 @@ export function MapView({ markers, line, liveTripId, height = 260, hoods }: { ma
         agencyPin(L, m.lat, m.lng, { main: m.main, color: m.color }).addTo(map).bindTooltip(m.label);
         pts.push([m.lat, m.lng]);
       }
-      if (line && line.length > 1) L.polyline(line, { color: "#0b4dbb", weight: 3, dashArray: "6 6" }).addTo(map);
+      const straight = line && line.length > 1 ? L.polyline(line, { color: "#0b4dbb", weight: 3, dashArray: "6 6" }).addTo(map) : null;
       const all = [...pts, ...(line ?? [])];
       if (all.length > 1) map.fitBounds(all, { padding: [30, 30] });
       else if (all.length === 1) map.setView(all[0], 15);
@@ -39,6 +40,16 @@ export function MapView({ markers, line, liveTripId, height = 260, hoods }: { ma
       mapRef.current = map;
       LRef.current = L;
       setReady(true);
+      if (road && line && line.length === 2) {
+        fetchRoadRoute(line[0], line[1]).then((rt) => {
+          if (cancelled || !rt || mapRef.current !== map) return;
+          straight?.remove();
+          const g = L.layerGroup().addTo(map);
+          drawRoad(L, rt, g);
+          map.fitBounds(rt.coords, { padding: [30, 30] });
+          setRouteInfo(fmtRoute(rt));
+        });
+      }
     })();
     return () => {
       cancelled = true;
@@ -81,6 +92,7 @@ export function MapView({ markers, line, liveTripId, height = 260, hoods }: { ma
   return (
     <div>
       <div ref={el} style={{ height }} className="z-0 w-full overflow-hidden rounded-2xl border border-ink/10 bg-sand/40" />
+      {routeInfo && <p className="mt-2 text-xs font-bold text-ink-soft">🛣️ Route : {routeInfo} (estimation)</p>}
       {liveTripId && loaded && (
         <p className={`mt-2 text-xs font-bold ${live ? "text-forest" : "text-ink-soft"}`}>
           {live ? `🟠 Bus localisé en direct (mis à jour il y a ${mins < 1 ? "moins d'1" : mins} min)` : "Position du bus non partagée pour l'instant."}

@@ -5,7 +5,7 @@ import type { Map as LMap, LayerGroup } from "leaflet";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { directionsUrl, normName } from "@/lib/geo";
-import { addMapTools, agencyPin, type Hood } from "@/lib/mapTools";
+import { addMapTools, agencyPin, drawRoad, fetchRoadRoute, fmtRoute, type Hood } from "@/lib/mapTools";
 import { FavoriteButton } from "@/components/FavoriteButton";
 
 export type ExplorerAgency = {
@@ -23,6 +23,9 @@ function dist(a: Me, b: Me) {
 
 export function AgencyExplorer({ agencies, initialQuery = "", hoods = [], favs = [] }: { agencies: ExplorerAgency[]; initialQuery?: string; hoods?: Hood[]; favs?: string[] }) {
   const [onlyFav, setOnlyFav] = useState(false);
+  const routeLayer = useRef<LayerGroup | null>(null);
+  const routeFor = useRef<string | null>(null);
+  const [routeMsg, setRouteMsg] = useState("");
   const el = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LMap | null>(null);
   const layerRef = useRef<LayerGroup | null>(null);
@@ -56,6 +59,7 @@ export function AgencyExplorer({ agencies, initialQuery = "", hoods = [], favs =
       if (cancelled || !el.current) return;
       const map = L.map(el.current, { scrollWheelZoom: true, maxZoom: 19 }).setView([5.5, 12.2], 6);
       cleanupTools = addMapTools(L, map, el.current, hoods);
+      routeLayer.current = L.layerGroup().addTo(map);
       layerRef.current = L.layerGroup().addTo(map);
       meLayer.current = L.layerGroup().addTo(map);
       mapRef.current = map;
@@ -68,6 +72,7 @@ export function AgencyExplorer({ agencies, initialQuery = "", hoods = [], favs =
   useEffect(() => {
     const map = mapRef.current, L = LRef.current, layer = layerRef.current;
     if (!ready || !map || !L || !layer) return;
+    if (routeFor.current && routeFor.current !== selected) { routeLayer.current?.clearLayers(); routeFor.current = null; setRouteMsg(""); }
     layer.clearLayers();
     const pts: Array<[number, number]> = [];
     for (const a of list) {
@@ -80,7 +85,9 @@ export function AgencyExplorer({ agencies, initialQuery = "", hoods = [], favs =
         pts.push([p.lat, p.lng]);
       }
     }
-    if (selected) {
+    if (selected && routeFor.current === selected) {
+      /* une route est affichée : on ne recentre pas la carte */
+    } else if (selected) {
       const a = list.find((x) => x.slug === selected);
       if (a?.points[0]) map.setView([a.points[0].lat, a.points[0].lng], Math.max(map.getZoom(), 14));
     } else if (pts.length > 1) map.fitBounds(pts, { padding: [30, 30], maxZoom: 12 });
@@ -94,6 +101,27 @@ export function AgencyExplorer({ agencies, initialQuery = "", hoods = [], favs =
     layer.clearLayers();
     L.circleMarker([me.lat, me.lng], { radius: 9, color: "#fff", weight: 3, fillColor: "#1d6ff2", fillOpacity: 1 }).addTo(layer).bindTooltip("Vous êtes ici");
   }, [ready, me]);
+
+  async function showRoute() {
+    const a = current;
+    if (!a?.points[0] || !LRef.current || !routeLayer.current) return;
+    setRouteMsg("Calcul de la route…");
+    let from = me;
+    if (!from) {
+      from = await new Promise<Me | null>((resolve) => {
+        if (!("geolocation" in navigator)) return resolve(null);
+        navigator.geolocation.getCurrentPosition((p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }), () => resolve(null), { enableHighAccuracy: true, timeout: 15000 });
+      });
+    }
+    if (!from) return setRouteMsg("Autorisez la localisation pour tracer la route depuis votre position.");
+    const rt = await fetchRoadRoute([from.lat, from.lng], [a.points[0].lat, a.points[0].lng]);
+    if (!rt) return setRouteMsg("Route indisponible pour le moment. Utilisez le bouton Itinéraire.");
+    routeFor.current = a.slug;
+    drawRoad(LRef.current, rt, routeLayer.current);
+    if (!me) setMe(from);
+    mapRef.current?.fitBounds(rt.coords, { padding: [40, 40] });
+    setRouteMsg(`🛣️ ${fmtRoute(rt)} jusqu'à l'agence (estimation)`);
+  }
 
   function locate() {
     if (!("geolocation" in navigator)) return setGeoMsg("La localisation n'est pas disponible sur cet appareil.");
@@ -127,9 +155,11 @@ export function AgencyExplorer({ agencies, initialQuery = "", hoods = [], favs =
           </div>
           <p className="text-xs font-semibold text-ink-soft">★ {current.rating.toFixed(1)}{current.reviews ? ` (${current.reviews} avis)` : ""} · {current.cities.join(", ") || "Ville non renseignée"}{nearest(current) != null ? ` · ${Math.round(nearest(current) as number)} km` : ""}</p>
           {current.mother && <p className="mt-1 text-xs font-bold text-ink">★ Agence mère : {current.mother}{current.subs > 0 ? ` · ${current.subs} sous-agence${current.subs > 1 ? "s" : ""}` : ""}</p>}
+          {routeMsg && <p className="mt-2 text-xs font-bold text-forest">{routeMsg}</p>}
           {current.approx && <p className="mt-1 text-[11px] text-ink-soft">Position approximative (centre-ville).</p>}
           <div className="mt-3 flex flex-wrap gap-2">
             <Link href={`/agences/${current.slug}`} className="rounded-full bg-orange px-4 py-2 text-xs font-extrabold text-white">Voir la fiche</Link>
+            {current.points[0] && <button type="button" onClick={showRoute} className="rounded-full bg-forest px-4 py-2 text-xs font-extrabold text-white">🛣️ Voir la route</button>}
             {current.points[0] && <a href={directionsUrl(current.points[0].lat, current.points[0].lng)} target="_blank" rel="noopener noreferrer" className="rounded-full border border-forest px-4 py-2 text-xs font-extrabold text-forest">Itinéraire</a>}
             <Link href={`/recherche`} className="rounded-full border border-ink/20 px-4 py-2 text-xs font-extrabold text-ink">Chercher un trajet</Link>
           </div>

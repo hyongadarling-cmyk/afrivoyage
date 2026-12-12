@@ -259,7 +259,7 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
               {mapMarkers.length > 0 && (
                 <div className="mt-6">
                   <p className="mb-2 font-display text-sm font-extrabold">Carte du trajet</p>
-                  <MapView markers={mapMarkers} line={oc && dc ? [oc, dc] : undefined} liveTripId={trip.id} height={240} hoods={hoods.filter((h) => h.lat != null && h.lng != null).map((h) => ({ name: h.name, lat: h.lat as number, lng: h.lng as number }))} />
+                  <MapView markers={mapMarkers} line={oc && dc ? [oc, dc] : undefined} liveTripId={trip.id} road height={240} hoods={hoods.filter((h) => h.lat != null && h.lng != null).map((h) => ({ name: h.name, lat: h.lat as number, lng: h.lng as number }))} />
                   {departPts[0] && <a href={directionsUrl(departPts[0].pos.lat, departPts[0].pos.lng)} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex rounded-full border border-forest px-4 py-2 text-xs font-extrabold text-forest">Itinéraire vers le point de départ</a>}
                 </div>
               )}

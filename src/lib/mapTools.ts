@@ -5,12 +5,15 @@ export type Hood = { name: string; city?: string; lat: number; lng: number };
 
 /* Outils communs à toutes les cartes : plan/satellite, échelle, plein écran, ma position, quartiers au zoom. */
 export function addMapTools(L: Leaflet, map: LMap, container: HTMLElement, hoods: Hood[] = []): () => void {
-  const plan = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" });
+  /* Fluidité : on charge les tuiles pendant le déplacement (et non à la fin), avec une marge autour de l'écran, et le zoom est plus doux. */
+  const smooth = { updateWhenIdle: false, updateInterval: 100, keepBuffer: 5 };
+  Object.assign(map.options, { zoomSnap: 0.5, zoomDelta: 0.5, wheelPxPerZoomLevel: 90, wheelDebounceTime: 30 });
+  const plan = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap", ...smooth });
   /* Satellite « hybride » : photo aérienne + routes + noms de lieux, pour rester lisible */
-  const esri = (path: string, extra: object = {}) => L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/${path}/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 19, maxNativeZoom: 18, ...extra });
+  const esri = (path: string, extra: object = {}) => L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/${path}/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 19, maxNativeZoom: 18, ...smooth, ...extra });
   const sat = L.layerGroup([
     esri("World_Imagery", { attribution: "Imagery © Esri" }),
-    esri("Reference/World_Transportation", { opacity: 0.95 }),
+    esri("Reference/World_Transportation", { opacity: 1, minZoom: 11 }),
     esri("Reference/World_Boundaries_and_Places"),
   ]);
   let stored: string | null = null;
@@ -103,4 +106,39 @@ export function agencyPin(L: Leaflet, lat: number, lng: number, o: { main?: bool
     });
   }
   return L.circleMarker([lat, lng], { radius: o.active ? 11 : 8, color: "#fff", weight: 2, fillColor: o.active ? "#f26a1b" : o.color ?? "#0b6b3a", fillOpacity: 1 });
+}
+
+/* ----------------------------- Routes réelles (OSRM, données OpenStreetMap) ----------------------------- */
+export type RoadRoute = { coords: Array<[number, number]>; km: number; min: number };
+
+export async function fetchRoadRoute(from: [number, number], to: [number, number]): Promise<RoadRoute | null> {
+  const key = `avroute:${from.map((n) => n.toFixed(3)).join(",")}:${to.map((n) => n.toFixed(3)).join(",")}`;
+  try { const cached = sessionStorage.getItem(key); if (cached) return JSON.parse(cached) as RoadRoute; } catch { /* pas de cache */ }
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 10000);
+    const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${from[1]},${from[0]};${to[1]},${to[0]}?overview=full&geometries=geojson`, { signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!r.ok) return null;
+    const d = (await r.json()) as { routes?: Array<{ distance: number; duration: number; geometry: { coordinates: Array<[number, number]> } }> };
+    const rt = d.routes?.[0];
+    if (!rt) return null;
+    const out: RoadRoute = { coords: rt.geometry.coordinates.map(([lng, lat]) => [lat, lng] as [number, number]), km: rt.distance / 1000, min: rt.duration / 60 };
+    try { sessionStorage.setItem(key, JSON.stringify(out)); } catch { /* trop gros : tant pis */ }
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+/* Trait bleu avec liseré blanc : reste lisible sur le plan comme sur le satellite. */
+export function drawRoad(L: Leaflet, route: RoadRoute, layer: LayerGroup) {
+  layer.clearLayers();
+  L.polyline(route.coords, { color: "#ffffff", weight: 9, opacity: 0.95, lineCap: "round", lineJoin: "round" }).addTo(layer);
+  L.polyline(route.coords, { color: "#1d6ff2", weight: 5, lineCap: "round", lineJoin: "round" }).addTo(layer);
+}
+
+export function fmtRoute(r: RoadRoute) {
+  const h = Math.floor(r.min / 60), m = Math.round(r.min % 60);
+  return `${Math.round(r.km)} km · ${h ? `${h} h ` : ""}${m} min`;
 }
